@@ -1,0 +1,73 @@
+# 02. Reglas del proyecto
+
+Reglas que cumple cualquiera que cambie el código, persona o agente. Cada una dice de dónde sale y cómo se comprueba. Donde la comprobación es automática, la corre `tool/check.sh`, que es lo mismo que corre CI.
+
+Si un cambio contradice una regla o un [criterio de aceptación](01-acceptance.md), hay dos salidas: actualizar la especificación en el mismo pull request, con su razón, o detenerse y preguntar. Nunca se elige en silencio.
+
+## Arquitectura
+
+| ID | Regla | Origen | Cómo se comprueba |
+|---|---|---|---|
+| G-A1 | `pokedex_domain` es Dart puro. Sus únicas dependencias permitidas son `equatable` y `meta` | [0001](../docs/decisions/0001-architecture.md) | Test de arquitectura que lee su `pubspec.yaml` |
+| G-A2 | `pokedex_data` no importa Flutter ni ningún plugin de Flutter. Depende de `pokedex_domain`, nunca al revés | 0001 | Test de arquitectura que revisa los imports y el `pubspec.yaml` del paquete |
+| G-A3 | En `lib/`, solo los archivos de `lib/app/` importan `pokedex_data` o plugins de plataforma. Las pantallas y los Cubits conocen únicamente `pokedex_domain` y `app_ui` | 0001, AC-S2 | Test de arquitectura que revisa los imports de `lib/` |
+| G-A4 | Los Cubits importan `package:bloc`. No importan Flutter ni `flutter_bloc`, y no exponen campos públicos mutables | [0005](../docs/decisions/0005-state-with-cubit.md), AC-S2 | Test de arquitectura sobre las carpetas `cubit/`, y `bloc_lint` con sus reglas recomendadas |
+| G-A5 | Ningún widget ni Cubit usa directamente un cliente HTTP o la base de datos. Toda lectura pasa por el repositorio | 0001, P-3 | Test de arquitectura sobre los imports de `lib/` |
+| G-A6 | `app_ui` depende solo de Flutter y de `material_ui`. No conoce el dominio ni los datos, y sus componentes reciben por parámetro todo texto visible | 0001 | Test de arquitectura que lee su `pubspec.yaml` |
+| G-A7 | Las features de `lib/` no se importan entre sí ni importan las rutas. Se componen en `lib/app/`, y avisan una selección con una función que `lib/app/` conecta a la navegación | 0001 | Test de arquitectura sobre los imports de `lib/` |
+
+## Datos
+
+| ID | Regla | Origen | Cómo se comprueba |
+|---|---|---|---|
+| G-D1 | El id de un Pokémon sale siempre de la URL del recurso | AC-L3 | Test unitario con ids 25 y 10001 |
+| G-D2 | Pintar el listado no llama al endpoint de detalle | AC-L4, A-3 | Test del repositorio que cuenta las llamadas al cliente falso |
+| G-D3 | La base guarda solo los campos que la app usa, no respuestas completas de la API | AC-O9 | Test que guarda un detalle real y mide la fila |
+| G-D4 | Todo cambio en las tablas sube la versión del esquema, exporta su archivo de esquema y añade su test de migración | AC-O7, [0003](../docs/decisions/0003-cache-policy.md) | Test que falla si el esquema del código no coincide con el último exportado |
+| G-D5 | Un dato vigente no se vuelve a pedir a la API | AC-O5 | Test del repositorio con reloj falso |
+| G-D6 | La señal de conexión del sistema nunca impide intentar una petición | AC-N4 | Test de Cubit: con la señal en "sin red", reintentar sí llama al repositorio |
+| G-D7 | La base de datos local es la única fuente de lo que se pinta. Una respuesta de red se guarda primero y llega a la pantalla desde la base | 0003 | Test del repositorio: el stream solo emite tras escribir en la base |
+
+## Interfaz
+
+| ID | Regla | Origen | Cómo se comprueba |
+|---|---|---|---|
+| G-U1 | Ningún texto visible se escribe dentro de un widget. Todo sale de los archivos de traducción | AC-I1 | Test de widgets que monta las pantallas en español y en inglés. Test de arquitectura que busca textos literales en `view/` |
+| G-U2 | El repositorio no contiene sprites ni arte de Pokémon. Las pruebas usan una imagen de relleno generada | [0004](../docs/decisions/0004-offline-on-web.md) | Revisión de código |
+| G-U3 | El corte de layout se define en un solo lugar y las pantallas lo leen de ahí | AC-R2, AC-R3 | Test de arquitectura: el número 840 aparece en un solo archivo |
+| G-U4 | Colores, tamaños de texto, espaciados y radios salen de los tokens de `app_ui` | 0001 | Test de arquitectura que busca colores y tamaños de texto literales fuera de `app_ui` |
+| G-U5 | Material se importa de `package:material_ui`. El import `package:flutter/material.dart` está obsoleto desde Flutter 3.47 y no se usa | [0007](../docs/decisions/0007-toolchain-and-testing.md) | El análisis trata los usos obsoletos como error |
+
+## Pruebas
+
+| ID | Regla | Origen | Cómo se comprueba |
+|---|---|---|---|
+| G-T1 | Ningún test toca la red. El cliente de la API se sustituye por un doble escrito a mano; la base de datos corre en memoria con SQLite real | [0007](../docs/decisions/0007-toolchain-and-testing.md) | Los tests pasan sin conexión |
+| G-T2 | El nombre de cada test incluye el ID del criterio que cubre, por ejemplo `AC-L9` | Trazabilidad | Script de trazabilidad (AC-H5) |
+| G-T3 | Los golden tests llevan la etiqueta `golden`. Los de CI se generan en macOS y se versionan; los de plataforma no se versionan | 0007 | `dart_test.yaml` y `.gitignore` |
+| G-T4 | La lógica de dominio, datos y Cubits se escribe después de un test que falla por la razón correcta. Test y código van en el mismo commit: el historial queda en verde en cada commit | 0007 | Cada commit de lógica incluye su test |
+| G-T5 | Los tests de widgets se escriben en el mismo bloque que la pantalla que prueban. Los golden se generan cuando la pantalla ya existe | 0007 | Revisión al cerrar cada bloque |
+| G-T6 | La cobertura no baja de 100 % en `pokedex_domain` y `pokedex_data` ni de 90 % en la app y `app_ui`, y ningún archivo queda por debajo de 80 % | AC-E11 | `tool/check.sh` falla por debajo del mínimo |
+| G-T7 | La prueba de punta a punta usa una API falsa incluida en el repositorio, nunca la real | AC-E10 | Revisión de código. La prueba pasa sin conexión |
+
+## Proceso
+
+| ID | Regla | Origen | Cómo se comprueba |
+|---|---|---|---|
+| G-P1 | `tool/check.sh` corre formato, análisis, `bloc_lint`, código generado al día, tests de cada paquete, cobertura, trazabilidad y formato de los commits que aún no están en `main`. Con `--quick` corre solo formato y análisis. CI corre en macOS y ejecuta ese mismo archivo | AC-E3 | El flujo de CI solo llama a `tool/check.sh` |
+| G-P2 | Flutter queda fijado en 3.50.3 para el proyecto y para CI | 0007 | Archivo de versión del proyecto y configuración de CI |
+| G-P3 | El código generado se versiona y nunca se edita a mano | 0007, AC-R1 | `tool/check.sh` lo regenera y falla si aparece alguna diferencia. Un hook impide editarlo (AC-H3) |
+| G-P4 | Commits pequeños, en inglés, con Conventional Commits y sin líneas de coautoría. El cuerpo cita los criterios que toca | AC-E5, P-8 | `tool/check.sh` revisa los mensajes antes de subir, y CI otra vez. La configuración del proyecto desactiva la línea de coautoría que añade el agente |
+| G-P5 | No se versionan carpetas `.planning/` ni transcripciones de sesiones de IA. Lo que se publica sobre el uso de IA son notas curadas en `ai/notes.md` | Privacidad | `.gitignore` |
+| G-P6 | Un error que un agente repite se convierte en una línea de `AGENTS.md`, en una regla de este archivo, en un hook o en un lint | Aprendizaje | Revisión al cerrar cada bloque de trabajo |
+| G-P7 | `main` recibe cambios solo por pull request con CI en verde. Se integran sin aplastar los commits, para conservar el historial de test y código | AC-E13 | Configuración del repositorio y revisión del historial |
+| G-P8 | El tiempo no es motivo para quitar o rebajar un criterio. Si algo no se construye, la razón escrita es técnica o de alcance | Decisión de Jorge | Revisión de la sección "Fuera de alcance" |
+| G-P9 | Toda decisión y todo cambio de rumbo queda escrito el mismo día: la decisión en `docs/decisions/` y el cambio, con su razón y quién lo decidió, en la [bitácora](../docs/journal.md) | Decisión de Jorge | Revisión al cerrar cada bloque de trabajo |
+
+## Harness de IA
+
+| ID | Regla | Origen | Cómo se comprueba |
+|---|---|---|---|
+| G-H1 | `AGENTS.md` no pasa de 80 líneas y no repite la especificación: la enlaza | [0008](../docs/decisions/0008-ai-harness.md) | Comprobación en `tool/check.sh` |
+| G-H2 | Los hooks y las skills llaman a los scripts de `tool/`. Ninguna comprobación vive solo dentro de un hook | 0008 | Revisión de código |
+| G-H3 | El proyecto no depende de un agente concreto: una persona puede hacer todo con los scripts de `tool/` y un agente distinto arranca con `AGENTS.md` | 0008 | El README lo documenta. CI no usa ningún agente para verificar |
