@@ -77,6 +77,23 @@ Otro agente leyó la especificación reescrita como quien tiene que construirla 
 | 42 | La base de datos corriendo en Chrome, con y sin cabeceras de aislamiento, con `--wasm` y recargando sin conexión | Funciona en todos los casos. La decisión de usar `drift` se mantiene | Agente, en un proyecto desechable | [0003](decisions/0003-cache-policy.md) |
 | 43 | El service worker no guardaba el motor gráfico en la primera visita, porque esos archivos se piden antes de que él controle la página | La página le avisa qué cargó. Con eso basta una visita para recargar sin conexión | Agente | [0004](decisions/0004-offline-on-web.md) |
 
+## 17 de diciembre de 2026: andamiaje
+
+Lo que comprobó la verificación de dependencias y rutas, hecha en un proyecto desechable antes de construir, y lo que se decidió al montar el andamiaje.
+
+| # | Qué | Resultado | Quién | Dónde |
+|---|---|---|---|---|
+| 44 | Todas las dependencias, resueltas juntas | Resuelven en sus últimas versiones, sin relajar ninguna | Agente, en un proyecto desechable | [0007](decisions/0007-toolchain-and-testing.md) |
+| 45 | Un solo comando para regenerar el código de todo el workspace | `dart run build_runner build --workspace` genera modelos, base de datos y rutas | Agente | 0007 |
+| 46 | Dos rutas hermanas que construyen una página con la misma clave | La página conserva su estado al ir de una a otra. No hace falta una ruta contenedora | Agente | [0006](decisions/0006-navigation-and-layout.md) |
+| 47 | `mutation_test` dentro del workspace | Corre desde el directorio del paquete | Agente | 0007 |
+| 48 | Tests en orden aleatorio | Funciona con `flutter test` y con `dart test` | Agente | 0007 |
+| 49 | La cobertura se exige con un script propio, `tool/coverage_gate.dart`, y no con `very_good test` | `very_good test` no aplica un mínimo por paquete en una corrida ni tiene mínimo por archivo | Agente, tras la verificación. Encargo de Jorge | 0007, G-T6 |
+| 50 | `bloc_tools` entra como dependencia de desarrollo | `tool/check.sh` corre `bloc lint` con la versión fijada en `pubspec.lock`, sin instalar nada global en CI | Agente, por confirmar con Jorge | 0007 |
+| 51 | `tool/check.sh` analiza una copia con `bloc lint` cuando el repositorio está bajo un directorio oculto | `bloc lint` ignora esos archivos y terminaba sin analizar nada en las copias de trabajo de los agentes | Agente, por confirmar con Jorge | 0007 |
+| 52 | La variante de plataforma de los golden solo se escribe al actualizarlos | No se versiona, así que en un clon limpio la comparación fallaba | Agente | 0007, G-T3 |
+| 53 | El test de arquitectura clasifica cada dependencia de la app: compartida, o solo para `lib/app/` | Una lista de plugins prohibidos se queda vieja en cuanto alguien añade uno. Así, añadir una dependencia obliga a decidir dónde se puede importar | Agente, por confirmar con Jorge | G-A3 |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

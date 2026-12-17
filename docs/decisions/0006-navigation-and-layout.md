@@ -34,9 +34,17 @@ Cruzar el corte, al girar el dispositivo o cambiar el tamaño de la ventana, con
 
 **Escritorio y Web.** Foco visible y recorrido con Tab y Enter (AC-R5). Respuesta al puntero y barra de desplazamiento visible (AC-R6). Botón de actualizar, que en móvil es deslizar hacia abajo (AC-L14). El título de la pestaña sigue a la pantalla (AC-R7).
 
-## Por verificar durante la construcción
+## Verificado
 
-- Que `go_router` con rutas tipadas acepte dos rutas que construyen una página con la misma clave. Si no, las dos pasan a ser hijas de una ruta contenedora que pinta el listado.
+En un proyecto desechable, el 17 de diciembre de 2026, y desde el andamiaje en `test/app/routes_test.dart`:
+
+- `go_router` con rutas tipadas acepta dos rutas hermanas que construyen una página con la misma clave. Ir de `/` a `/pokemon/:id`, o de un id a otro, actualiza la página en su sitio y conserva su estado, incluida la posición del scroll. Con la clave por defecto de cada ruta el estado se pierde. La ruta contenedora no hace falta.
+- Atrás navega a `/` en los dos layouts: el botón de la barra y el gesto pasan por el navegador interno de la página, y el atrás del sistema por un `PopScope` en la raíz. Probado con tests de widgets, sin dispositivo.
+
+Dos hallazgos que resuelve el bloque de navegación:
+
+- Un id que no es un número, como `/pokemon/abc`, cae en la página de error que trae `go_router`. La app necesita la suya.
+- Al cruzar el corte de 840 px la página conserva su estado, pero el listado pierde la posición del scroll si su subárbol no lleva una clave global.
 
 ## Qué sacrificamos
 
