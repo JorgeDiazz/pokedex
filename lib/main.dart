@@ -1,3 +1,3 @@
-import 'package:flutter/widgets.dart';
+import 'package:pokedex/app/bootstrap.dart';
 
-void main() => runApp(const SizedBox.shrink());
+void main() => bootstrap();
