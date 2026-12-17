@@ -1,0 +1,72 @@
+# Bitácora de decisiones
+
+Qué se decidió, qué se cambió y por qué, en orden. Cada entrada dice quién tomó la decisión y dónde quedó escrita. Las razones completas están en las [decisiones](decisions/); aquí queda el recorrido, incluidos los cambios de rumbo.
+
+## Preparación, del 15 al 17 de diciembre de 2026
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 1 | El enunciado se resume con un ID por requisito antes de proponer nada | Para no preguntar ni decidir algo que el enunciado ya responde | Jorge, tras corregir al agente | [00-brief](../specs/00-brief.md) |
+| 2 | Especificación escrita antes del código: criterios con ID, reglas, supuestos y decisiones | El proyecto lo construyen agentes en buena parte; necesitan saber qué es "terminado" y por qué se eligió cada cosa | Jorge | [specs/](../specs/) |
+| 3 | Arquitectura: de tres paquetes al estilo VGV a Clean ligera, con dominio y datos como paquetes y presentación en `lib/` | Un dominio explícito se explica mejor y las capas quedan impuestas por los paquetes, no por convención | Jorge cuestionó la primera propuesta; el agente la replanteó | [0001](decisions/0001-architecture.md) |
+| 4 | La imagen del listado sale del id, sin pedir el detalle de cada Pokémon | El listado de la API no trae imágenes y el enunciado pide no disparar cientos de peticiones | Agente, aceptado | [0002](decisions/0002-list-image.md) |
+| 5 | Flutter 3.50.3, Firebase Hosting para el demo, interfaz en español e inglés, commits sin coautoría | Decisiones de proyecto | Jorge | [0007](decisions/0007-toolchain-and-testing.md) |
+| 6 | Golden tests solo en macOS, que es también el sistema de CI | Las imágenes varían entre sistemas aunque el texto se reemplace por bloques | Agente, tras la revisión independiente | 0007 |
+| 7 | El aviso de "sin conexión" usa también la señal del sistema, que nunca bloquea una petición | Con datos vigentes no hay petición, así que nada revelaba la falta de red | Revisión independiente | AC-O1, AC-N4 |
+| 8 | Error y vacío del listado quedan como casos excluyentes | Abrir sin red y sin datos cumplía los dos | Revisión independiente | AC-L6, AC-L7 |
+
+## 17 de diciembre de 2026: se construye como proyecto grande
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 9 | Premisa: alcance de producto pequeño, ingeniería de proyecto grande | Migrar después cuesta más que hacerlo bien desde el inicio | Jorge | [0001](decisions/0001-architecture.md), A#19 |
+| 10 | El tiempo deja de ser motivo para recortar. Se elimina el presupuesto de ocho horas con lista de recortes y se reparte el trabajo del jueves 17 al domingo 20. El tiempo real se anota y se reporta | El presupuesto obligaba a dejar fuera cosas que hacen robusta la entrega | Jorge | [03-plan](../specs/03-plan.md), G-P8 |
+| 11 | Modelos de la API generados con `json_serializable`. El agente había recomendado escribirlos a mano por ser solo tres | Con generación cada campo se declara una vez y hay menos código que revisar. El criterio pasa a ser cuánto cuesta migrar, no el tamaño de hoy | Jorge | [0007](decisions/0007-toolchain-and-testing.md), G-P3 |
+| 12 | Almacenamiento: de `hive_ce` a `drift`, con la base local como única fuente de lo que se pinta | El almacenamiento es lo más caro de cambiar después. SQL da esquema versionado, migraciones probadas y consultas | Agente, aplicando la premisa 9. Verificado que resuelve, genera y compila para Web | [0003](decisions/0003-cache-policy.md) |
+| 13 | El repositorio separa leer de sincronizar. El Cubit del listado pasa de una suscripción por página a una sola | Con la base como fuente, el stream sale de una consulta y el Cubit se simplifica | Agente, consecuencia de 12 | [0005](decisions/0005-state-with-cubit.md) |
+| 14 | Rutas tipadas con `go_router_builder` | El proyecto ya genera código, y un parámetro mal escrito deja de compilar | Agente, aplicando 9 | [0006](decisions/0006-navigation-and-layout.md) |
+| 15 | Sistema de diseño en su propio paquete, con tokens y tema claro y oscuro | Meter tokens después obliga a tocar todas las pantallas | Agente, aplicando 9 | 0001, AC-U1, G-U4 |
+| 16 | Lo que era opcional se construye: recarga sin conexión en Web, reintento automático, vistas previas, mutation testing y video | Consecuencia de 10 | Jorge | [01-acceptance](../specs/01-acceptance.md) |
+| 17 | Se añaden: actualizar a mano, tope de imágenes, prueba de punta a punta, cobertura mínima en CI, entrega continua, punto único de errores y ancla del primer ítem al girar | Prácticas de proyecto grande que antes quedaban fuera por tiempo | Agente, aplicando 9 y 10 | 01-acceptance |
+| 18 | El harness de IA es un entregable con decisión, criterios y bloque propios | Estaba reducido a "escribir `AGENTS.md`" dentro del andamiaje | Jorge | [0008](decisions/0008-ai-harness.md), AC-H1 a AC-H8 |
+| 19 | No se revalida con ETag | La API responde 304, pero no expone esa cabecera al navegador. Comprobado contra la API | Agente | 01-acceptance, A#21 |
+| 20 | No se añaden casos de uso, paquetes por feature, sabores ni contenedor de inyección | Serían trámite a cualquier tamaño. Cada uno tiene escrita la condición que lo haría aparecer | Agente, aplicando 9 | 0001 |
+| 21 | Toda decisión se documenta el mismo día en esta bitácora | Es la base para sustentar el proyecto | Jorge | G-P9 |
+| 22 | Se adoptan las convenciones de Flutter con las que Jorge trabaja en sus otros proyectos: cobertura mínima de 80 % por archivo, tests en orden aleatorio, `json_serializable` con `snake_case`, tokens para todo valor visual y componentes sin textos propios | Ya eran su estándar y coinciden con lo decidido | Jorge | [0007](decisions/0007-toolchain-and-testing.md), G-T6, G-A6 |
+| 23 | Tres diferencias deliberadas frente a esas convenciones: hay un paquete de dominio con los contratos, no se usa `cached_network_image` y no se usa `google_fonts` | El dominio hace explícita la frontera con los datos. Los otros dos paquetes no sirven sin conexión en Web | Agente, por confirmar con Jorge | [0001](decisions/0001-architecture.md), [0004](decisions/0004-offline-on-web.md) |
+
+## 17 de diciembre de 2026: segunda revisión independiente
+
+Otro agente leyó la especificación reescrita como quien tiene que construirla sin poder preguntar. Lo que encontró y lo que cambió:
+
+| # | Hallazgo | Qué cambió | Dónde |
+|---|---|---|---|
+| 24 | La comprobación de trazabilidad habría dejado CI en rojo desde el harness hasta la entrega | Solo exige los criterios de bloques ya cerrados; los demás salen como pendientes | AC-H5, [0008](decisions/0008-ai-harness.md) |
+| 25 | El hook de cierre de turno podía atrapar al agente en mitad de un ciclo de test primero | La verificación rápida es formato y análisis, y se devuelve una sola vez | AC-H3, 0008 |
+| 26 | Al contrato del repositorio le faltaba el fin de la lista, las imágenes y la cancelación | Asegurar una página devuelve su resultado, hay operación de imagen y señal de cancelación | [0005](decisions/0005-state-with-cubit.md), [0004](decisions/0004-offline-on-web.md) |
+| 27 | Actualizar no decía qué pasaba con lo ya cargado | El listado vuelve al inicio con una página a la vista | AC-L14 |
+| 28 | El aviso de "sin conexión" podía quedarse pegado | Al volver la red, cada pantalla vuelve a asegurar lo que muestra | AC-O10, 0005 |
+| 29 | En Flutter 3.50 Material vive en el paquete `material_ui`. Comprobado en el SDK | Se permite en `app_ui` y en la app, y se prohíbe el import antiguo | G-A6, G-U5 |
+| 30 | El 100 % de cobertura en datos no era alcanzable: `drift` no registra ejecución en las declaraciones de tablas | Lista explícita de lo que no cuenta | AC-E11, [0007](decisions/0007-toolchain-and-testing.md) |
+| 31 | Con el detalle como ruta hija no se pueden pintar dos paneles | Dos rutas hermanas que construyen la misma página | [0006](decisions/0006-navigation-and-layout.md) |
+| 32 | Sin conexión en Web: faltaba responder las navegaciones, y las cabeceras debían estar desde el primer despliegue | El service worker responde con `index.html`; las cabeceras pasan al bloque de entrega continua | 0003, 0004, [03-plan](../specs/03-plan.md) |
+| 33 | El orden del plan tenía dependencias al revés | CI entra en el andamiaje, el punto único de errores también, y la revisión automática pasa al harness | 03-plan |
+| 34 | La prueba de punta a punta solo corría en Chrome sin una razón técnica | Corre también en simulador de iOS y emulador de Android. Safari y Firefox se comprueban a mano | AC-E10, A#12 |
+
+## 17 de diciembre de 2026: diseño de pantallas
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 35 | Diseño hecho antes del código, con las 27 pantallas y estados en un lienzo | Ninguna pantalla se implementa de memoria, y los estados de error, vacío y sin conexión se diseñan igual que el caso feliz | Jorge pidió diseñar primero; un agente lo ejecutó | [0009](decisions/0009-visual-design.md) |
+| 36 | Dirección visual de obra de consulta: superficies neutras, sin sombras, color solo para los tipos | Para no parecerse a las entregas habituales y para que el color signifique algo | Agente de diseño, por confirmar con Jorge | 0009 |
+| 37 | Una sola fuente variable, Recursive, para texto y números | Números alineados sin una segunda fuente, y licencia que permite empaquetarla | Agente de diseño, por confirmar con Jorge | 0009 |
+
+## Entorno, 17 de diciembre de 2026
+
+- Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.
+- Licencias de Android aceptadas por Jorge.
+- Repositorio `JorgeDiazz/pokedex` clonado. Estaba vacío y es público.
+- Proyecto de Firebase `pokedex-87220` localizado en la cuenta personal de Jorge, que quedó como cuenta activa de la CLI por decisión suya.
+- Versiones de todos los paquetes verificadas en pub.dev. La base de datos, la generación de código y la serialización se resolvieron juntas en un proyecto de prueba; el conjunto completo se resuelve en la primera tarea del andamiaje.
+- Build web de prueba con `--wasm`, `--no-web-resources-cdn` y `--web-content-hash`: compila con la base de datos incluida y produce el manifiesto de archivos que usará el service worker. De ahí salió no guardar por adelantado las variantes del motor gráfico ([0004](decisions/0004-offline-on-web.md)).
+- Simulador de iOS y emulador de Android disponibles en el equipo para la verificación manual.
