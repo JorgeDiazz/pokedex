@@ -60,7 +60,7 @@ Si un cambio contradice una regla o un [criterio de aceptación](01-acceptance.m
 | G-P4 | Commits pequeños, en inglés, con Conventional Commits y sin líneas de coautoría. El cuerpo cita los criterios que toca | AC-E5, P-8 | `tool/check.sh` revisa los mensajes antes de subir, y CI otra vez. La configuración del proyecto desactiva la línea de coautoría que añade el agente |
 | G-P5 | No se versionan carpetas `.planning/` ni transcripciones de sesiones de IA. Lo que se publica sobre el uso de IA son notas curadas en `ai/notes.md` | Privacidad | `.gitignore` |
 | G-P6 | Un error que un agente repite se convierte en una línea de `AGENTS.md`, en una regla de este archivo, en un hook o en un lint | Aprendizaje | Revisión al cerrar cada bloque de trabajo |
-| G-P7 | `main` recibe cambios solo por pull request con CI en verde. Se integran sin aplastar los commits, para conservar el historial de test y código | AC-E13 | Configuración del repositorio y revisión del historial |
+| G-P7 | `main` recibe cambios solo por pull request con CI en verde, y los integra Jorge. Se integran sin aplastar los commits, para conservar el historial de test y código | AC-E13 | Un control en el equipo de desarrollo impide al agente subir a `main`. Revisión del historial |
 | G-P8 | El tiempo no es motivo para quitar o rebajar un criterio. Si algo no se construye, la razón escrita es técnica o de alcance | Decisión de Jorge | Revisión de la sección "Fuera de alcance" |
 | G-P9 | Toda decisión y todo cambio de rumbo queda escrito el mismo día: la decisión en `docs/decisions/` y el cambio, con su razón y quién lo decidió, en la [bitácora](../docs/journal.md) | Decisión de Jorge | Revisión al cerrar cada bloque de trabajo |
 

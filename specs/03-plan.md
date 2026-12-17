@@ -24,7 +24,7 @@ Anotar el tiempo real es lo que marca el bloque como cerrado para la comprobaci�
 
 | Bloque | Rama | Qué incluye | Criterios | Real |
 |---|---|---|---|---|
-| 0. Preparación | `main` | Especificación, verificaciones contra la API, entorno (Flutter 3.50.3, repositorio, proyecto de Firebase) y diseño de pantallas. Es el primer contenido del repositorio | | |
+| 0. Preparación | `docs/specification` | Especificación, verificaciones contra la API, entorno (Flutter 3.50.3, repositorio, proyecto de Firebase) y diseño de pantallas. Es el primer pull request del repositorio | | |
 | 1. Andamiaje | `chore/scaffold` | Primero, resolver juntas todas las dependencias. Proyecto Flutter para Android, iOS y Web. Workspace con `pokedex_domain`, `pokedex_data` y `app_ui`. Lints, generación de código, `tool/check.sh` y el trabajo de CI en macOS que lo corre. Test de arquitectura. Arranque con el punto único de reporte de errores. Un golden trivial para comprobar que CI y el equipo local coinciden | AC-R1, AC-E3, AC-E5, AC-E11, AC-E13, AC-N5 | |
 | 2. Entrega continua | `ci/delivery` | Despliegue del demo en cada cambio de `main`, vista previa por pull request y APK por etiqueta. Hosting con reescritura de rutas y cabeceras de aislamiento desde el primer despliegue. La app vacía queda publicada desde el primer día | AC-E6, AC-E12 | |
 | 3. Harness de IA | `chore/ai-harness` | `AGENTS.md`, `CLAUDE.md`, convenciones, hooks, agente revisor, servidor MCP, script de trazabilidad con la lista de verificación manual, revisión automática de pull requests y `ai/notes.md`. Skills de añadir un criterio y de cerrar un bloque | AC-H1 a AC-H8 | |
@@ -62,7 +62,9 @@ Si un bloque se alarga, el siguiente empieza más tarde o pasa al día siguiente
 
 | Qué | Para qué bloque |
 |---|---|
-| Permiso para hacer commits y push a `JorgeDiazz/pokedex`, que es público | 0 en adelante |
-| Permiso para crear la identidad con la que GitHub despliega en Firebase | 2 |
+| Permiso para hacer commits y subir ramas a `JorgeDiazz/pokedex`, que es público. Concedido el 17 de diciembre | 0 en adelante |
+| Subir una vez el commit inicial vacío de la rama principal. Un control de su equipo impide que el agente suba a esa rama | 0 |
+| Integrar cada pull request. El agente no integra: deja la rama siguiente apoyada en la anterior para no detenerse | 0 en adelante |
+| Permiso para crear la identidad con la que GitHub despliega en Firebase. Concedido el 17 de diciembre | 2 |
 | Añadir en GitHub el secreto del agente que revisa los pull requests. Mientras falte, ese paso se omite | 3 (AC-H8) |
 | Probar el APK en un Android físico, si quiere verlo en un equipo real | 15 |

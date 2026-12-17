@@ -61,6 +61,15 @@ Otro agente leyó la especificación reescrita como quien tiene que construirla 
 | 36 | Dirección visual de obra de consulta: superficies neutras, sin sombras, color solo para los tipos | Para no parecerse a las entregas habituales y para que el color signifique algo | Agente de diseño, por confirmar con Jorge | 0009 |
 | 37 | Una sola fuente variable, Recursive, para texto y números | Números alineados sin una segunda fuente, y licencia que permite empaquetarla | Agente de diseño, por confirmar con Jorge | 0009 |
 
+## 17 de diciembre de 2026: cómo entra el trabajo al repositorio
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 38 | Todo entra a `main` por pull request, también la especificación, y los integra Jorge | Un control del equipo de desarrollo impide que un agente suba a `main`. El agente propone; una persona integra | Jorge, por su configuración | G-P7, [03-plan](../specs/03-plan.md) |
+| 39 | Los commits del repositorio llevan la identidad personal de Jorge en GitHub | La identidad por defecto del equipo era la de su trabajo actual | Agente, al revisar antes del primer commit | Configuración local del repositorio |
+| 40 | El diseño se rehace: debe llamar la atención desde el primer minuto, con animaciones y efectos, sin dejar de verse profesional | La dirección sobria de la decisión 0009 no destacaba lo suficiente | Jorge | [0009](decisions/0009-visual-design.md), en revisión |
+| 41 | El lienzo lo revisan siete agentes especialistas en paralelo: experiencia de uso, dirección de arte, movimiento, accesibilidad, viabilidad de efectos en Flutter, recursos de diseño e inspiración visual | Varias miradas independientes antes de rehacer, en lugar de una sola opinión | Jorge pidió la flota; el agente la armó | 0009, en revisión |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.
