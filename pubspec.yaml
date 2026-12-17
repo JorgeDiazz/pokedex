@@ -6,14 +6,41 @@ version: 0.1.0+1
 environment:
   sdk: ^3.14.3
 
+workspace:
+  - packages/app_ui
+  - packages/pokedex_data
+  - packages/pokedex_domain
+
 dependencies:
+  app_ui: any
+  bloc: ^9.2.3
+  connectivity_plus: ^7.3.2
+  drift_flutter: ^0.3.1
   flutter:
     sdk: flutter
+  flutter_bloc: ^9.1.4
+  flutter_localizations:
+    sdk: flutter
+  go_router: ^18.2.1
+  intl: any
   material_ui: ^1.14.0
+  pokedex_data: any
+  pokedex_domain: any
 
 dev_dependencies:
+  alchemist: ^0.15.0
+  bloc_lint: ^0.4.5
+  bloc_test: ^10.0.2
+  bloc_tools: ^0.1.0-dev.28
+  build_runner: ^2.17.2
   flutter_test:
     sdk: flutter
+  go_router_builder: ^4.5.5
+  integration_test:
+    sdk: flutter
+  mutation_test: ^1.8.1
+  very_good_analysis: ^11.1.0
+  yaml: ^3.1.3
 
 flutter:
   uses-material-design: true
