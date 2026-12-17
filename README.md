@@ -1,0 +1,34 @@
+# Pokédex
+
+App de Flutter para Android, iOS y Web que lista los Pokémon de [PokéAPI](https://pokeapi.co/), muestra su detalle y sigue funcionando sin conexión. Es la entrega de una prueba técnica.
+
+> **En construcción.** Hoy la app abre una pantalla provisional. El trabajo avanza por bloques, según el [plan](specs/03-plan.md), y este README se completa en el último.
+
+## Cómo correr
+
+Hace falta Flutter 3.50.3, la versión fijada en `.fvmrc`. Con [FVM](https://fvm.app), `fvm use` la instala y los comandos llevan `fvm` delante.
+
+```sh
+flutter pub get
+flutter run             # Android o iOS, en un emulador o un dispositivo
+flutter run -d chrome   # Web
+```
+
+No hay pasos de generación de código antes de correr: lo generado está versionado.
+
+## Cómo verificar
+
+```sh
+tool/check.sh           # formato, análisis, lints, código generado, tests, cobertura y commits
+tool/check.sh --quick   # solo formato y análisis
+```
+
+Es el mismo comando que corre CI. Con FVM: `fvm exec tool/check.sh`. Los golden tests se comparan solo en macOS; en Linux y Windows se ejecuta todo lo demás.
+
+## Documentación
+
+- [`specs/`](specs/): enunciado, criterios de aceptación, reglas del proyecto y plan de trabajo.
+- [`docs/`](docs/): decisiones, supuestos y bitácora.
+- [`ai/notes.md`](ai/notes.md): cómo se usó IA en el proyecto.
+
+Proyecto de evaluación, sin relación con Nintendo, Game Freak ni The Pokémon Company.
