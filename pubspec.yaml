@@ -1,0 +1,19 @@
+name: pokedex
+description: "Pokédex: a PokéAPI browser for Android, iOS and Web that works offline."
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
