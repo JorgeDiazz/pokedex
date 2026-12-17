@@ -44,6 +44,24 @@ if [[ "$PWD" == */.* ]]; then
 fi
 dart run bloc_tools:bloc lint "$lint_target"
 
+step 'Tests'
+test_args=(--test-randomize-ordering-seed random --reporter failures-only)
+# G-T3: golden images are generated and compared only on macOS.
+[[ "$(uname)" == Darwin ]] || test_args+=(--exclude-tags golden)
+for package in . packages/*/; do
+  (
+    cd "$package"
+    if grep -q 'sdk: flutter' pubspec.yaml; then
+      flutter test --coverage "${test_args[@]}"
+    else
+      dart test --coverage-path=coverage/lcov.info "${test_args[@]}"
+    fi
+  )
+done
+
+step 'Coverage'
+dart run tool/coverage_gate.dart
+
 # ----------------------------------------------------------------------------
 # TRACEABILITY (block 3, AC-H5). The script that crosses the acceptance
 # criteria with the tests that name them is called here:
