@@ -44,6 +44,18 @@ if [[ "$PWD" == */.* ]]; then
 fi
 dart run bloc_tools:bloc lint "$lint_target"
 
+step 'Generated code is up to date'
+# G-P3: generated code is versioned, so regenerating it must change nothing.
+generated() {
+  find lib packages -type f \
+    \( -name '*.g.dart' -o -name '*.steps.dart' -o -path 'lib/l10n/gen/*' \) \
+    -print0 | sort -z | xargs -0 shasum
+}
+before=$(generated)
+dart run build_runner build --workspace --delete-conflicting-outputs
+[[ "$before" == "$(generated)" ]] ||
+  fail 'generated code was out of date. It is regenerated now: commit it.'
+
 step 'Tests'
 test_args=(--test-randomize-ordering-seed random --reporter failures-only)
 # G-T3: golden images are generated and compared only on macOS.
