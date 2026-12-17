@@ -64,12 +64,28 @@ Verificado el 17 de diciembre de 2026:
 - Las cabeceras van en todas las rutas y desde el primer despliegue. Una sola carga sin ellas haría que `drift` abriera el otro almacén, vacío, y el usuario vería desaparecer sus datos.
 - Esas cabeceras exigen que todo recurso de otro origen se pida con CORS. La API y el servidor de imágenes lo permiten, y la app no carga nada más de fuera ([0004](0004-offline-on-web.md)).
 
+## Verificado en Chrome
+
+Prueba desechable del 17 de diciembre de 2026, con Chrome 159 y una app mínima que abre la base, escribe una fila con un binario de 200 KB y descarga un sprite.
+
+| Caso | Resultado |
+|---|---|
+| Sin cabeceras de aislamiento | Usa IndexedDB. Los datos persisten al recargar |
+| Con cabeceras de aislamiento | Usa el sistema de archivos privado del navegador. Los datos persisten |
+| Peticiones a la API y al servidor de sprites, con las cabeceras | Funcionan |
+| Abrir directamente `/pokemon/25` | Carga y usa el mismo almacén |
+| Recargar sin conexión | Funciona, y las respuestas guardadas conservan las cabeceras ([0004](0004-offline-on-web.md)) |
+| Build con `--wasm` | Corre, persiste y recarga sin conexión |
+| Apertura de la base | 31 de 31 intentos, entre 62 y 367 ms |
+
+Dos cosas que enseñó la prueba:
+
+- Si el worker de la base no carga, la primera consulta se queda esperando sin dar error. Por eso la apertura lleva un tiempo máximo: si se agota, la app arranca con una base en memoria y lo reporta.
+- Algunos navegadores embebidos no dejan que un worker haga peticiones, y ahí la base no abre. La verificación manual en Web se hace en Chrome.
+
 ## Por verificar durante la construcción
 
-- Que la base abra y guarde en Chrome con las cabeceras del hosting, y también sin ellas, en `flutter run`.
-- Que funcione al recargar sin conexión, con los dos archivos servidos por el service worker.
-- Que funcione en el build con `--wasm`. Compila; falta verlo correr.
-- Hay un reporte abierto de que abrir la base en Web se queda colgado en ocasiones. La apertura lleva un tiempo máximo y, si se agota, la app arranca con una base en memoria y lo reporta.
+- El mismo comportamiento ya desplegado en Firebase Hosting, en Safari, en Firefox y con varias pestañas abiertas.
 - Que los tests con SQLite en memoria corran en el CI de macOS, donde la librería se descarga en el primer build.
 
 ## Qué sacrificamos

@@ -70,6 +70,13 @@ Otro agente leyó la especificación reescrita como quien tiene que construirla 
 | 40 | El diseño se rehace: debe llamar la atención desde el primer minuto, con animaciones y efectos, sin dejar de verse profesional | La dirección sobria de la decisión 0009 no destacaba lo suficiente | Jorge | [0009](decisions/0009-visual-design.md), en revisión |
 | 41 | El lienzo lo revisan siete agentes especialistas en paralelo: experiencia de uso, dirección de arte, movimiento, accesibilidad, viabilidad de efectos en Flutter, recursos de diseño e inspiración visual | Varias miradas independientes antes de rehacer, en lugar de una sola opinión | Jorge pidió la flota; el agente la armó | 0009, en revisión |
 
+## 17 de diciembre de 2026: verificaciones de riesgo
+
+| # | Qué | Resultado | Quién | Dónde |
+|---|---|---|---|---|
+| 42 | La base de datos corriendo en Chrome, con y sin cabeceras de aislamiento, con `--wasm` y recargando sin conexión | Funciona en todos los casos. La decisión de usar `drift` se mantiene | Agente, en un proyecto desechable | [0003](decisions/0003-cache-policy.md) |
+| 43 | El service worker no guardaba el motor gráfico en la primera visita, porque esos archivos se piden antes de que él controle la página | La página le avisa qué cargó. Con eso basta una visita para recargar sin conexión | Agente | [0004](decisions/0004-offline-on-web.md) |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

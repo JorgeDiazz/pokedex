@@ -35,7 +35,7 @@ Las pantallas no piden bytes. Usan un proveedor de imágenes de Flutter que `lib
 
 ## Arranque sin conexión: decisión
 
-- Opción 2. Al instalarse, el service worker guarda el arranque de la app según el manifiesto del build: `index.html`, los archivos de entrada y los recursos. El motor gráfico y los dos archivos de la base de datos se guardan la primera vez que el navegador los pide, para no descargar 36 MB de variantes que ese navegador no usa. Todo se sirve primero desde la caché, con las cabeceras con que llegó. Cualquier navegación, por ejemplo abrir `/pokemon/25`, se responde con el `index.html` guardado. El manifiesto no trae una huella del build completo, así que el nombre de la caché sale de una huella del propio manifiesto, calculada al construir: un despliegue nuevo la reemplaza.
+- Opción 2. Al instalarse, el service worker guarda el arranque de la app según el manifiesto del build: `index.html`, los archivos de entrada y los recursos. El motor gráfico y los dos archivos de la base de datos se guardan la primera vez que el navegador los pide, para no descargar 36 MB de variantes que ese navegador no usa. En la primera visita esos archivos se piden antes de que el service worker controle la página, así que la página le avisa cuáles cargó y él los guarda. Comprobado: con ese aviso basta una visita para poder recargar sin conexión; sin él hacían falta dos. Todo se sirve primero desde la caché, con las cabeceras con que llegó. Cualquier navegación, por ejemplo abrir `/pokemon/25`, se responde con el `index.html` guardado. El manifiesto no trae una huella del build completo, así que el nombre de la caché sale de una huella del propio manifiesto, calculada al construir: un despliegue nuevo la reemplaza.
 - El build de Web se hace siempre con `--no-web-resources-cdn` y `--web-content-hash`, para que el motor gráfico viaje con la app y no dependa de un tercero en tiempo de ejecución.
 - La fuente de la app, Recursive ([0009](0009-visual-design.md)), se empaqueta como recurso. No se usa `google_fonts`, que por defecto la descarga en tiempo de ejecución.
 - El demo se publica en Firebase Hosting con reescritura de todas las rutas a `index.html`, para que recargar una URL de detalle funcione, y con las cabeceras de aislamiento que pide la base de datos (0003), en todas las rutas y desde el primer despliegue.
@@ -44,8 +44,7 @@ Las pantallas no piden bytes. Usan un proveedor de imágenes de Flutter que `lib
 ## Por verificar durante la construcción
 
 - Que la app en ejecución no pida fuentes ni otros recursos a servidores externos: ningún texto de la interfaz debe usar un carácter que falte en la fuente empaquetada. Se revisa en la pestaña de red de Chrome.
-- Si `precache_manifest.json` incluye los archivos copiados a mano en `web/`, como los dos de la base de datos.
-- Que las cabeceras de aislamiento no bloqueen la descarga de imágenes desde el servidor de sprites.
+- Lo ya comprobado en Chrome en local ([0003](0003-cache-policy.md)), repetido sobre Firebase Hosting: el manifiesto incluye los dos archivos de la base de datos, las cabeceras de aislamiento no bloquean la API ni los sprites, y la app recarga sin conexión.
 - Que el modo sin conexión de las herramientas de Chrome se refleje en la señal de conexión del sistema. Si no, el aviso de AC-O1 aparece solo cuando falla una petición.
 - Que el build con `--wasm` corra con todas las dependencias. Si alguna falla, se publica el build de JavaScript y se anota cuál fue.
 
