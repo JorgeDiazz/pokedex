@@ -1,0 +1,9 @@
+arb-dir: lib/l10n/arb
+template-arb-file: app_en.arb
+output-dir: lib/l10n/gen
+output-localization-file: app_localizations.dart
+nullable-getter: false
+# English is the fallback: the first supported locale wins when none matches.
+preferred-supported-locales:
+  - en
+format: true

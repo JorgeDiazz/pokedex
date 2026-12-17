@@ -53,6 +53,7 @@ generated() {
 }
 before=$(generated)
 dart run build_runner build --workspace --delete-conflicting-outputs
+flutter gen-l10n
 [[ "$before" == "$(generated)" ]] ||
   fail 'generated code was out of date. It is regenerated now: commit it.'
 
