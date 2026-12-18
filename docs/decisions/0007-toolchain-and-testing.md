@@ -140,7 +140,7 @@ La acción lista tres roles más que este proyecto no necesita: `roles/firebasea
 
 **Dependabot.** Revisa cada semana los paquetes de pub y las acciones. Sus commits llevan los tipos `build` y `ci`. El cuerpo de sus mensajes lo escribe Dependabot y nada lo configura, así que de un commit suyo `tool/check.sh` revisa solo el título, y solo cuando no toca más que archivos `pubspec`, de bloqueo o flujos.
 
-**Archivos que ningún compilador lee.** `tool/check.sh` comprueba que los JSON y los YAML del repositorio se puedan leer y que los scripts de `tool/` tengan sintaxis válida. En todo YAML bajo `.github/`, que son los flujos y las acciones propias, exige cada acción fijada a un commit, rechaza `write-all` y no deja interpolar una expresión dentro de un script: un título o el nombre de una rama se ejecutarían como parte de él, y por `env` llegan como datos. A cada flujo le exige además declarar sus permisos al inicio, y le prohíbe `pull_request_target`, que corre como `main` a nombre de un pull request.
+**Archivos que ningún compilador lee.** `tool/check.sh` comprueba que los JSON y los YAML del repositorio se puedan leer y que los scripts de `tool/` tengan sintaxis válida (G-P12). En todo YAML bajo `.github/`, que son los flujos y las acciones propias, exige cada acción fijada a un commit, rechaza `write-all` y no deja interpolar una expresión dentro de un script: un título o el nombre de una rama se ejecutarían como parte de él, y por `env` llegan como datos. A cada flujo le exige además declarar sus permisos al inicio, y le prohíbe `pull_request_target`, que corre como `main` a nombre de un pull request.
 
 ## Verificado
 

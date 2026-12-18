@@ -1,4 +1,4 @@
-// Checks of the files that no compiler reads (G-P1).
+// Checks of the files that no compiler reads (G-P12).
 //
 // A workflow, the Hosting configuration or `.fvmrc` can be broken, and a
 // workflow can be unsafe, without any other step of `tool/check.sh` noticing.
