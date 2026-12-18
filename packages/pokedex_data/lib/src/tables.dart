@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:pokedex_data/src/epoch_milliseconds.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 
 /// The pages of the listing that are saved (decision 0003).
@@ -12,16 +13,29 @@ class PokedexPages extends Table {
   ///
   /// A refresh moves it back to the beginning of time, which makes the page
   /// stale whatever its age.
-  DateTimeColumn get savedAt => dateTime()();
+  IntColumn get savedAt => integer().map(const EpochMilliseconds())();
 
   /// Whether PokéAPI has a page after this one.
   BoolColumn get hasNext => boolean()();
 
-  /// How many Pokémon PokéAPI said it has in all.
+  @override
+  Set<Column<Object>> get primaryKey => {firstPosition};
+}
+
+/// How many Pokémon PokéAPI has in all, in the only row of the table.
+///
+/// Every page brings the total. It is written here with each page, so the
+/// one that is read is always the one of the last page that was written.
+@DataClassName('SavedTotal')
+class PokedexTotal extends Table {
+  /// The key of the only row, which is always 0.
+  IntColumn get id => integer()();
+
+  /// The total that the last page written brought.
   IntColumn get totalCount => integer()();
 
   @override
-  Set<Column<Object>> get primaryKey => {firstPosition};
+  Set<Column<Object>> get primaryKey => {id};
 }
 
 /// The entries of the listing, in the order of PokéAPI.
@@ -86,7 +100,7 @@ class PokemonDetails extends Table {
   IntColumn get speed => integer()();
 
   /// When the detail was saved, which decides whether it is fresh or stale.
-  DateTimeColumn get savedAt => dateTime()();
+  IntColumn get savedAt => integer().map(const EpochMilliseconds())();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -103,11 +117,11 @@ class Images extends Table {
   BlobColumn get bytes => blob()();
 
   /// When the image was downloaded.
-  DateTimeColumn get savedAt => dateTime()();
+  IntColumn get savedAt => integer().map(const EpochMilliseconds())();
 
   /// When the image was last returned. The ones returned longest ago leave
   /// first when the store is full (AC-O12).
-  DateTimeColumn get lastUsedAt => dateTime()();
+  IntColumn get lastUsedAt => integer().map(const EpochMilliseconds())();
 
   @override
   Set<Column<Object>> get primaryKey => {url};
@@ -120,7 +134,7 @@ class MissingImages extends Table {
   TextColumn get url => text()();
 
   /// When the server last said so. It is asked again 24 hours later.
-  DateTimeColumn get missingSince => dateTime()();
+  IntColumn get missingSince => integer().map(const EpochMilliseconds())();
 
   @override
   Set<Column<Object>> get primaryKey => {url};

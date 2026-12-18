@@ -20,17 +20,15 @@ class $PokedexPagesTable extends PokedexPages
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _savedAtMeta = const VerificationMeta(
-    'savedAt',
-  );
   @override
-  late final GeneratedColumn<DateTime> savedAt = GeneratedColumn<DateTime>(
-    'saved_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, int> savedAt =
+      GeneratedColumn<int>(
+        'saved_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($PokedexPagesTable.$convertersavedAt);
   static const VerificationMeta _hasNextMeta = const VerificationMeta(
     'hasNext',
   );
@@ -45,24 +43,8 @@ class $PokedexPagesTable extends PokedexPages
       'CHECK ("has_next" IN (0, 1))',
     ),
   );
-  static const VerificationMeta _totalCountMeta = const VerificationMeta(
-    'totalCount',
-  );
   @override
-  late final GeneratedColumn<int> totalCount = GeneratedColumn<int>(
-    'total_count',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    firstPosition,
-    savedAt,
-    hasNext,
-    totalCount,
-  ];
+  List<GeneratedColumn> get $columns => [firstPosition, savedAt, hasNext];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -84,14 +66,6 @@ class $PokedexPagesTable extends PokedexPages
         ),
       );
     }
-    if (data.containsKey('saved_at')) {
-      context.handle(
-        _savedAtMeta,
-        savedAt.isAcceptableOrUnknown(data['saved_at']!, _savedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_savedAtMeta);
-    }
     if (data.containsKey('has_next')) {
       context.handle(
         _hasNextMeta,
@@ -99,14 +73,6 @@ class $PokedexPagesTable extends PokedexPages
       );
     } else if (isInserting) {
       context.missing(_hasNextMeta);
-    }
-    if (data.containsKey('total_count')) {
-      context.handle(
-        _totalCountMeta,
-        totalCount.isAcceptableOrUnknown(data['total_count']!, _totalCountMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_totalCountMeta);
     }
     return context;
   }
@@ -121,17 +87,15 @@ class $PokedexPagesTable extends PokedexPages
         DriftSqlType.int,
         data['${effectivePrefix}first_position'],
       )!,
-      savedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}saved_at'],
-      )!,
+      savedAt: $PokedexPagesTable.$convertersavedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}saved_at'],
+        )!,
+      ),
       hasNext: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}has_next'],
-      )!,
-      totalCount: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}total_count'],
       )!,
     );
   }
@@ -140,6 +104,9 @@ class $PokedexPagesTable extends PokedexPages
   $PokedexPagesTable createAlias(String alias) {
     return $PokedexPagesTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<DateTime, int> $convertersavedAt =
+      const EpochMilliseconds();
 }
 
 class SavedPage extends DataClass implements Insertable<SavedPage> {
@@ -155,22 +122,21 @@ class SavedPage extends DataClass implements Insertable<SavedPage> {
 
   /// Whether PokéAPI has a page after this one.
   final bool hasNext;
-
-  /// How many Pokémon PokéAPI said it has in all.
-  final int totalCount;
   const SavedPage({
     required this.firstPosition,
     required this.savedAt,
     required this.hasNext,
-    required this.totalCount,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['first_position'] = Variable<int>(firstPosition);
-    map['saved_at'] = Variable<DateTime>(savedAt);
+    {
+      map['saved_at'] = Variable<int>(
+        $PokedexPagesTable.$convertersavedAt.toSql(savedAt),
+      );
+    }
     map['has_next'] = Variable<bool>(hasNext);
-    map['total_count'] = Variable<int>(totalCount);
     return map;
   }
 
@@ -179,7 +145,6 @@ class SavedPage extends DataClass implements Insertable<SavedPage> {
       firstPosition: Value(firstPosition),
       savedAt: Value(savedAt),
       hasNext: Value(hasNext),
-      totalCount: Value(totalCount),
     );
   }
 
@@ -192,7 +157,6 @@ class SavedPage extends DataClass implements Insertable<SavedPage> {
       firstPosition: serializer.fromJson<int>(json['firstPosition']),
       savedAt: serializer.fromJson<DateTime>(json['savedAt']),
       hasNext: serializer.fromJson<bool>(json['hasNext']),
-      totalCount: serializer.fromJson<int>(json['totalCount']),
     );
   }
   @override
@@ -202,21 +166,15 @@ class SavedPage extends DataClass implements Insertable<SavedPage> {
       'firstPosition': serializer.toJson<int>(firstPosition),
       'savedAt': serializer.toJson<DateTime>(savedAt),
       'hasNext': serializer.toJson<bool>(hasNext),
-      'totalCount': serializer.toJson<int>(totalCount),
     };
   }
 
-  SavedPage copyWith({
-    int? firstPosition,
-    DateTime? savedAt,
-    bool? hasNext,
-    int? totalCount,
-  }) => SavedPage(
-    firstPosition: firstPosition ?? this.firstPosition,
-    savedAt: savedAt ?? this.savedAt,
-    hasNext: hasNext ?? this.hasNext,
-    totalCount: totalCount ?? this.totalCount,
-  );
+  SavedPage copyWith({int? firstPosition, DateTime? savedAt, bool? hasNext}) =>
+      SavedPage(
+        firstPosition: firstPosition ?? this.firstPosition,
+        savedAt: savedAt ?? this.savedAt,
+        hasNext: hasNext ?? this.hasNext,
+      );
   SavedPage copyWithCompanion(PokedexPagesCompanion data) {
     return SavedPage(
       firstPosition: data.firstPosition.present
@@ -224,9 +182,6 @@ class SavedPage extends DataClass implements Insertable<SavedPage> {
           : this.firstPosition,
       savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
       hasNext: data.hasNext.present ? data.hasNext.value : this.hasNext,
-      totalCount: data.totalCount.present
-          ? data.totalCount.value
-          : this.totalCount,
     );
   }
 
@@ -235,54 +190,46 @@ class SavedPage extends DataClass implements Insertable<SavedPage> {
     return (StringBuffer('SavedPage(')
           ..write('firstPosition: $firstPosition, ')
           ..write('savedAt: $savedAt, ')
-          ..write('hasNext: $hasNext, ')
-          ..write('totalCount: $totalCount')
+          ..write('hasNext: $hasNext')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(firstPosition, savedAt, hasNext, totalCount);
+  int get hashCode => Object.hash(firstPosition, savedAt, hasNext);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SavedPage &&
           other.firstPosition == this.firstPosition &&
           other.savedAt == this.savedAt &&
-          other.hasNext == this.hasNext &&
-          other.totalCount == this.totalCount);
+          other.hasNext == this.hasNext);
 }
 
 class PokedexPagesCompanion extends UpdateCompanion<SavedPage> {
   final Value<int> firstPosition;
   final Value<DateTime> savedAt;
   final Value<bool> hasNext;
-  final Value<int> totalCount;
   const PokedexPagesCompanion({
     this.firstPosition = const Value.absent(),
     this.savedAt = const Value.absent(),
     this.hasNext = const Value.absent(),
-    this.totalCount = const Value.absent(),
   });
   PokedexPagesCompanion.insert({
     this.firstPosition = const Value.absent(),
     required DateTime savedAt,
     required bool hasNext,
-    required int totalCount,
   }) : savedAt = Value(savedAt),
-       hasNext = Value(hasNext),
-       totalCount = Value(totalCount);
+       hasNext = Value(hasNext);
   static Insertable<SavedPage> custom({
     Expression<int>? firstPosition,
-    Expression<DateTime>? savedAt,
+    Expression<int>? savedAt,
     Expression<bool>? hasNext,
-    Expression<int>? totalCount,
   }) {
     return RawValuesInsertable({
       if (firstPosition != null) 'first_position': firstPosition,
       if (savedAt != null) 'saved_at': savedAt,
       if (hasNext != null) 'has_next': hasNext,
-      if (totalCount != null) 'total_count': totalCount,
     });
   }
 
@@ -290,13 +237,11 @@ class PokedexPagesCompanion extends UpdateCompanion<SavedPage> {
     Value<int>? firstPosition,
     Value<DateTime>? savedAt,
     Value<bool>? hasNext,
-    Value<int>? totalCount,
   }) {
     return PokedexPagesCompanion(
       firstPosition: firstPosition ?? this.firstPosition,
       savedAt: savedAt ?? this.savedAt,
       hasNext: hasNext ?? this.hasNext,
-      totalCount: totalCount ?? this.totalCount,
     );
   }
 
@@ -307,13 +252,12 @@ class PokedexPagesCompanion extends UpdateCompanion<SavedPage> {
       map['first_position'] = Variable<int>(firstPosition.value);
     }
     if (savedAt.present) {
-      map['saved_at'] = Variable<DateTime>(savedAt.value);
+      map['saved_at'] = Variable<int>(
+        $PokedexPagesTable.$convertersavedAt.toSql(savedAt.value),
+      );
     }
     if (hasNext.present) {
       map['has_next'] = Variable<bool>(hasNext.value);
-    }
-    if (totalCount.present) {
-      map['total_count'] = Variable<int>(totalCount.value);
     }
     return map;
   }
@@ -323,7 +267,201 @@ class PokedexPagesCompanion extends UpdateCompanion<SavedPage> {
     return (StringBuffer('PokedexPagesCompanion(')
           ..write('firstPosition: $firstPosition, ')
           ..write('savedAt: $savedAt, ')
-          ..write('hasNext: $hasNext, ')
+          ..write('hasNext: $hasNext')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PokedexTotalTable extends PokedexTotal
+    with TableInfo<$PokedexTotalTable, SavedTotal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PokedexTotalTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _totalCountMeta = const VerificationMeta(
+    'totalCount',
+  );
+  @override
+  late final GeneratedColumn<int> totalCount = GeneratedColumn<int>(
+    'total_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, totalCount];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pokedex_total';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavedTotal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('total_count')) {
+      context.handle(
+        _totalCountMeta,
+        totalCount.isAcceptableOrUnknown(data['total_count']!, _totalCountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_totalCountMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SavedTotal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavedTotal(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      totalCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_count'],
+      )!,
+    );
+  }
+
+  @override
+  $PokedexTotalTable createAlias(String alias) {
+    return $PokedexTotalTable(attachedDatabase, alias);
+  }
+}
+
+class SavedTotal extends DataClass implements Insertable<SavedTotal> {
+  /// The key of the only row, which is always 0.
+  final int id;
+
+  /// The total that the last page written brought.
+  final int totalCount;
+  const SavedTotal({required this.id, required this.totalCount});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['total_count'] = Variable<int>(totalCount);
+    return map;
+  }
+
+  PokedexTotalCompanion toCompanion(bool nullToAbsent) {
+    return PokedexTotalCompanion(id: Value(id), totalCount: Value(totalCount));
+  }
+
+  factory SavedTotal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavedTotal(
+      id: serializer.fromJson<int>(json['id']),
+      totalCount: serializer.fromJson<int>(json['totalCount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'totalCount': serializer.toJson<int>(totalCount),
+    };
+  }
+
+  SavedTotal copyWith({int? id, int? totalCount}) =>
+      SavedTotal(id: id ?? this.id, totalCount: totalCount ?? this.totalCount);
+  SavedTotal copyWithCompanion(PokedexTotalCompanion data) {
+    return SavedTotal(
+      id: data.id.present ? data.id.value : this.id,
+      totalCount: data.totalCount.present
+          ? data.totalCount.value
+          : this.totalCount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedTotal(')
+          ..write('id: $id, ')
+          ..write('totalCount: $totalCount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, totalCount);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavedTotal &&
+          other.id == this.id &&
+          other.totalCount == this.totalCount);
+}
+
+class PokedexTotalCompanion extends UpdateCompanion<SavedTotal> {
+  final Value<int> id;
+  final Value<int> totalCount;
+  const PokedexTotalCompanion({
+    this.id = const Value.absent(),
+    this.totalCount = const Value.absent(),
+  });
+  PokedexTotalCompanion.insert({
+    this.id = const Value.absent(),
+    required int totalCount,
+  }) : totalCount = Value(totalCount);
+  static Insertable<SavedTotal> custom({
+    Expression<int>? id,
+    Expression<int>? totalCount,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (totalCount != null) 'total_count': totalCount,
+    });
+  }
+
+  PokedexTotalCompanion copyWith({Value<int>? id, Value<int>? totalCount}) {
+    return PokedexTotalCompanion(
+      id: id ?? this.id,
+      totalCount: totalCount ?? this.totalCount,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (totalCount.present) {
+      map['total_count'] = Variable<int>(totalCount.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PokedexTotalCompanion(')
+          ..write('id: $id, ')
           ..write('totalCount: $totalCount')
           ..write(')'))
         .toString();
@@ -731,17 +869,15 @@ class $PokemonDetailsTable extends PokemonDetails
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _savedAtMeta = const VerificationMeta(
-    'savedAt',
-  );
   @override
-  late final GeneratedColumn<DateTime> savedAt = GeneratedColumn<DateTime>(
-    'saved_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, int> savedAt =
+      GeneratedColumn<int>(
+        'saved_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($PokemonDetailsTable.$convertersavedAt);
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -870,14 +1006,6 @@ class $PokemonDetailsTable extends PokemonDetails
     } else if (isInserting) {
       context.missing(_speedMeta);
     }
-    if (data.containsKey('saved_at')) {
-      context.handle(
-        _savedAtMeta,
-        savedAt.isAcceptableOrUnknown(data['saved_at']!, _savedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_savedAtMeta);
-    }
     return context;
   }
 
@@ -947,10 +1075,12 @@ class $PokemonDetailsTable extends PokemonDetails
         DriftSqlType.int,
         data['${effectivePrefix}speed'],
       )!,
-      savedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}saved_at'],
-      )!,
+      savedAt: $PokemonDetailsTable.$convertersavedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}saved_at'],
+        )!,
+      ),
     );
   }
 
@@ -969,6 +1099,8 @@ class $PokemonDetailsTable extends PokemonDetails
   $convertersecondaryTypen = JsonTypeConverter2.asNullable(
     $convertersecondaryType,
   );
+  static TypeConverter<DateTime, int> $convertersavedAt =
+      const EpochMilliseconds();
 }
 
 class SavedDetail extends DataClass implements Insertable<SavedDetail> {
@@ -1060,7 +1192,11 @@ class SavedDetail extends DataClass implements Insertable<SavedDetail> {
     map['special_attack'] = Variable<int>(specialAttack);
     map['special_defense'] = Variable<int>(specialDefense);
     map['speed'] = Variable<int>(speed);
-    map['saved_at'] = Variable<DateTime>(savedAt);
+    {
+      map['saved_at'] = Variable<int>(
+        $PokemonDetailsTable.$convertersavedAt.toSql(savedAt),
+      );
+    }
     return map;
   }
 
@@ -1347,7 +1483,7 @@ class PokemonDetailsCompanion extends UpdateCompanion<SavedDetail> {
     Expression<int>? specialAttack,
     Expression<int>? specialDefense,
     Expression<int>? speed,
-    Expression<DateTime>? savedAt,
+    Expression<int>? savedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1456,7 +1592,9 @@ class PokemonDetailsCompanion extends UpdateCompanion<SavedDetail> {
       map['speed'] = Variable<int>(speed.value);
     }
     if (savedAt.present) {
-      map['saved_at'] = Variable<DateTime>(savedAt.value);
+      map['saved_at'] = Variable<int>(
+        $PokemonDetailsTable.$convertersavedAt.toSql(savedAt.value),
+      );
     }
     return map;
   }
@@ -1507,28 +1645,24 @@ class $ImagesTable extends Images with TableInfo<$ImagesTable, SavedImage> {
     type: DriftSqlType.blob,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _savedAtMeta = const VerificationMeta(
-    'savedAt',
-  );
   @override
-  late final GeneratedColumn<DateTime> savedAt = GeneratedColumn<DateTime>(
-    'saved_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _lastUsedAtMeta = const VerificationMeta(
-    'lastUsedAt',
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, int> savedAt =
+      GeneratedColumn<int>(
+        'saved_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($ImagesTable.$convertersavedAt);
   @override
-  late final GeneratedColumn<DateTime> lastUsedAt = GeneratedColumn<DateTime>(
-    'last_used_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, int> lastUsedAt =
+      GeneratedColumn<int>(
+        'last_used_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($ImagesTable.$converterlastUsedAt);
   @override
   List<GeneratedColumn> get $columns => [url, bytes, savedAt, lastUsedAt];
   @override
@@ -1559,25 +1693,6 @@ class $ImagesTable extends Images with TableInfo<$ImagesTable, SavedImage> {
     } else if (isInserting) {
       context.missing(_bytesMeta);
     }
-    if (data.containsKey('saved_at')) {
-      context.handle(
-        _savedAtMeta,
-        savedAt.isAcceptableOrUnknown(data['saved_at']!, _savedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_savedAtMeta);
-    }
-    if (data.containsKey('last_used_at')) {
-      context.handle(
-        _lastUsedAtMeta,
-        lastUsedAt.isAcceptableOrUnknown(
-          data['last_used_at']!,
-          _lastUsedAtMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_lastUsedAtMeta);
-    }
     return context;
   }
 
@@ -1595,14 +1710,18 @@ class $ImagesTable extends Images with TableInfo<$ImagesTable, SavedImage> {
         DriftSqlType.blob,
         data['${effectivePrefix}bytes'],
       )!,
-      savedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}saved_at'],
-      )!,
-      lastUsedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}last_used_at'],
-      )!,
+      savedAt: $ImagesTable.$convertersavedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}saved_at'],
+        )!,
+      ),
+      lastUsedAt: $ImagesTable.$converterlastUsedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}last_used_at'],
+        )!,
+      ),
     );
   }
 
@@ -1610,6 +1729,11 @@ class $ImagesTable extends Images with TableInfo<$ImagesTable, SavedImage> {
   $ImagesTable createAlias(String alias) {
     return $ImagesTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<DateTime, int> $convertersavedAt =
+      const EpochMilliseconds();
+  static TypeConverter<DateTime, int> $converterlastUsedAt =
+      const EpochMilliseconds();
 }
 
 class SavedImage extends DataClass implements Insertable<SavedImage> {
@@ -1636,8 +1760,16 @@ class SavedImage extends DataClass implements Insertable<SavedImage> {
     final map = <String, Expression>{};
     map['url'] = Variable<String>(url);
     map['bytes'] = Variable<Uint8List>(bytes);
-    map['saved_at'] = Variable<DateTime>(savedAt);
-    map['last_used_at'] = Variable<DateTime>(lastUsedAt);
+    {
+      map['saved_at'] = Variable<int>(
+        $ImagesTable.$convertersavedAt.toSql(savedAt),
+      );
+    }
+    {
+      map['last_used_at'] = Variable<int>(
+        $ImagesTable.$converterlastUsedAt.toSql(lastUsedAt),
+      );
+    }
     return map;
   }
 
@@ -1745,8 +1877,8 @@ class ImagesCompanion extends UpdateCompanion<SavedImage> {
   static Insertable<SavedImage> custom({
     Expression<String>? url,
     Expression<Uint8List>? bytes,
-    Expression<DateTime>? savedAt,
-    Expression<DateTime>? lastUsedAt,
+    Expression<int>? savedAt,
+    Expression<int>? lastUsedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1784,10 +1916,14 @@ class ImagesCompanion extends UpdateCompanion<SavedImage> {
       map['bytes'] = Variable<Uint8List>(bytes.value);
     }
     if (savedAt.present) {
-      map['saved_at'] = Variable<DateTime>(savedAt.value);
+      map['saved_at'] = Variable<int>(
+        $ImagesTable.$convertersavedAt.toSql(savedAt.value),
+      );
     }
     if (lastUsedAt.present) {
-      map['last_used_at'] = Variable<DateTime>(lastUsedAt.value);
+      map['last_used_at'] = Variable<int>(
+        $ImagesTable.$converterlastUsedAt.toSql(lastUsedAt.value),
+      );
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -1823,17 +1959,15 @@ class $MissingImagesTable extends MissingImages
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _missingSinceMeta = const VerificationMeta(
-    'missingSince',
-  );
   @override
-  late final GeneratedColumn<DateTime> missingSince = GeneratedColumn<DateTime>(
-    'missing_since',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, int> missingSince =
+      GeneratedColumn<int>(
+        'missing_since',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($MissingImagesTable.$convertermissingSince);
   @override
   List<GeneratedColumn> get $columns => [url, missingSince];
   @override
@@ -1856,17 +1990,6 @@ class $MissingImagesTable extends MissingImages
     } else if (isInserting) {
       context.missing(_urlMeta);
     }
-    if (data.containsKey('missing_since')) {
-      context.handle(
-        _missingSinceMeta,
-        missingSince.isAcceptableOrUnknown(
-          data['missing_since']!,
-          _missingSinceMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_missingSinceMeta);
-    }
     return context;
   }
 
@@ -1880,10 +2003,12 @@ class $MissingImagesTable extends MissingImages
         DriftSqlType.string,
         data['${effectivePrefix}url'],
       )!,
-      missingSince: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}missing_since'],
-      )!,
+      missingSince: $MissingImagesTable.$convertermissingSince.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}missing_since'],
+        )!,
+      ),
     );
   }
 
@@ -1891,6 +2016,9 @@ class $MissingImagesTable extends MissingImages
   $MissingImagesTable createAlias(String alias) {
     return $MissingImagesTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<DateTime, int> $convertermissingSince =
+      const EpochMilliseconds();
 }
 
 class MissingImage extends DataClass implements Insertable<MissingImage> {
@@ -1904,7 +2032,11 @@ class MissingImage extends DataClass implements Insertable<MissingImage> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['url'] = Variable<String>(url);
-    map['missing_since'] = Variable<DateTime>(missingSince);
+    {
+      map['missing_since'] = Variable<int>(
+        $MissingImagesTable.$convertermissingSince.toSql(missingSince),
+      );
+    }
     return map;
   }
 
@@ -1983,7 +2115,7 @@ class MissingImagesCompanion extends UpdateCompanion<MissingImage> {
        missingSince = Value(missingSince);
   static Insertable<MissingImage> custom({
     Expression<String>? url,
-    Expression<DateTime>? missingSince,
+    Expression<int>? missingSince,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2012,7 +2144,9 @@ class MissingImagesCompanion extends UpdateCompanion<MissingImage> {
       map['url'] = Variable<String>(url.value);
     }
     if (missingSince.present) {
-      map['missing_since'] = Variable<DateTime>(missingSince.value);
+      map['missing_since'] = Variable<int>(
+        $MissingImagesTable.$convertermissingSince.toSql(missingSince.value),
+      );
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -2035,6 +2169,7 @@ abstract class _$PokedexDatabase extends GeneratedDatabase {
   _$PokedexDatabase(QueryExecutor e) : super(e);
   $PokedexDatabaseManager get managers => $PokedexDatabaseManager(this);
   late final $PokedexPagesTable pokedexPages = $PokedexPagesTable(this);
+  late final $PokedexTotalTable pokedexTotal = $PokedexTotalTable(this);
   late final $PokedexEntriesTable pokedexEntries = $PokedexEntriesTable(this);
   late final $PokemonDetailsTable pokemonDetails = $PokemonDetailsTable(this);
   late final $ImagesTable images = $ImagesTable(this);
@@ -2045,6 +2180,7 @@ abstract class _$PokedexDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     pokedexPages,
+    pokedexTotal,
     pokedexEntries,
     pokemonDetails,
     images,
@@ -2057,14 +2193,12 @@ typedef $$PokedexPagesTableCreateCompanionBuilder =
       Value<int> firstPosition,
       required DateTime savedAt,
       required bool hasNext,
-      required int totalCount,
     });
 typedef $$PokedexPagesTableUpdateCompanionBuilder =
     PokedexPagesCompanion Function({
       Value<int> firstPosition,
       Value<DateTime> savedAt,
       Value<bool> hasNext,
-      Value<int> totalCount,
     });
 
 class $$PokedexPagesTableFilterComposer
@@ -2081,18 +2215,14 @@ class $$PokedexPagesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get savedAt => $composableBuilder(
-    column: $table.savedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get savedAt =>
+      $composableBuilder(
+        column: $table.savedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<bool> get hasNext => $composableBuilder(
     column: $table.hasNext,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get totalCount => $composableBuilder(
-    column: $table.totalCount,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2111,18 +2241,13 @@ class $$PokedexPagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get savedAt => $composableBuilder(
+  ColumnOrderings<int> get savedAt => $composableBuilder(
     column: $table.savedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
   ColumnOrderings<bool> get hasNext => $composableBuilder(
     column: $table.hasNext,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get totalCount => $composableBuilder(
-    column: $table.totalCount,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -2141,16 +2266,11 @@ class $$PokedexPagesTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<DateTime> get savedAt =>
+  GeneratedColumnWithTypeConverter<DateTime, int> get savedAt =>
       $composableBuilder(column: $table.savedAt, builder: (column) => column);
 
   GeneratedColumn<bool> get hasNext =>
       $composableBuilder(column: $table.hasNext, builder: (column) => column);
-
-  GeneratedColumn<int> get totalCount => $composableBuilder(
-    column: $table.totalCount,
-    builder: (column) => column,
-  );
 }
 
 class $$PokedexPagesTableTableManager
@@ -2189,24 +2309,20 @@ class $$PokedexPagesTableTableManager
                 Value<int> firstPosition = const Value.absent(),
                 Value<DateTime> savedAt = const Value.absent(),
                 Value<bool> hasNext = const Value.absent(),
-                Value<int> totalCount = const Value.absent(),
               }) => PokedexPagesCompanion(
                 firstPosition: firstPosition,
                 savedAt: savedAt,
                 hasNext: hasNext,
-                totalCount: totalCount,
               ),
           createCompanionCallback:
               ({
                 Value<int> firstPosition = const Value.absent(),
                 required DateTime savedAt,
                 required bool hasNext,
-                required int totalCount,
               }) => PokedexPagesCompanion.insert(
                 firstPosition: firstPosition,
                 savedAt: savedAt,
                 hasNext: hasNext,
-                totalCount: totalCount,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -2240,6 +2356,142 @@ typedef $$PokedexPagesTableProcessedTableManager =
         BaseReferences<_$PokedexDatabase, $PokedexPagesTable, SavedPage>,
       ),
       SavedPage,
+      PrefetchHooks Function()
+    >;
+typedef $$PokedexTotalTableCreateCompanionBuilder =
+    PokedexTotalCompanion Function({Value<int> id, required int totalCount});
+typedef $$PokedexTotalTableUpdateCompanionBuilder =
+    PokedexTotalCompanion Function({Value<int> id, Value<int> totalCount});
+
+class $$PokedexTotalTableFilterComposer
+    extends Composer<_$PokedexDatabase, $PokedexTotalTable> {
+  $$PokedexTotalTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalCount => $composableBuilder(
+    column: $table.totalCount,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PokedexTotalTableOrderingComposer
+    extends Composer<_$PokedexDatabase, $PokedexTotalTable> {
+  $$PokedexTotalTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalCount => $composableBuilder(
+    column: $table.totalCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PokedexTotalTableAnnotationComposer
+    extends Composer<_$PokedexDatabase, $PokedexTotalTable> {
+  $$PokedexTotalTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get totalCount => $composableBuilder(
+    column: $table.totalCount,
+    builder: (column) => column,
+  );
+}
+
+class $$PokedexTotalTableTableManager
+    extends
+        RootTableManager<
+          _$PokedexDatabase,
+          $PokedexTotalTable,
+          SavedTotal,
+          $$PokedexTotalTableFilterComposer,
+          $$PokedexTotalTableOrderingComposer,
+          $$PokedexTotalTableAnnotationComposer,
+          $$PokedexTotalTableCreateCompanionBuilder,
+          $$PokedexTotalTableUpdateCompanionBuilder,
+          (
+            SavedTotal,
+            BaseReferences<_$PokedexDatabase, $PokedexTotalTable, SavedTotal>,
+          ),
+          SavedTotal,
+          PrefetchHooks Function()
+        > {
+  $$PokedexTotalTableTableManager(
+    _$PokedexDatabase db,
+    $PokedexTotalTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PokedexTotalTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PokedexTotalTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PokedexTotalTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> totalCount = const Value.absent(),
+          }) => PokedexTotalCompanion(id: id, totalCount: totalCount),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required int totalCount,
+          }) => PokedexTotalCompanion.insert(id: id, totalCount: totalCount),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PokedexTotalTable, SavedTotal>(table),
+                  BaseReferences<
+                    _$PokedexDatabase,
+                    $PokedexTotalTable,
+                    SavedTotal
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PokedexTotalTableProcessedTableManager =
+    ProcessedTableManager<
+      _$PokedexDatabase,
+      $PokedexTotalTable,
+      SavedTotal,
+      $$PokedexTotalTableFilterComposer,
+      $$PokedexTotalTableOrderingComposer,
+      $$PokedexTotalTableAnnotationComposer,
+      $$PokedexTotalTableCreateCompanionBuilder,
+      $$PokedexTotalTableUpdateCompanionBuilder,
+      (
+        SavedTotal,
+        BaseReferences<_$PokedexDatabase, $PokedexTotalTable, SavedTotal>,
+      ),
+      SavedTotal,
       PrefetchHooks Function()
     >;
 typedef $$PokedexEntriesTableCreateCompanionBuilder =
@@ -2527,10 +2779,11 @@ class $$PokemonDetailsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get savedAt => $composableBuilder(
-    column: $table.savedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get savedAt =>
+      $composableBuilder(
+        column: $table.savedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 }
 
 class $$PokemonDetailsTableOrderingComposer
@@ -2612,7 +2865,7 @@ class $$PokemonDetailsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get savedAt => $composableBuilder(
+  ColumnOrderings<int> get savedAt => $composableBuilder(
     column: $table.savedAt,
     builder: (column) => ColumnOrderings(column),
   );
@@ -2685,7 +2938,7 @@ class $$PokemonDetailsTableAnnotationComposer
   GeneratedColumn<int> get speed =>
       $composableBuilder(column: $table.speed, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get savedAt =>
+  GeneratedColumnWithTypeConverter<DateTime, int> get savedAt =>
       $composableBuilder(column: $table.savedAt, builder: (column) => column);
 }
 
@@ -2860,15 +3113,17 @@ class $$ImagesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get savedAt => $composableBuilder(
-    column: $table.savedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get savedAt =>
+      $composableBuilder(
+        column: $table.savedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
-  ColumnFilters<DateTime> get lastUsedAt => $composableBuilder(
-    column: $table.lastUsedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get lastUsedAt =>
+      $composableBuilder(
+        column: $table.lastUsedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 }
 
 class $$ImagesTableOrderingComposer
@@ -2890,12 +3145,12 @@ class $$ImagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get savedAt => $composableBuilder(
+  ColumnOrderings<int> get savedAt => $composableBuilder(
     column: $table.savedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get lastUsedAt => $composableBuilder(
+  ColumnOrderings<int> get lastUsedAt => $composableBuilder(
     column: $table.lastUsedAt,
     builder: (column) => ColumnOrderings(column),
   );
@@ -2916,13 +3171,14 @@ class $$ImagesTableAnnotationComposer
   GeneratedColumn<Uint8List> get bytes =>
       $composableBuilder(column: $table.bytes, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get savedAt =>
+  GeneratedColumnWithTypeConverter<DateTime, int> get savedAt =>
       $composableBuilder(column: $table.savedAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get lastUsedAt => $composableBuilder(
-    column: $table.lastUsedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumnWithTypeConverter<DateTime, int> get lastUsedAt =>
+      $composableBuilder(
+        column: $table.lastUsedAt,
+        builder: (column) => column,
+      );
 }
 
 class $$ImagesTableTableManager
@@ -3040,10 +3296,11 @@ class $$MissingImagesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get missingSince => $composableBuilder(
-    column: $table.missingSince,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get missingSince =>
+      $composableBuilder(
+        column: $table.missingSince,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 }
 
 class $$MissingImagesTableOrderingComposer
@@ -3060,7 +3317,7 @@ class $$MissingImagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get missingSince => $composableBuilder(
+  ColumnOrderings<int> get missingSince => $composableBuilder(
     column: $table.missingSince,
     builder: (column) => ColumnOrderings(column),
   );
@@ -3078,10 +3335,11 @@ class $$MissingImagesTableAnnotationComposer
   GeneratedColumn<String> get url =>
       $composableBuilder(column: $table.url, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get missingSince => $composableBuilder(
-    column: $table.missingSince,
-    builder: (column) => column,
-  );
+  GeneratedColumnWithTypeConverter<DateTime, int> get missingSince =>
+      $composableBuilder(
+        column: $table.missingSince,
+        builder: (column) => column,
+      );
 }
 
 class $$MissingImagesTableTableManager
@@ -3179,6 +3437,8 @@ class $PokedexDatabaseManager {
   $PokedexDatabaseManager(this._db);
   $$PokedexPagesTableTableManager get pokedexPages =>
       $$PokedexPagesTableTableManager(_db, _db.pokedexPages);
+  $$PokedexTotalTableTableManager get pokedexTotal =>
+      $$PokedexTotalTableTableManager(_db, _db.pokedexTotal);
   $$PokedexEntriesTableTableManager get pokedexEntries =>
       $$PokedexEntriesTableTableManager(_db, _db.pokedexEntries);
   $$PokemonDetailsTableTableManager get pokemonDetails =>

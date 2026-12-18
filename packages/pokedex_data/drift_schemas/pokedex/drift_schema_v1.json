@@ -28,12 +28,16 @@
           {
             "name": "saved_at",
             "getter_name": "savedAt",
-            "moor_type": "dateTime",
+            "moor_type": "int",
             "nullable": false,
             "customConstraints": null,
             "default_dart": null,
             "default_client_dart": null,
-            "dsl_features": []
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EpochMilliseconds()",
+              "dart_type_name": "DateTime"
+            }
           },
           {
             "name": "has_next",
@@ -45,6 +49,33 @@
             "dialectAwareDefaultConstraints": {
               "sqlite": "CHECK (\"has_next\" IN (0, 1))"
             },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "first_position"
+        ]
+      }
+    },
+    {
+      "id": 1,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "pokedex_total",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
@@ -64,12 +95,12 @@
         "without_rowid": false,
         "constraints": [],
         "explicit_pk": [
-          "first_position"
+          "id"
         ]
       }
     },
     {
-      "id": 1,
+      "id": 2,
       "references": [],
       "type": "table",
       "data": {
@@ -116,7 +147,7 @@
       }
     },
     {
-      "id": 2,
+      "id": 3,
       "references": [],
       "type": "table",
       "data": {
@@ -274,12 +305,16 @@
           {
             "name": "saved_at",
             "getter_name": "savedAt",
-            "moor_type": "dateTime",
+            "moor_type": "int",
             "nullable": false,
             "customConstraints": null,
             "default_dart": null,
             "default_client_dart": null,
-            "dsl_features": []
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EpochMilliseconds()",
+              "dart_type_name": "DateTime"
+            }
           }
         ],
         "is_virtual": false,
@@ -291,7 +326,7 @@
       }
     },
     {
-      "id": 3,
+      "id": 4,
       "references": [],
       "type": "table",
       "data": {
@@ -321,22 +356,30 @@
           {
             "name": "saved_at",
             "getter_name": "savedAt",
-            "moor_type": "dateTime",
+            "moor_type": "int",
             "nullable": false,
             "customConstraints": null,
             "default_dart": null,
             "default_client_dart": null,
-            "dsl_features": []
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EpochMilliseconds()",
+              "dart_type_name": "DateTime"
+            }
           },
           {
             "name": "last_used_at",
             "getter_name": "lastUsedAt",
-            "moor_type": "dateTime",
+            "moor_type": "int",
             "nullable": false,
             "customConstraints": null,
             "default_dart": null,
             "default_client_dart": null,
-            "dsl_features": []
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EpochMilliseconds()",
+              "dart_type_name": "DateTime"
+            }
           }
         ],
         "is_virtual": false,
@@ -348,7 +391,7 @@
       }
     },
     {
-      "id": 4,
+      "id": 5,
       "references": [],
       "type": "table",
       "data": {
@@ -368,12 +411,16 @@
           {
             "name": "missing_since",
             "getter_name": "missingSince",
-            "moor_type": "dateTime",
+            "moor_type": "int",
             "nullable": false,
             "customConstraints": null,
             "default_dart": null,
             "default_client_dart": null,
-            "dsl_features": []
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EpochMilliseconds()",
+              "dart_type_name": "DateTime"
+            }
           }
         ],
         "is_virtual": false,
@@ -391,7 +438,16 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"pokedex_pages\" (\"first_position\" INTEGER NOT NULL, \"saved_at\" INTEGER NOT NULL, \"has_next\" INTEGER NOT NULL CHECK (\"has_next\" IN (0, 1)), \"total_count\" INTEGER NOT NULL, PRIMARY KEY (\"first_position\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"pokedex_pages\" (\"first_position\" INTEGER NOT NULL, \"saved_at\" INTEGER NOT NULL, \"has_next\" INTEGER NOT NULL CHECK (\"has_next\" IN (0, 1)), PRIMARY KEY (\"first_position\"));"
+        }
+      ]
+    },
+    {
+      "name": "pokedex_total",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"pokedex_total\" (\"id\" INTEGER NOT NULL, \"total_count\" INTEGER NOT NULL, PRIMARY KEY (\"id\"));"
         }
       ]
     },

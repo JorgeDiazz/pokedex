@@ -36,21 +36,8 @@ class PokedexPages extends Table
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL CHECK (has_next IN (0, 1))',
   );
-  late final GeneratedColumn<int> totalCount = GeneratedColumn<int>(
-    'total_count',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
   @override
-  List<GeneratedColumn> get $columns => [
-    firstPosition,
-    savedAt,
-    hasNext,
-    totalCount,
-  ];
+  List<GeneratedColumn> get $columns => [firstPosition, savedAt, hasNext];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -74,10 +61,6 @@ class PokedexPages extends Table
         DriftSqlType.int,
         data['${effectivePrefix}has_next'],
       )!,
-      totalCount: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}total_count'],
-      )!,
     );
   }
 
@@ -97,12 +80,10 @@ class PokedexPagesData extends DataClass
   final int firstPosition;
   final int savedAt;
   final int hasNext;
-  final int totalCount;
   const PokedexPagesData({
     required this.firstPosition,
     required this.savedAt,
     required this.hasNext,
-    required this.totalCount,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -110,7 +91,6 @@ class PokedexPagesData extends DataClass
     map['first_position'] = Variable<int>(firstPosition);
     map['saved_at'] = Variable<int>(savedAt);
     map['has_next'] = Variable<int>(hasNext);
-    map['total_count'] = Variable<int>(totalCount);
     return map;
   }
 
@@ -119,7 +99,6 @@ class PokedexPagesData extends DataClass
       firstPosition: Value(firstPosition),
       savedAt: Value(savedAt),
       hasNext: Value(hasNext),
-      totalCount: Value(totalCount),
     );
   }
 
@@ -132,7 +111,6 @@ class PokedexPagesData extends DataClass
       firstPosition: serializer.fromJson<int>(json['firstPosition']),
       savedAt: serializer.fromJson<int>(json['savedAt']),
       hasNext: serializer.fromJson<int>(json['hasNext']),
-      totalCount: serializer.fromJson<int>(json['totalCount']),
     );
   }
   @override
@@ -142,21 +120,15 @@ class PokedexPagesData extends DataClass
       'firstPosition': serializer.toJson<int>(firstPosition),
       'savedAt': serializer.toJson<int>(savedAt),
       'hasNext': serializer.toJson<int>(hasNext),
-      'totalCount': serializer.toJson<int>(totalCount),
     };
   }
 
-  PokedexPagesData copyWith({
-    int? firstPosition,
-    int? savedAt,
-    int? hasNext,
-    int? totalCount,
-  }) => PokedexPagesData(
-    firstPosition: firstPosition ?? this.firstPosition,
-    savedAt: savedAt ?? this.savedAt,
-    hasNext: hasNext ?? this.hasNext,
-    totalCount: totalCount ?? this.totalCount,
-  );
+  PokedexPagesData copyWith({int? firstPosition, int? savedAt, int? hasNext}) =>
+      PokedexPagesData(
+        firstPosition: firstPosition ?? this.firstPosition,
+        savedAt: savedAt ?? this.savedAt,
+        hasNext: hasNext ?? this.hasNext,
+      );
   PokedexPagesData copyWithCompanion(PokedexPagesCompanion data) {
     return PokedexPagesData(
       firstPosition: data.firstPosition.present
@@ -164,9 +136,6 @@ class PokedexPagesData extends DataClass
           : this.firstPosition,
       savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
       hasNext: data.hasNext.present ? data.hasNext.value : this.hasNext,
-      totalCount: data.totalCount.present
-          ? data.totalCount.value
-          : this.totalCount,
     );
   }
 
@@ -175,54 +144,46 @@ class PokedexPagesData extends DataClass
     return (StringBuffer('PokedexPagesData(')
           ..write('firstPosition: $firstPosition, ')
           ..write('savedAt: $savedAt, ')
-          ..write('hasNext: $hasNext, ')
-          ..write('totalCount: $totalCount')
+          ..write('hasNext: $hasNext')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(firstPosition, savedAt, hasNext, totalCount);
+  int get hashCode => Object.hash(firstPosition, savedAt, hasNext);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is PokedexPagesData &&
           other.firstPosition == this.firstPosition &&
           other.savedAt == this.savedAt &&
-          other.hasNext == this.hasNext &&
-          other.totalCount == this.totalCount);
+          other.hasNext == this.hasNext);
 }
 
 class PokedexPagesCompanion extends UpdateCompanion<PokedexPagesData> {
   final Value<int> firstPosition;
   final Value<int> savedAt;
   final Value<int> hasNext;
-  final Value<int> totalCount;
   const PokedexPagesCompanion({
     this.firstPosition = const Value.absent(),
     this.savedAt = const Value.absent(),
     this.hasNext = const Value.absent(),
-    this.totalCount = const Value.absent(),
   });
   PokedexPagesCompanion.insert({
     this.firstPosition = const Value.absent(),
     required int savedAt,
     required int hasNext,
-    required int totalCount,
   }) : savedAt = Value(savedAt),
-       hasNext = Value(hasNext),
-       totalCount = Value(totalCount);
+       hasNext = Value(hasNext);
   static Insertable<PokedexPagesData> custom({
     Expression<int>? firstPosition,
     Expression<int>? savedAt,
     Expression<int>? hasNext,
-    Expression<int>? totalCount,
   }) {
     return RawValuesInsertable({
       if (firstPosition != null) 'first_position': firstPosition,
       if (savedAt != null) 'saved_at': savedAt,
       if (hasNext != null) 'has_next': hasNext,
-      if (totalCount != null) 'total_count': totalCount,
     });
   }
 
@@ -230,13 +191,11 @@ class PokedexPagesCompanion extends UpdateCompanion<PokedexPagesData> {
     Value<int>? firstPosition,
     Value<int>? savedAt,
     Value<int>? hasNext,
-    Value<int>? totalCount,
   }) {
     return PokedexPagesCompanion(
       firstPosition: firstPosition ?? this.firstPosition,
       savedAt: savedAt ?? this.savedAt,
       hasNext: hasNext ?? this.hasNext,
-      totalCount: totalCount ?? this.totalCount,
     );
   }
 
@@ -252,9 +211,6 @@ class PokedexPagesCompanion extends UpdateCompanion<PokedexPagesData> {
     if (hasNext.present) {
       map['has_next'] = Variable<int>(hasNext.value);
     }
-    if (totalCount.present) {
-      map['total_count'] = Variable<int>(totalCount.value);
-    }
     return map;
   }
 
@@ -263,7 +219,181 @@ class PokedexPagesCompanion extends UpdateCompanion<PokedexPagesData> {
     return (StringBuffer('PokedexPagesCompanion(')
           ..write('firstPosition: $firstPosition, ')
           ..write('savedAt: $savedAt, ')
-          ..write('hasNext: $hasNext, ')
+          ..write('hasNext: $hasNext')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class PokedexTotal extends Table
+    with TableInfo<PokedexTotal, PokedexTotalData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  PokedexTotal(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<int> totalCount = GeneratedColumn<int>(
+    'total_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, totalCount];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pokedex_total';
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PokedexTotalData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PokedexTotalData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      totalCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_count'],
+      )!,
+    );
+  }
+
+  @override
+  PokedexTotal createAlias(String alias) {
+    return PokedexTotal(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class PokedexTotalData extends DataClass
+    implements Insertable<PokedexTotalData> {
+  final int id;
+  final int totalCount;
+  const PokedexTotalData({required this.id, required this.totalCount});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['total_count'] = Variable<int>(totalCount);
+    return map;
+  }
+
+  PokedexTotalCompanion toCompanion(bool nullToAbsent) {
+    return PokedexTotalCompanion(id: Value(id), totalCount: Value(totalCount));
+  }
+
+  factory PokedexTotalData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PokedexTotalData(
+      id: serializer.fromJson<int>(json['id']),
+      totalCount: serializer.fromJson<int>(json['totalCount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'totalCount': serializer.toJson<int>(totalCount),
+    };
+  }
+
+  PokedexTotalData copyWith({int? id, int? totalCount}) => PokedexTotalData(
+    id: id ?? this.id,
+    totalCount: totalCount ?? this.totalCount,
+  );
+  PokedexTotalData copyWithCompanion(PokedexTotalCompanion data) {
+    return PokedexTotalData(
+      id: data.id.present ? data.id.value : this.id,
+      totalCount: data.totalCount.present
+          ? data.totalCount.value
+          : this.totalCount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PokedexTotalData(')
+          ..write('id: $id, ')
+          ..write('totalCount: $totalCount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, totalCount);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PokedexTotalData &&
+          other.id == this.id &&
+          other.totalCount == this.totalCount);
+}
+
+class PokedexTotalCompanion extends UpdateCompanion<PokedexTotalData> {
+  final Value<int> id;
+  final Value<int> totalCount;
+  const PokedexTotalCompanion({
+    this.id = const Value.absent(),
+    this.totalCount = const Value.absent(),
+  });
+  PokedexTotalCompanion.insert({
+    this.id = const Value.absent(),
+    required int totalCount,
+  }) : totalCount = Value(totalCount);
+  static Insertable<PokedexTotalData> custom({
+    Expression<int>? id,
+    Expression<int>? totalCount,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (totalCount != null) 'total_count': totalCount,
+    });
+  }
+
+  PokedexTotalCompanion copyWith({Value<int>? id, Value<int>? totalCount}) {
+    return PokedexTotalCompanion(
+      id: id ?? this.id,
+      totalCount: totalCount ?? this.totalCount,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (totalCount.present) {
+      map['total_count'] = Variable<int>(totalCount.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PokedexTotalCompanion(')
+          ..write('id: $id, ')
           ..write('totalCount: $totalCount')
           ..write(')'))
         .toString();
@@ -1647,6 +1777,7 @@ class MissingImagesCompanion extends UpdateCompanion<MissingImagesData> {
 class DatabaseAtV1 extends GeneratedDatabase {
   DatabaseAtV1(QueryExecutor e) : super(e);
   late final PokedexPages pokedexPages = PokedexPages(this);
+  late final PokedexTotal pokedexTotal = PokedexTotal(this);
   late final PokedexEntries pokedexEntries = PokedexEntries(this);
   late final PokemonDetails pokemonDetails = PokemonDetails(this);
   late final Images images = Images(this);
@@ -1657,6 +1788,7 @@ class DatabaseAtV1 extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     pokedexPages,
+    pokedexTotal,
     pokedexEntries,
     pokemonDetails,
     images,

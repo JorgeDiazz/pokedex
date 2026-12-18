@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:pokedex_data/src/epoch_milliseconds.dart';
 import 'package:pokedex_data/src/mappers.dart';
 import 'package:pokedex_data/src/tables.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
@@ -13,7 +14,14 @@ part 'database.g.dart';
 /// know where its file is: the app gives it the connection of each platform
 /// and the tests one in memory.
 @DriftDatabase(
-  tables: [PokedexPages, PokedexEntries, PokemonDetails, Images, MissingImages],
+  tables: [
+    PokedexPages,
+    PokedexTotal,
+    PokedexEntries,
+    PokemonDetails,
+    Images,
+    MissingImages,
+  ],
 )
 class PokedexDatabase extends _$PokedexDatabase {
   /// Opens the database over the connection that it is given.
@@ -45,11 +53,11 @@ class PokedexDatabase extends _$PokedexDatabase {
   /// The saved listing, now and after every change to what it shows.
   ///
   /// The query that is watched reads nothing: it only says when one of the
-  /// three tables changed. Each listing is then read in one transaction, so
+  /// four tables changed. Each listing is then read in one transaction, so
   /// a page that is replaced is never seen half replaced.
   Stream<PokedexListing> watchListing() => customSelect(
     'SELECT 1',
-    readsFrom: {pokedexPages, pokedexEntries, pokemonDetails},
+    readsFrom: {pokedexPages, pokedexTotal, pokedexEntries, pokemonDetails},
   ).watch().asyncMap((_) => transaction(_readListing));
 
   Future<PokedexListing> _readListing() async {
@@ -64,14 +72,7 @@ class PokedexDatabase extends _$PokedexDatabase {
               ..orderBy([(page) => OrderingTerm.desc(page.firstPosition)])
               ..limit(1))
             .getSingleOrNull();
-    final lastWritten =
-        await (select(pokedexPages)
-              ..orderBy([
-                (page) => OrderingTerm.desc(page.savedAt),
-                (page) => OrderingTerm.desc(page.firstPosition),
-              ])
-              ..limit(1))
-            .getSingleOrNull();
+    final total = await select(pokedexTotal).getSingleOrNull();
     return PokedexListing(
       entries: [
         for (final row in entries)
@@ -81,7 +82,7 @@ class PokedexDatabase extends _$PokedexDatabase {
           ),
       ],
       hasNextPage: lastPage?.hasNext ?? true,
-      totalCount: lastWritten?.totalCount,
+      totalCount: total?.totalCount,
       openedCount: await pokemonDetails.count().getSingle(),
     );
   }
@@ -152,6 +153,11 @@ class PokedexDatabase extends _$PokedexDatabase {
           firstPosition: Value(first),
           savedAt: savedAt,
           hasNext: hasNextPage,
+        ),
+      );
+      await into(pokedexTotal).insertOnConflictUpdate(
+        PokedexTotalCompanion.insert(
+          id: const Value(0),
           totalCount: totalCount,
         ),
       );
