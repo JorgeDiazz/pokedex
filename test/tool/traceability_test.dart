@@ -49,19 +49,30 @@ void main() {
   });
 
   group('manualIn', () {
-    test('AC-H5 reads which manual checks are done and which are pending', () {
+    test('AC-H5 takes a manual check as done only with the exact state', () {
       const checklist = '''
-| Criterion | How it is checked | Last check |
-|---|---|---|
-| AC-L1 | Read the list | 18 December 2026: the list shows 20 items |
-| AC-L2 | Read each item | Pendiente |
-| AC-D1 | Open a detail | |
-| AC-O1 | Without its last column |
+| Criterion | How it is checked | State | Date and what was seen |
+|---|---|---|---|
+| AC-L1 | Read the list | Verificado a mano | 2026-12-18: 20 items |
+| AC-L2 | Read each item | Pendiente | |
+| AC-D1 | Open a detail | - | |
+| AC-O1 | Force an error | TODO | |
+| AC-O2 | Open it offline | verificado a mano | |
+| AC-O3 | Watch an image | Verificado a mano, creo | |
+| AC-O4 | Without a state |
 ''';
 
       expect(
         manualIn(checklist),
-        equals({'AC-L1': true, 'AC-L2': false, 'AC-D1': false, 'AC-O1': false}),
+        equals({
+          'AC-L1': true,
+          'AC-L2': false,
+          'AC-D1': false,
+          'AC-O1': false,
+          'AC-O2': false,
+          'AC-O3': false,
+          'AC-O4': false,
+        }),
       );
     });
   });
@@ -127,6 +138,12 @@ void main() {
       );
     });
 
+    test('G-T2 reads a description that is written in two literals', () {
+      final source = _declare("shows the first page ' 'AC-L1 in one request");
+
+      expect(citedIn(source), equals({'AC-L1'}));
+    });
+
     test('G-T2 ignores the IDs outside a test description', () {
       final source = [
         "group('AC-L1 the list', () {",
@@ -141,9 +158,22 @@ void main() {
     });
   });
 
+  group('groupedIn', () {
+    test('AC-H5 reads the IDs that the name of a group mentions', () {
+      final source = [
+        _declare('AC-L1 the list', function: 'group'),
+        _declare("the detail ' 'AC-D1 and G-A1", function: 'group'),
+        _declare('AC-L2 is the description of a test'),
+      ].join('\n');
+
+      expect(groupedIn(source), equals({'AC-L1', 'AC-D1', 'G-A1'}));
+    });
+  });
+
   group('trace', () {
     Trace run({
       Map<String, Set<String>> tests = const {},
+      Map<String, Set<String>> groups = const {},
       Map<String, bool> manual = const {},
       String plan = _plan,
       List<String> rules = const ['G-A1'],
@@ -152,6 +182,7 @@ void main() {
       rules: rules,
       blocks: blocksIn(plan),
       tests: tests,
+      groups: groups,
       manual: manual,
     );
 
@@ -175,6 +206,30 @@ void main() {
         failures,
         equals(['test/a_test.dart names AC-L99, which does not exist']),
       );
+    });
+
+    test('AC-H5 fails a group that names a criterion that does not exist', () {
+      final failures = run(
+        tests: covered,
+        groups: {
+          'test/a_test.dart': {'AC-L1', 'AC-L98'},
+        },
+      ).failures;
+
+      expect(
+        failures,
+        equals(['test/a_test.dart names AC-L98, which does not exist']),
+      );
+    });
+
+    test('AC-H5 does not take the name of a group as evidence', () {
+      final result = run(
+        groups: {
+          'test/list_test.dart': {'AC-L1', 'AC-L2'},
+        },
+      );
+
+      expect(result.failures.single, startsWith('AC-L1 has neither a test'));
     });
 
     test('AC-H5 fails a test that names a rule that does not exist', () {
@@ -217,7 +272,7 @@ void main() {
       expect(result.failures, isEmpty);
       expect(
         result.matrix,
-        contains('| AC-L2 | 1. List<br>2. Detail | Pendiente | | |'),
+        contains('| AC-L2 | 1. List<br>2. Detail | Pendiente | |'),
       );
     });
 
@@ -249,9 +304,7 @@ void main() {
       expect(result.failures, isEmpty);
       expect(
         result.matrix,
-        contains(
-          '| AC-L2 | 1. List<br>2. Detail | Verificado a mano | | Verificado |',
-        ),
+        contains('| AC-L2 | 1. List<br>2. Detail | Verificado a mano | |'),
       );
     });
 
@@ -266,10 +319,7 @@ void main() {
       expect(result.failures, isEmpty);
       expect(
         result.matrix,
-        contains(
-          '| AC-L1 | 1. List | Pendiente de verificación manual | | '
-          'Pendiente |',
-        ),
+        contains('| AC-L1 | 1. List | Pendiente de verificación manual | |'),
       );
       expect(
         result.summary,
@@ -280,22 +330,53 @@ void main() {
       );
     });
 
-    test('AC-H5 a test covers a criterion whose manual check is pending', () {
-      final matrix = run(tests: covered, manual: {'AC-L1': false}).matrix;
+    test('AC-H5 shows both a test and a manual check that is pending', () {
+      final result = run(tests: covered, manual: {'AC-L1': false});
+
+      expect(
+        result.matrix,
+        contains(
+          '| AC-L1 | 1. List | Con test y pendiente de verificación manual | '
+          '[test/list_test.dart](../test/list_test.dart) |',
+        ),
+      );
+      expect(
+        result.summary,
+        equals(
+          '3 criteria: 2 with a test, 0 checked by hand, '
+          '1 awaiting a manual check, 1 pending',
+        ),
+      );
+    });
+
+    test('AC-H5 shows both a test and a manual check that was done', () {
+      final matrix = run(tests: covered, manual: {'AC-L1': true}).matrix;
 
       expect(
         matrix,
         contains(
-          '| AC-L1 | 1. List | Con test | '
-          '[test/list_test.dart](../test/list_test.dart) | Pendiente |',
+          '| AC-L1 | 1. List | Con test y verificado a mano | '
+          '[test/list_test.dart](../test/list_test.dart) |',
         ),
+      );
+    });
+
+    test('AC-H5 lists the manual checks that are pending above the table', () {
+      final matrix = run(
+        tests: covered,
+        manual: {'AC-L1': false, 'AC-L2': true, 'AC-D1': false},
+      ).matrix;
+
+      expect(
+        matrix,
+        contains('2 esperan su verificación manual: AC-L1 y AC-D1.'),
       );
     });
 
     test('AC-H5 reports the criteria of open blocks as pending', () {
       final result = run(tests: covered);
 
-      expect(result.matrix, contains('| AC-D1 | 2. Detail | Pendiente | | |'));
+      expect(result.matrix, contains('| AC-D1 | 2. Detail | Pendiente | |'));
       expect(
         result.summary,
         equals(
@@ -351,7 +432,7 @@ void main() {
           '| AC-L1 | 1. List | Con test | '
           '[packages/data/test/api_test.dart]'
           '(../packages/data/test/api_test.dart)<br>'
-          '[test/list_test.dart](../test/list_test.dart) | |',
+          '[test/list_test.dart](../test/list_test.dart) |',
         ),
       );
     });
@@ -376,7 +457,7 @@ void main() {
       write('specs/01-acceptance.md', _acceptance);
       write('specs/02-guardrails.md', '| G-A1 | A rule | 0001 | A test |');
       write('specs/03-plan.md', _plan);
-      write('docs/manual-checklist.md', '| AC-D1 | By hand | |');
+      write('docs/manual-checklist.md', '| AC-D1 | By hand | Pendiente | |');
       write('test/list_test.dart', _declare('AC-L1 shows the list'));
       write('test/helpers.dart', _declare('AC-L99 is not a test file'));
       write(
@@ -399,6 +480,31 @@ void main() {
         ),
       );
       expect(result.matrix, contains('packages/data/test/src/api_test.dart'));
+    });
+
+    test('AC-H5 fails an ID that does not exist in a group or in the second '
+        'literal of a description', () {
+      write('pubspec.yaml', 'name: app\n');
+      write('specs/01-acceptance.md', _acceptance);
+      write('specs/02-guardrails.md', '| G-A1 | A rule | 0001 | A test |');
+      write('specs/03-plan.md', _plan);
+      write('docs/manual-checklist.md', '');
+      write(
+        'test/list_test.dart',
+        [
+          _declare('AC-L98 the list', function: 'group'),
+          _declare("AC-L1 shows the list ' 'and AC-L97 too"),
+          _declare('AC-L2 shows each item'),
+        ].join('\n'),
+      );
+
+      expect(
+        traceRepository(root).failures,
+        unorderedEquals([
+          'test/list_test.dart names AC-L97, which does not exist',
+          'test/list_test.dart names AC-L98, which does not exist',
+        ]),
+      );
     });
   });
 }
