@@ -695,6 +695,26 @@ void main() {
       );
 
       blocTest<PokedexCubit, PokedexState>(
+        'AC-L7 stays empty when the retry fails for lack of connection too',
+        build: buildCubit,
+        act: (cubit) async {
+          failPages(const NoConnection());
+          await cubit.open();
+          repository.onRefresh = () => Future.error(const NoConnection());
+          await cubit.retry();
+        },
+        skip: 2,
+        expect: () => const [
+          _asked,
+          PokedexState(
+            status: PokedexStatus.empty,
+            pageCount: 1,
+            pageFailure: NoConnection(),
+          ),
+        ],
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
         'AC-L6 shows the failure when the retry from the empty state fails '
         'for another reason',
         build: buildCubit,
