@@ -9,7 +9,7 @@ void main() {
   group(AppTheme, () {
     unawaited(
       goldenTest(
-        'AC-E3 renders the same button in CI and on a developer machine',
+        'G-T3 renders the same button in CI and on a developer machine',
         fileName: 'app_theme',
         builder: () => GoldenTestGroup(
           children: [

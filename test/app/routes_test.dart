@@ -16,7 +16,7 @@ void main() {
     String location(WidgetTester tester) =>
         GoRouter.of(context(tester)).state.uri.path;
 
-    testWidgets('AC-L1 the app opens on the Pokédex with no selection', (
+    testWidgets('0006 the app opens on / with no Pokémon selected', (
       tester,
     ) async {
       await tester.pumpWidget(const App());
@@ -49,7 +49,7 @@ void main() {
       expect(page(tester).selectedId, equals(10001));
     });
 
-    testWidgets('AC-D5 $PokedexRoute goes back to / and clears the selection', (
+    testWidgets('0006 $PokedexRoute goes to / and clears the selection', (
       tester,
     ) async {
       await tester.pumpWidget(const App());
@@ -63,21 +63,17 @@ void main() {
       expect(page(tester).selectedId, isNull);
     });
 
-    testWidgets(
-      'AC-R3 going from one route to the other keeps the page state',
-      (tester) async {
-        await tester.pumpWidget(const App());
-        final before = tester.state<ScaffoldState>(find.byType(Scaffold));
+    testWidgets('0006 going from one route to the other keeps the page state', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const App());
+      final before = tester.state<ScaffoldState>(find.byType(Scaffold));
 
-        const PokemonRoute(id: 25).go(context(tester));
-        await tester.pumpAndSettle();
+      const PokemonRoute(id: 25).go(context(tester));
+      await tester.pumpAndSettle();
 
-        expect(page(tester).selectedId, equals(25));
-        expect(
-          tester.state<ScaffoldState>(find.byType(Scaffold)),
-          same(before),
-        );
-      },
-    );
+      expect(page(tester).selectedId, equals(25));
+      expect(tester.state<ScaffoldState>(find.byType(Scaffold)), same(before));
+    });
   });
 }
