@@ -13,8 +13,13 @@ on:
     workflows: [Build preview]
     types: [completed]
 
+# A newer build of the same branch replaces the deploy of an older one. The
+# repository is part of the name, so that a fork with a branch of the same
+# name cannot cancel a deploy of this one.
 concurrency:
-  group: deploy-preview-${{ github.event.workflow_run.head_branch }}
+  group: >-
+    deploy-preview-${{ github.event.workflow_run.head_repository.full_name
+    }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 permissions: {}
