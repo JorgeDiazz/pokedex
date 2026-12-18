@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/branch_name.dart';
@@ -55,6 +57,47 @@ void main() {
 
     test('G-P10 exempts a detached HEAD, which has no name', () {
       expect(check(''), isNull);
+    });
+
+    test('G-P10 exempts the branches that Dependabot names', () {
+      expect(check('dependabot/pub/go_router-19.0.0'), isNull);
+      expect(check('dependabot'), isNotNull);
+    });
+  });
+
+  group('branchToCheck', () {
+    test('G-P10 takes the branch of the pull request that CI builds', () {
+      expect(
+        branchToCheck(checkedOut: '', headRef: 'feat/Bad-Name'),
+        equals('feat/Bad-Name'),
+      );
+    });
+
+    test('G-P10 takes the checked out branch outside a pull request', () {
+      expect(
+        branchToCheck(checkedOut: 'chore/ai_harness', headRef: null),
+        equals('chore/ai_harness'),
+      );
+      expect(branchToCheck(checkedOut: 'main', headRef: ''), equals('main'));
+    });
+  });
+
+  group('tool/branch_name.dart', () {
+    ProcessResult run({required String headRef}) => Process.runSync(
+      'dart',
+      ['run', 'tool/branch_name.dart', '', 'main'],
+      environment: {'GITHUB_HEAD_REF': headRef},
+    );
+
+    test('G-P10 fails in CI on a pull request from a badly named branch', () {
+      final result = run(headRef: 'feat/Bad-Name');
+
+      expect(result.exitCode, equals(1));
+      expect(result.stdout, contains('"feat/Bad-Name" is not'));
+    });
+
+    test('G-P10 passes in CI on a detached HEAD without a pull request', () {
+      expect(run(headRef: '').exitCode, equals(0));
     });
   });
 }
