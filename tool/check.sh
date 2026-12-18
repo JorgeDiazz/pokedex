@@ -90,6 +90,14 @@ dart run tool/traceability.dart || fail 'traceability'
 [[ "$matrix" == "$(shasum docs/traceability.md)" ]] ||
   fail 'docs/traceability.md was out of date. It is regenerated now: commit it.'
 
+step 'Agent instructions'
+# G-H1: AGENTS.md stays short, and CLAUDE.md only imports it, so that every
+# agent starts from the same text (AC-H1).
+lines=$(($(wc -l <AGENTS.md)))
+((lines <= 80)) || fail "AGENTS.md has $lines lines, the limit is 80"
+[[ "$(<CLAUDE.md)" == '@AGENTS.md' ]] ||
+  fail 'CLAUDE.md only imports AGENTS.md: write the instructions there'
+
 step 'Commit messages'
 # G-P4: the commits that are not on the default branch yet follow the commit
 # standard: a typed title and a body of bullets, without trailers.

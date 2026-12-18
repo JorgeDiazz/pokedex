@@ -28,7 +28,8 @@ Es el mismo comando que corre CI. Con FVM: `fvm exec tool/check.sh`. Los golden 
 ## Documentación
 
 - [`specs/`](specs/): enunciado, criterios de aceptación, reglas del proyecto y plan de trabajo.
-- [`docs/`](docs/): decisiones, supuestos y bitácora.
+- [`docs/`](docs/): decisiones, supuestos, bitácora, [convenciones](docs/conventions.md) y [matriz de trazabilidad](docs/traceability.md).
+- [`AGENTS.md`](AGENTS.md): por dónde empieza quien llega al proyecto, persona o agente.
 - [`ai/notes.md`](ai/notes.md): cómo se usó IA en el proyecto.
 
 Proyecto de evaluación, sin relación con Nintendo, Game Freak ni The Pokémon Company.
