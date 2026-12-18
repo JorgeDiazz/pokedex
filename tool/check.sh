@@ -99,4 +99,10 @@ git rev-parse --verify --quiet "$base" >/dev/null ||
   fail "cannot find $base. Fetch it; CI needs the full history."
 dart run tool/commit_messages.dart "$base" || fail 'commit messages'
 
+step 'Branch name'
+# G-P10: `type/short_description`. The default branch is exempt, and so is
+# the detached HEAD that CI checks out for a pull request.
+dart run tool/branch_name.dart "$(git branch --show-current)" \
+  "${base#origin/}" || fail 'branch name'
+
 printf '\nAll checks passed.\n'
