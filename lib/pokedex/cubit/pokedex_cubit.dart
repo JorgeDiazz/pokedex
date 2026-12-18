@@ -21,9 +21,10 @@ const _nothingSaved = PokedexListing(
 /// delivered, with the rules of [PokedexListing]: what those pages show,
 /// whether they reach the end and whether there is nothing to list.
 ///
-/// It asks for one page at a time: while a page is on its way every other
-/// request is ignored (AC-L9). After a page fails nothing is asked for
-/// again until [retry] or the connection coming back (AC-L10).
+/// It asks for one thing at a time: while a page is on its way or a refresh
+/// runs, every other request is ignored (AC-L9). After a page fails nothing
+/// is asked for again until [retry], [refresh] or the connection coming
+/// back (AC-L10).
 class PokedexCubit extends Cubit<PokedexState> {
   /// Creates the Cubit of the listing. It does nothing until [open].
   new({required this._repository, required this._connectionMonitor})
@@ -85,6 +86,29 @@ class PokedexCubit extends Cubit<PokedexState> {
   /// Asks again for the last page asked for, which is the one that failed
   /// (AC-L6, AC-L10).
   Future<void> retry() => _ensureFrom(state.pageCount - 1);
+
+  /// Asks for the first page again, whatever its age, and goes back to one
+  /// page asked for (AC-L14).
+  ///
+  /// The other saved pages go stale: each shows again, and is revalidated,
+  /// when [loadNextPage] reaches it. Taking the list back to its start is
+  /// up to the screen. If the refresh fails nothing changes, and
+  /// [PokedexState.refreshFailure] says why.
+  Future<void> refresh() async {
+    if (_isBusy) return;
+    _show(state.copyWith(isRefreshing: true, refreshFailure: () => null));
+    final failure = await _failureOf(_repository.refresh);
+    if (isClosed) return;
+    _show(
+      failure == null
+          ? state.copyWith(
+              pageCount: 1,
+              isRefreshing: false,
+              pageFailure: () => null,
+            )
+          : state.copyWith(isRefreshing: false, refreshFailure: () => failure),
+    );
+  }
 
   /// Ensures the pages from [first] to the last one asked for, in order,
   /// after taking the pages asked for to [pageCount] when it is given.
