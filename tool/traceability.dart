@@ -23,10 +23,11 @@
 // different sections, and git merges them into what this script would write.
 // The totals are only printed.
 //
-// An entry of the checklist is evidence even before somebody does the check:
-// some checks can only be done later. The matrix always shows those entries
-// as pending manual verification, next to the test if there is one. Before a
-// version is tagged, the strict mode fails while any of them is pending:
+// A row of the checklist is evidence for the block it names, even before
+// somebody does the check: some checks can only be done later. The matrix
+// always shows those rows as pending manual verification, next to the test
+// if there is one. Before a version is tagged, the strict mode fails while
+// any of them is pending:
 //
 //     dart run tool/traceability.dart --strict
 
@@ -49,6 +50,10 @@ typedef Block = ({
   bool closed,
 });
 
+/// A row of the manual checklist: the check of the criterion `id` for the
+/// block with the number `block`, and whether somebody has done it.
+typedef ManualCheck = ({String id, String block, bool done});
+
 /// What the cross found: why it fails, the matrix and a one-line summary.
 typedef Trace = ({List<String> failures, String matrix, String summary});
 
@@ -59,6 +64,7 @@ const checkedByHand = 'Verificado a mano';
 /// The functions that declare a test.
 const testFunctions = ['test', 'testWidgets', 'goldenTest', 'blocTest'];
 
+const _checklist = 'docs/manual-checklist.md';
 const _id = r'(?:AC|G)-[A-Z]+\d+';
 final _definition = RegExp('^\\| *($_id) *\\|', multiLine: true);
 final _manualRow = RegExp('^\\| *($_id) *\\|(.*)\$', multiLine: true);
@@ -78,17 +84,28 @@ List<String> definedIn(String markdown) => [
   for (final match in _definition.allMatches(markdown)) match.group(1)!,
 ];
 
-/// The criteria of the manual [checklist], and whether each was checked.
+/// The rows of the manual [checklist].
 ///
-/// A row is `| ID | how to check it | state | date and what was seen |`. The
-/// check is done only when the state is exactly [checkedByHand].
-Map<String, bool> manualIn(String checklist) => {
+/// A row is `| ID | block | how to check it | state | date and what was
+/// seen |`. The block is the number of the block that the check is evidence
+/// for: a criterion of two blocks needs a row for each one that has no test
+/// of its own. The check is done only when the state is exactly
+/// [checkedByHand].
+List<ManualCheck> manualIn(String checklist) => [
   for (final match in _manualRow.allMatches(checklist))
-    match.group(1)!: switch (match.group(2)!.split('|')) {
-      [_, final state, _, ...] => state.trim() == checkedByHand,
-      _ => false,
-    },
-};
+    if (match.group(2)!.split('|') case [final block, _, final state, _, ...])
+      (
+        id: match.group(1)!,
+        block: block.trim(),
+        done: state.trim() == checkedByHand,
+      )
+    else
+      throw FormatException(
+        'a row of the manual checklist needs its criterion, the number of '
+        'its block, how to check it and its state',
+        match.group(0),
+      ),
+];
 
 /// The blocks of [plan]: the table rows that start with a number.
 ///
@@ -202,8 +219,9 @@ Set<String> _namedBy(String functions, String source) {
 ///
 /// [tests] are the IDs that the tests of each file name, by its path from
 /// the root, and [groups] the IDs that its groups mention. [manual] are the
-/// criteria of the manual checklist, with whether each was checked. [rules]
-/// are the other IDs that a test may name.
+/// rows of the manual checklist: each one is evidence of its criterion for
+/// the block it names, and for no other. [rules] are the other IDs that a
+/// test may name.
 ///
 /// [byFunction] has, for a test function, the IDs that the tests declared
 /// with it name in each file: it is what a place for one kind of test reads.
@@ -215,7 +233,7 @@ Trace trace({
   required List<String> rules,
   required List<Block> blocks,
   required Map<String, Set<String>> tests,
-  required Map<String, bool> manual,
+  required List<ManualCheck> manual,
   Map<String, Set<String>> groups = const {},
   Map<String, Map<String, Set<String>>> byFunction = const {},
   bool Function(String path)? exists,
@@ -229,8 +247,9 @@ Trace trace({
     for (final file in files)
       for (final id in {...?tests[file], ...?groups[file]}.difference(known))
         unknown(file, id),
-    for (final id in manual.keys.toSet().difference(known))
-      unknown('docs/manual-checklist.md', id),
+    for (final id in {for (final row in manual) row.id}.difference(known))
+      unknown(_checklist, id),
+    ..._rowProblems(manual, known, blocks),
     for (final block in blocks)
       for (final id in block.criteria.difference(known))
         unknown('the block "${block.name}" of the plan', id),
@@ -251,10 +270,6 @@ Trace trace({
       for (final file in files)
         if (tests[file]?.contains(id) ?? false) file,
     ];
-    final checks = [
-      if (manual[id] ?? false) 'verificado a mano',
-      if (manual[id] == false) 'pendiente de verificación manual',
-    ];
     final evidence = <String>{};
     final entries = <String>[];
     for (final block in covering) {
@@ -266,6 +281,16 @@ Trace trace({
                   (byFunction[place.only]?[file]?.contains(id) ?? false)),
         ),
       );
+      final checks = [
+        for (final row
+            in manual
+                .where((row) => row.id == id && _covers(block, row))
+                .take(1))
+          if (row.done)
+            'verificado a mano'
+          else
+            'pendiente de verificación manual',
+      ];
       final String state;
       if (own.isNotEmpty) {
         state = ['con test', ...checks].join(' y ');
@@ -297,22 +322,19 @@ Trace trace({
     }
     sections.add('### $id\n\n${entries.join('\n\n')}\n');
   }
-  final checked = criteria.where((id) => manual[id] ?? false).length;
-  final awaiting = criteria.where((id) => manual[id] == false).toList();
+  final awaiting = manual.where((row) => !row.done);
   if (strict) {
-    failures.addAll([
-      for (final id in awaiting)
-        '$id awaits its manual check in docs/manual-checklist.md',
-    ]);
+    failures.addAll(awaiting.map(_awaits));
   }
   return (
     failures: failures,
     summary:
         '${criteria.length} criteria in $assignments blocks: '
         '$tested with a test, $byHand by hand only, $pending pending, '
-        '$missing missing. Manual checks: $checked done, '
-        '${awaiting.length} pending'
-        '${awaiting.isEmpty ? '' : ': ${awaiting.join(', ')}'}',
+        '$missing missing. Manual checks: '
+        '${manual.length - awaiting.length} done, ${awaiting.length} pending'
+        '${awaiting.isEmpty ? '' : ': '}'
+        '${awaiting.map((row) => '${row.id} (block ${row.block})').join(', ')}',
     matrix: '''
 # Matriz de trazabilidad
 
@@ -335,15 +357,42 @@ String _entry(String title, Iterable<String> files) =>
 /// [naming] are the tests that name the criterion from another place.
 String _missing(String id, Block block, List<String> naming) {
   final need = block.places.isEmpty
-      ? '$id needs an entry in docs/manual-checklist.md: its closed block '
-            '"${block.name}" declares no place for tests'
+      ? '$id needs a row for its closed block "${block.name}" in '
+            '$_checklist: the block declares no place for tests'
       : '$id needs a test under ${block.places.map(_show).join(' or ')}, '
-            'the place of its closed block "${block.name}", or an entry in '
-            'docs/manual-checklist.md';
+            'the place of its closed block "${block.name}", or a row for '
+            'that block in $_checklist';
   return naming.isEmpty
       ? need
       : '$need: named from another place by ${naming.join(', ')}';
 }
+
+/// What is wrong with the rows of [manual]: a second row for a criterion
+/// and a block, or a row for a block that does not have the criterion.
+List<String> _rowProblems(
+  List<ManualCheck> manual,
+  Set<String> known,
+  List<Block> blocks,
+) {
+  final seen = <(String, String)>{};
+  String about(ManualCheck row, String problem) =>
+      '$_checklist has $problem ${row.id} in block ${row.block}';
+  return [
+    for (final row in manual)
+      if (!seen.add((row.id, row.block)))
+        about(row, 'two rows for')
+      else if (known.contains(row.id) &&
+          !blocks.any((block) => _covers(block, row)))
+        '${about(row, 'a row for')}, which does not have that criterion',
+  ];
+}
+
+String _awaits(ManualCheck row) =>
+    '${row.id} awaits its manual check for block ${row.block} in $_checklist';
+
+/// Whether [row] is a manual check for the criterion and the [block].
+bool _covers(Block block, ManualCheck row) =>
+    block.criteria.contains(row.id) && block.name.startsWith('${row.block}. ');
 
 String _absent(Block block, Place place) =>
     'the closed block "${block.name}" of the plan names ${place.path}, '
