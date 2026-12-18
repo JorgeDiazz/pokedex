@@ -26,7 +26,9 @@ const _nothingSaved = PokedexListing(
 /// ensuring the pages again when the connection comes back.
 ///
 /// * While one runs, [loadNextPage] and [retry] are ignored (AC-L9) and a
-///   [refresh] waits and runs next (AC-L14).
+///   [refresh] waits and runs next (AC-L14). The one exception is a next
+///   page asked for while the pages are ensured again: that pass ends with
+///   nothing new to show, so the page is asked for when it ends (AC-L12).
 /// * One that fails for lack of connection after the connection came back
 ///   while it ran is run again, the same one and without showing that
 ///   failure: its request left before there was a connection. It is run
@@ -60,6 +62,10 @@ class PokedexCubit extends Cubit<PokedexState> {
   /// Whether the pages are to be ensured again when nothing else is left
   /// to run, because the connection came back.
   bool _isEnsureAgainDue = false;
+
+  /// Whether the next page was asked for while the pages were ensured
+  /// again with nothing to show.
+  bool _isNextPageWaiting = false;
 
   /// Starts listening to the saved listing and asks for the first page.
   ///
@@ -100,9 +106,17 @@ class PokedexCubit extends Cubit<PokedexState> {
   /// It does nothing either while the stream has not delivered every page
   /// asked for: the request of a page can end before its entries arrive,
   /// and until they do nobody knows whether another page follows (AC-L11).
+  ///
+  /// While the pages are ensured again after the connection came back, the
+  /// call is kept and made when that ends: the screen gets no state to ask
+  /// again with (AC-L12).
   Future<void> loadNextPage() async {
-    if (_isRunning ||
-        state.status != PokedexStatus.success ||
+    if (_isRunning) {
+      // Any other operation shows that it runs, and how it ends.
+      _isNextPageWaiting = !state.isLoadingPage && !state.isRefreshing;
+      return;
+    }
+    if (state.status != PokedexStatus.success ||
         state.pageFailure != null ||
         state.hasReachedEnd ||
         state.entries.length < state.pageCount * pokedexPageSize) {
@@ -245,15 +259,21 @@ class PokedexCubit extends Cubit<PokedexState> {
   }
 
   /// Runs what waits for the operation that ended: a refresh that was asked
-  /// for meanwhile, and after it the pages again when the connection came
-  /// back.
+  /// for meanwhile, after it the pages again when the connection came back,
+  /// and last the next page that was asked for while they were ensured.
   Future<void> _runNext() async {
     if (_isRefreshWaiting) {
       _isRefreshWaiting = false;
+      // A refresh goes back to one page: a next page asked for before it
+      // is no longer what the screen wants.
+      _isNextPageWaiting = false;
       await _refresh();
     } else if (_isEnsureAgainDue) {
       _isEnsureAgainDue = false;
       await _ensureAgain();
+    } else if (_isNextPageWaiting) {
+      _isNextPageWaiting = false;
+      await loadNextPage();
     }
   }
 
