@@ -48,6 +48,24 @@ void main() {
     });
   });
 
+  group('manualIn', () {
+    test('AC-H5 reads which manual checks are done and which are pending', () {
+      const checklist = '''
+| Criterion | How it is checked | Last check |
+|---|---|---|
+| AC-L1 | Read the list | 18 December 2026: the list shows 20 items |
+| AC-L2 | Read each item | Pendiente |
+| AC-D1 | Open a detail | |
+| AC-O1 | Without its last column |
+''';
+
+      expect(
+        manualIn(checklist),
+        equals({'AC-L1': true, 'AC-L2': false, 'AC-D1': false, 'AC-O1': false}),
+      );
+    });
+  });
+
   group('blocksIn', () {
     test('AC-H5 reads the criteria of each block and expands the ranges', () {
       final blocks = blocksIn(_plan);
@@ -126,7 +144,7 @@ void main() {
   group('trace', () {
     Trace run({
       Map<String, Set<String>> tests = const {},
-      Set<String> manual = const {},
+      Map<String, bool> manual = const {},
       String plan = _plan,
       List<String> rules = const ['G-A1'],
     }) => trace(
@@ -220,18 +238,57 @@ void main() {
       );
     });
 
-    test('AC-H5 accepts the manual checklist as evidence', () {
+    test('AC-H5 accepts a manual check that was done as evidence', () {
       final result = run(
         tests: {
           'test/list_test.dart': {'AC-L1'},
         },
-        manual: {'AC-L2'},
+        manual: {'AC-L2': true},
       );
 
       expect(result.failures, isEmpty);
       expect(
         result.matrix,
-        contains('| AC-L2 | 1. List<br>2. Detail | Manual'),
+        contains(
+          '| AC-L2 | 1. List<br>2. Detail | Verificado a mano | | Verificado |',
+        ),
+      );
+    });
+
+    test('AC-H5 shows a manual check that is still pending as such', () {
+      final result = run(
+        tests: {
+          'test/list_test.dart': {'AC-L2'},
+        },
+        manual: {'AC-L1': false},
+      );
+
+      expect(result.failures, isEmpty);
+      expect(
+        result.matrix,
+        contains(
+          '| AC-L1 | 1. List | Pendiente de verificación manual | | '
+          'Pendiente |',
+        ),
+      );
+      expect(
+        result.summary,
+        equals(
+          '3 criteria: 1 with a test, 0 checked by hand, '
+          '1 awaiting a manual check, 1 pending',
+        ),
+      );
+    });
+
+    test('AC-H5 a test covers a criterion whose manual check is pending', () {
+      final matrix = run(tests: covered, manual: {'AC-L1': false}).matrix;
+
+      expect(
+        matrix,
+        contains(
+          '| AC-L1 | 1. List | Con test | '
+          '[test/list_test.dart](../test/list_test.dart) | Pendiente |',
+        ),
       );
     });
 
@@ -241,12 +298,15 @@ void main() {
       expect(result.matrix, contains('| AC-D1 | 2. Detail | Pendiente | | |'));
       expect(
         result.summary,
-        equals('3 criteria: 2 with a test, 0 only manual, 1 pending'),
+        equals(
+          '3 criteria: 2 with a test, 0 checked by hand, '
+          '0 awaiting a manual check, 1 pending',
+        ),
       );
     });
 
     test('AC-H5 fails a manual entry for a criterion that does not exist', () {
-      final failures = run(tests: covered, manual: {'AC-U9'}).failures;
+      final failures = run(tests: covered, manual: {'AC-U9': true}).failures;
 
       expect(
         failures,
@@ -333,7 +393,10 @@ void main() {
       expect(result.failures, isEmpty);
       expect(
         result.summary,
-        equals('3 criteria: 2 with a test, 1 only manual, 0 pending'),
+        equals(
+          '3 criteria: 2 with a test, 0 checked by hand, '
+          '1 awaiting a manual check, 0 pending',
+        ),
       );
       expect(result.matrix, contains('packages/data/test/src/api_test.dart'));
     });
