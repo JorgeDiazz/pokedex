@@ -6,11 +6,12 @@ void main() {
   group('problemsOf', () {
     const commit = '3d3c42e5aac5ba805825da76410c181273ba90b1';
 
-    /// A workflow with one job, whose only step uses [action].
+    /// A workflow with one job, which uses [action] and then runs [script].
     String workflow({
       String action = 'actions/checkout@$commit',
       String on = 'on: pull_request',
       String permissions = 'permissions: {}',
+      String script = 'tool/check.sh',
     }) =>
         '''
 $on
@@ -20,6 +21,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: $action # v7.0.1
+      - run: $script
+        env:
+          TITLE: \${{ github.event.pull_request.title }}
+''';
+
+    /// An action of the repository, which uses [action] and runs [script].
+    String composite({
+      String action = 'actions/cache@$commit',
+      String script = 'flutter pub get',
+    }) =>
+        '''
+runs:
+  using: composite
+  steps:
+    - uses: $action
+    - run: $script
+      shell: bash
 ''';
 
     List<String> problemsOfWorkflow(String source) =>
@@ -84,7 +102,8 @@ jobs:
 
     test('G-P1 rejects a reusable workflow that is not pinned to a commit', () {
       const reusable = 'octo/workflows/.github/workflows/build.yml@main';
-      const source = 'on: push\njobs:\n  build:\n    uses: $reusable\n';
+      const source =
+          'on: push\npermissions: {}\njobs:\n  build:\n    uses: $reusable\n';
 
       expect(
         problemsOfWorkflow(source),
@@ -116,6 +135,7 @@ jobs:
     test('G-P1 rejects a job that gives itself every permission', () {
       const source = '''
 on: push
+permissions: {}
 jobs:
   check:
     permissions: write-all
@@ -128,10 +148,83 @@ jobs:
       );
     });
 
-    test('G-P1 applies the rules of the workflows only to the workflows', () {
+    test('G-P1 rejects a workflow that does not set its permissions', () {
+      final source = workflow(permissions: '');
+
+      expect(
+        problemsOfWorkflow(source),
+        equals(['it does not set its permissions']),
+      );
+    });
+
+    test('G-P1 rejects a workflow that sets permissions only in a job', () {
+      const source = '''
+on: push
+jobs:
+  check:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+''';
+
+      expect(
+        problemsOfWorkflow(source),
+        equals(['it does not set its permissions']),
+      );
+    });
+
+    for (final expression in [
+      r'${{ github.event.pull_request.title }}',
+      r'${{ github.event.workflow_run.head_branch }}',
+      r'${{ github.head_ref }}',
+      r'${{ steps.build.outputs.number }}',
+    ]) {
+      test('G-P1 rejects $expression inside a run script', () {
+        final source = workflow(script: 'echo "$expression"');
+
+        expect(
+          problemsOfWorkflow(source),
+          equals([
+            'a run script interpolates $expression: pass it through env',
+          ]),
+        );
+      });
+    }
+
+    test('G-P1 accepts an expression that reaches a script through env', () {
+      expect(problemsOfWorkflow(workflow(script: r'echo "$TITLE"')), isEmpty);
+    });
+
+    group('of an action of the repository', () {
+      const path = '.github/actions/build/action.yml';
+
+      test('G-P1 accepts one whose actions are pinned to a commit', () {
+        expect(problemsOf(path, composite()), isEmpty);
+      });
+
+      test('G-P1 rejects an action in it that is not pinned to a commit', () {
+        final source = composite(action: 'actions/cache@v4');
+
+        expect(
+          problemsOf(path, source),
+          equals(['actions/cache@v4 is not pinned to a commit']),
+        );
+      });
+
+      test('G-P1 rejects an expression inside one of its run scripts', () {
+        const input = r'${{ inputs.name }}';
+
+        expect(
+          problemsOf(path, composite(script: 'echo $input')),
+          equals(['a run script interpolates $input: pass it through env']),
+        );
+      });
+    });
+
+    test('G-P1 applies the rules of GitHub only under .github/', () {
       const source = 'permissions: write-all\nuses: actions/checkout@main';
 
-      expect(problemsOf('.github/dependabot.yml', source), isEmpty);
+      expect(problemsOf('pubspec.yaml', source), isEmpty);
     });
   });
 }
