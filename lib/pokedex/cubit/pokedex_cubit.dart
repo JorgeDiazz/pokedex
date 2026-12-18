@@ -35,6 +35,10 @@ class PokedexCubit extends Cubit<PokedexState> {
   final _subscriptions = <StreamSubscription<void>>[];
   PokedexListing _listing = _nothingSaved;
 
+  /// Whether the connection came back while a request was on its way. That
+  /// request reads it when it ends, and ensures again the pages asked for.
+  bool _hasReconnected = false;
+
   bool get _isBusy => state.isLoadingPage || state.isRefreshing;
 
   /// Starts listening to the saved listing and asks for the first page.
@@ -45,8 +49,10 @@ class PokedexCubit extends Cubit<PokedexState> {
   ///
   /// From here on, every time the connection comes back the pages asked
   /// for are ensured again, in order: what is fresh makes no request, what
-  /// is stale is revalidated and what failed is tried again (AC-O10). What
-  /// the system reports never keeps a request from being made (AC-N4).
+  /// is stale is revalidated and what failed is tried again (AC-O10). If a
+  /// request is on its way at that moment, they are ensured again when it
+  /// ends, because it may still fail for the connection it started without.
+  /// What the system reports never keeps a request from being made (AC-N4).
   Future<void> open() async {
     _subscriptions
       ..add(
@@ -58,19 +64,21 @@ class PokedexCubit extends Cubit<PokedexState> {
       ..add(
         // The first report is the current status, and no report repeats the
         // one before: a later `online` is the connection coming back.
-        // ponytail: when it comes back while a page or a refresh is on its
-        // way, nothing is ensured again, so a stale page waits for the next
-        // time it is asked for. Queue the pass if that is ever seen.
         _connectionMonitor
             .watchStatus()
             .skip(1)
             .where((status) => status == ConnectionStatus.online)
-            .listen(
-              (_) => unawaited(_ask(() => _ensurePages(from: 0))),
-              onError: addError,
-            ),
+            .listen((_) => _onConnectionBack(), onError: addError),
       );
     await _ask(() => _ensurePages(from: 0), pageCount: 1);
+  }
+
+  void _onConnectionBack() {
+    if (_isBusy) {
+      _hasReconnected = true;
+    } else {
+      unawaited(_ask(() => _ensurePages(from: 0)));
+    }
   }
 
   /// Asks for the page after the last one asked for (AC-L8).
@@ -129,6 +137,10 @@ class PokedexCubit extends Cubit<PokedexState> {
             )
           : state.copyWith(isRefreshing: false, refreshFailure: () => failure),
     );
+    if (_hasReconnected) {
+      _hasReconnected = false;
+      await _ask(() => _ensurePages(from: 0));
+    }
   }
 
   /// Runs [request], which asks for pages, and shows how it ended, after
@@ -137,6 +149,10 @@ class PokedexCubit extends Cubit<PokedexState> {
   /// Every request of a page goes through here, and it does nothing while
   /// another request is on its way: the repository does not join two
   /// requests for the same page (AC-L9).
+  ///
+  /// If the connection came back meanwhile, the pages asked for are ensured
+  /// again from the first one before the state says how it ended, so that
+  /// a failure that the connection already solved never shows (AC-O10).
   Future<void> _ask(Future<void> Function() request, {int? pageCount}) async {
     if (_isBusy) return;
     _show(
@@ -146,7 +162,11 @@ class PokedexCubit extends Cubit<PokedexState> {
         pageFailure: () => null,
       ),
     );
-    final failure = await _failureOf(request);
+    var failure = await _failureOf(request);
+    while (_hasReconnected && !isClosed) {
+      _hasReconnected = false;
+      failure = await _failureOf(() => _ensurePages(from: 0));
+    }
     if (isClosed) return;
     _show(state.copyWith(isLoadingPage: false, pageFailure: () => failure));
   }
