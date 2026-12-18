@@ -7,9 +7,9 @@ description: Cambia el esquema de la base de datos local. Sube la versión, expo
 
 Todo cambio en `packages/pokedex_data/lib/src/tables.dart`, o en la lista de tablas de `lib/src/database.dart`, es una versión nueva del esquema (G-D4). Lo guardado es una copia de PokéAPI: una migración puede vaciarlo, nunca dejar la app sin abrir (AC-O7). Los comandos de `drift_dev` corren dentro de `packages/pokedex_data`; los demás, desde la raíz.
 
-1. **Escribe primero el test** de lo que el cambio permite, en `test/src/database_test.dart`, y súbelo solo en un commit `test(data):` que queda en rojo (G-T4).
+1. **Escribe primero el test** de lo que el cambio permite, en `test/src/database_test.dart`, y súbelo solo en un commit `test(data):` que queda en rojo (G-T4). En ese mismo commit, si cambian las columnas de un detalle, actualiza la lista del test `AC-O9`: las nombra una por una para que una de más no pase sin que alguien la mire (G-D3).
 
-2. **Cambia las tablas** en `lib/src/tables.dart` y **sube en uno** `schemaVersion` en `lib/src/database.dart`. Las dos cosas van juntas.
+2. **Cambia las tablas** en `lib/src/tables.dart` y **sube en uno** `schemaVersion` en `lib/src/database.dart`. Las dos cosas van juntas. Una fecha se declara con `integer().map(const EpochMilliseconds())`, no con `dateTime()`, que guarda segundos enteros. Un conversor que usa una tabla se importa también en `database.dart`: lo necesita `database.g.dart`, que el análisis no mira, así que si falta lo dicen los tests al compilar y no `flutter analyze`.
 
 3. **Regenera el código**:
 
@@ -23,7 +23,7 @@ Todo cambio en `packages/pokedex_data/lib/src/tables.dart`, o en la lista de tab
    cd packages/pokedex_data && dart run drift_dev make-migrations
    ```
 
-   Escribe `drift_schemas/pokedex/drift_schema_v<N>.json`, `lib/src/database.steps.dart` y las bases de cada versión en `test/drift/pokedex/generated/`. Todo se versiona y nada se edita a mano. No toca `test/drift/pokedex/migration_test.dart`, que ya existe y es nuestro; si lo borras, el comando lo vuelve a crear con `flutter_test`, que este paquete no tiene.
+   Escribe `drift_schemas/pokedex/drift_schema_v<N>.json`, `lib/src/database.steps.dart` y las bases de cada versión en `test/drift/pokedex/generated/`. Todo se versiona y nada se edita a mano: `tool/editable.sh` lo impide. No toca `test/drift/pokedex/migration_test.dart`, que ya existe y es nuestro; si lo borras, el comando lo vuelve a crear con `flutter_test`, que este paquete no tiene.
 
    Si responde que el esquema de la versión actual "already exists and differs", cambiaste una tabla sin subir la versión: vuelve al paso 2. El archivo de una versión que ya está en `main` no se borra nunca. El de una versión que solo vive en tu rama sí se puede borrar y exportar otra vez.
 
@@ -53,8 +53,8 @@ Todo cambio en `packages/pokedex_data/lib/src/tables.dart`, o en la lista de tab
 
 6. **Los tests de esquema ya cubren la versión nueva**, sin tocarlos. En `test/drift/pokedex/migration_test.dart`, `G-D4` falla si las tablas del código no son las del último esquema exportado o si la versión no coincide, y `AC-O7` abre una base de cada versión exportada, y una de versión desconocida, y exige el esquema nuevo.
 
-7. **Actualiza lo que nombra las columnas**: el test `AC-O9` de `test/src/database_test.dart` lista las de un detalle guardado, para que una de más no pase sin que alguien la mire (G-D3). Si cambió qué se guarda, también la tabla "Qué se guarda" de `docs/decisions/0003-cache-policy.md`.
+7. **Actualiza la decisión**: si cambió qué se guarda, la tabla "Qué se guarda" de `docs/decisions/0003-cache-policy.md`.
 
-8. **Verifica**: `tool/check.sh`. Después, el commit `feat(data):` con las tablas, la versión, el código generado, el esquema exportado, las bases de `generated/` y los tests.
+8. **Verifica**: los tests del paquete pasan y `tool/check.sh` también. Después, el commit `feat(data):` con las tablas, la versión, el código generado, el esquema exportado y las bases de `generated/`.
 
 La versión 1 se exportó sin versión anterior, y con un solo esquema `make-migrations` no genera las bases de `generated/`. Se generaron una vez con `dart run drift_dev schema generate --data-classes --companions drift_schemas/pokedex test/drift/pokedex/generated`. Desde la versión 2 las mantiene `make-migrations`.
