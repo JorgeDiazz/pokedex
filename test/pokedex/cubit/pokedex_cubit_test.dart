@@ -1691,6 +1691,48 @@ void main() {
         expect(repository.requests, equals([0, 1]));
       });
 
+      test('0005 stops ensuring the pages again when it closes', () async {
+        final cubit = buildCubit();
+        await open(cubit, _saved(60));
+        await cubit.loadNextPage();
+        await cubit.loadNextPage();
+        final page = holdPages();
+        monitor.statuses
+          ..add(ConnectionStatus.offline)
+          ..add(ConnectionStatus.online);
+        expect(repository.requests, equals([0, 1, 2, 0]));
+
+        await cubit.close();
+        answerPages();
+        page.complete();
+        await pumpEventQueue();
+
+        expect(repository.requests, equals([0, 1, 2, 0]));
+      });
+
+      test(
+        '0005 stops asking again for a page that failed when it closes',
+        () async {
+          final cubit = buildCubit();
+          await open(cubit, _saved(40));
+          await cubit.loadNextPage();
+          failPages(const NoConnection());
+          await cubit.loadNextPage();
+          final page = holdPages();
+          monitor.statuses
+            ..add(ConnectionStatus.offline)
+            ..add(ConnectionStatus.online);
+          expect(repository.requests, equals([0, 1, 2, 0]));
+
+          await cubit.close();
+          answerPages();
+          page.complete();
+          await pumpEventQueue();
+
+          expect(repository.requests, equals([0, 1, 2, 0]));
+        },
+      );
+
       test('0005 does not ensure the pages again once it is closed', () async {
         monitor.current = ConnectionStatus.offline;
         final cubit = buildCubit();
