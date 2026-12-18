@@ -30,6 +30,55 @@ void main() {
     }
 
     for (final path in [
+      'lib/app/ROUTES.G.DART',
+      'docs/Traceability.md',
+      'lib/l10n/./gen/app_localizations.dart',
+      'lib/l10n//gen/app_localizations.dart',
+      'lib/l10n/arb/../gen/app_localizations.dart',
+      'lib/l10n/missing/../gen/new_file.dart',
+      'packages/app_ui/test/src/Goldens/ci/app_theme.PNG',
+    ]) {
+      test('AC-H3 refuses $path, another spelling of a generated file', () {
+        final result = editable(path);
+
+        expect(result.exitCode, equals(1));
+        expect(result.stderr, contains('$path is not edited by hand'));
+      });
+    }
+
+    group('with symbolic links', () {
+      late Directory temp;
+
+      setUp(() {
+        temp = Directory.systemTemp.createTempSync('editable_test');
+        addTearDown(() => temp.deleteSync(recursive: true));
+        File('${temp.path}/real/lib/l10n/gen/app_localizations.dart')
+            .createSync(recursive: true);
+      });
+
+      test('AC-H3 refuses a link to a generated file', () {
+        final link = Link('${temp.path}/alias.dart')
+          ..createSync('real/lib/l10n/gen/app_localizations.dart');
+
+        expect(editable(link.path).exitCode, equals(1));
+      });
+
+      test('AC-H3 refuses a file under a link to a generated directory', () {
+        Link('${temp.path}/shortcut').createSync('real/lib/l10n/gen');
+
+        expect(editable('${temp.path}/shortcut/new.dart').exitCode, equals(1));
+      });
+
+      test('AC-H3 accepts a link to a file that is written by hand', () {
+        File('${temp.path}/real/lib/main.dart').createSync();
+        final link = Link('${temp.path}/alias.dart')
+          ..createSync('real/lib/main.dart');
+
+        expect(editable(link.path).exitCode, equals(0));
+      });
+    });
+
+    for (final path in [
       'lib/app/routes.dart',
       'lib/l10n/arb/app_es.arb',
       'lib/l10n/l10n.dart',
