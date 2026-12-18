@@ -73,3 +73,29 @@ Encontró once puntos más, también corregidos antes de construir. Los que más
 - Un hook podía atrapar al agente en un bucle en mitad de un ciclo de test primero.
 - Al contrato del repositorio le faltaban piezas que los Cubits necesitaban.
 - En Flutter 3.50 Material vive en otro paquete, algo que el agente que escribió la especificación no sabía. El revisor lo comprobó en el SDK.
+
+### Entrega continua y harness, 18 de diciembre de 2026
+
+**Delegué**
+
+- Construir la entrega continua y el harness, cada bloque a un agente en su propia copia de trabajo y en paralelo.
+- Revisar cada bloque con otro agente que no lo escribió. Su encargo: sembrar errores para ver si las comprobaciones fallan, y responder quién puede desplegar al sitio en vivo.
+
+**Decidí yo**
+
+- Mantener mi estándar de test primero: el test que falla va en su propio commit, antes del código.
+- No proteger `main` en GitHub por ahora, porque la única cuenta con permiso de escritura es la mía.
+
+**Lo que encontró la revisión de la entrega continua**
+
+- Cualquier pull request habría podido publicar o borrar el sitio en vivo. La identidad de despliegue admitía cualquier corrida del repositorio, y un pull request corre su propia versión de los flujos de CI. Quedó en una identidad que solo admite `main`, con vistas previas publicadas por un flujo que corre con los archivos de `main`.
+- Un archivo que faltara se habría respondido con la página principal, guardada en caché por un año.
+- Varias comprobaciones seguían en verde cuando debían fallar: con una acción sin fijar a un commit, con un archivo de configuración roto o con las cabeceras ausentes solo en la raíz.
+
+**Corregí**
+
+| Qué hizo el agente | Qué cambié | En qué quedó |
+|---|---|---|
+| Escribió la regla del test primero sin leer los controles de mi equipo: pedía test y código en el mismo commit | El test que falla va antes, en su propio commit | Regla G-T4 |
+| Borró a mano una rama ya integrada de la que dependía otro pull request, y GitHub lo cerró | Lo reabrió y lo apuntó a `main` | Queda como regla de trabajo del agente |
+| Dejó que los agentes subieran su rama antes de la revisión, y reordenar los commits obligó a sobrescribirla | Se revisa en local y la rama se sube una sola vez | Bitácora, fila 78 |
