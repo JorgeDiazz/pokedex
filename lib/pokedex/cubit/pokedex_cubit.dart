@@ -23,12 +23,14 @@ const _nothingSaved = PokedexListing(
 ///
 /// It asks for one page at a time: while a page is on its way every other
 /// request is ignored (AC-L9). After a page fails nothing is asked for
-/// again until [retry] (AC-L10).
+/// again until [retry] or the connection coming back (AC-L10).
 class PokedexCubit extends Cubit<PokedexState> {
   /// Creates the Cubit of the listing. It does nothing until [open].
-  new({required this._repository}) : super(const PokedexState());
+  new({required this._repository, required this._connectionMonitor})
+    : super(const PokedexState());
 
   final PokemonRepository _repository;
+  final ConnectionMonitor _connectionMonitor;
   final _subscriptions = <StreamSubscription<void>>[];
   PokedexListing _listing = _nothingSaved;
 
@@ -39,13 +41,28 @@ class PokedexCubit extends Cubit<PokedexState> {
   /// It is called once. The state stays loading until the first page is
   /// ensured and the stream delivered a listing with entries, or one that
   /// is known to be empty (AC-L5, AC-L7).
+  ///
+  /// From here on, every time the connection comes back the pages asked
+  /// for are ensured again, in order: what is fresh makes no request, what
+  /// is stale is revalidated and what failed is tried again (AC-O10). What
+  /// the system reports never keeps a request from being made (AC-N4).
   Future<void> open() async {
-    _subscriptions.add(
-      _repository.watchPokedex().listen((listing) {
-        _listing = listing;
-        _show(state);
-      }, onError: addError),
-    );
+    _subscriptions
+      ..add(
+        _repository.watchPokedex().listen((listing) {
+          _listing = listing;
+          _show(state);
+        }, onError: addError),
+      )
+      ..add(
+        // The first report is the current status, and no report repeats the
+        // one before: a later `online` is the connection coming back.
+        _connectionMonitor
+            .watchStatus()
+            .skip(1)
+            .where((status) => status == ConnectionStatus.online)
+            .listen((_) => unawaited(_ensureFrom(0)), onError: addError),
+      );
     await _ensureFrom(0, pageCount: 1);
   }
 
