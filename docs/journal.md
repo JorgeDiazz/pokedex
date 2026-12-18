@@ -157,6 +157,16 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 78 | Quien construye un bloque no sube su rama hasta que pasa la revisión | Reordenar commits ya subidos exige sobrescribir la rama en GitHub. Revisando en local, la rama se sube una sola vez y con su historial definitivo | Agente, tras tropezar con ello en los bloques 2 y 3 | Notas del harness |
 | 79 | Los bloques 2 y 3 reordenaron sus commits antes de integrarse: cada `feat` o `fix` con lógica quedó precedido de su `test` | Aún no estaban en `main`, así que podían seguir la regla nueva. Los commits del andamiaje, ya integrados, conservan la forma anterior | Agente | G-T4 |
 
+## 18 de diciembre de 2026: cierre del harness
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 80 | Una comprobación manual pendiente no impide cerrar un bloque, pero la matriz la muestra siempre, tenga test el criterio o no. Un modo estricto falla con cualquier pendiente, para correrlo antes de etiquetar una versión | Algunas comprobaciones solo se pueden hacer más adelante: la revisión automática necesita un secreto que añade Jorge | Agente | AC-H5, [convenciones](conventions.md) |
+| 81 | El test de los hooks ahora comprueba qué script corre en cada evento, y el guardián de archivos generados resuelve la ruta antes de decidir | La revisión independiente mostró que el test seguía en verde con la configuración apuntando a otro script, y que el guardián se saltaba con mayúsculas, con `..` o con un enlace | Agente revisor | AC-H3 |
+| 82 | Al agente que revisa pull requests en CI se le limitó qué puede leer y qué comandos puede ejecutar | Con lectura libre y credenciales en el entorno, un texto malicioso en un pull request podía hacer que las publicara en un comentario | Agente revisor | AC-H8 |
+| 83 | Los pull requests se integran de uno en uno, y la rama siguiente se reacomoda en local antes de subirse | La matriz de trazabilidad es un archivo generado y dos ramas en paralelo la cambian las dos. Construir sigue siendo en paralelo; integrar, no | Agente | Skill `close-block` |
+| 84 | CI no consiguió máquina macOS en 15 minutos una vez y GitHub canceló el trabajo | No fue un fallo del código y la corrida siguiente pasó. Si se repite, lo que no sean los golden pasa a correr en Linux | Agente | [0007](decisions/0007-toolchain-and-testing.md) |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

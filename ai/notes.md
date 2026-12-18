@@ -92,6 +92,15 @@ Encontró once puntos más, también corregidos antes de construir. Los que más
 - Un archivo que faltara se habría respondido con la página principal, guardada en caché por un año.
 - Varias comprobaciones seguían en verde cuando debían fallar: con una acción sin fijar a un commit, con un archivo de configuración roto o con las cabeceras ausentes solo en la raíz.
 
+**Lo que encontró la revisión del harness**
+
+- El test de los hooks seguía en verde con la configuración apuntando a otro script: no podía fallar.
+- El guardián de archivos generados se saltaba escribiendo la ruta de otra forma.
+- El agente que revisa pull requests en CI podía leer fuera del proyecto, con credenciales en el entorno.
+- La copia donde el revisor siembra errores podía subir cambios a la copia real.
+
+Sí fallaban como debían doce violaciones sembradas, entre ellas un criterio sin test, un criterio inexistente citado en un test y una regla que concede permisos.
+
 **Corregí**
 
 | Qué hizo el agente | Qué cambié | En qué quedó |
