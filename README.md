@@ -21,7 +21,7 @@ No hay pasos de generación de código antes de correr: lo generado está versio
 ## Cómo verificar
 
 ```sh
-tool/check.sh           # formato, análisis, lints, código generado, tests, cobertura, trazabilidad, commits y rama
+tool/check.sh           # formato, análisis, configuración, lints, código generado, tests, cobertura, trazabilidad, commits y rama
 tool/check.sh --quick   # solo formato y análisis
 ```
 
