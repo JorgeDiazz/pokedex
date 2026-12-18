@@ -117,7 +117,10 @@ void main() {
     });
 
     test('AC-H5 reads where the tests of each block live', () {
-      final places = [for (final block in blocksIn(_plan)) block.places];
+      final places = [
+        for (final block in blocksIn(_plan))
+          [for (final place in block.places) place.path],
+      ];
 
       expect(
         places,
@@ -128,6 +131,34 @@ void main() {
         ]),
       );
     });
+
+    test('AC-H5 reads a place that is a file, and one for a kind of test', () {
+      const row =
+          '| 3. Golden | `test/goldens` | It | AC-L1 '
+          '| `test/list/list_test.dart`, `test/detail/` (solo goldenTest) | |';
+
+      expect(
+        blocksIn(row).single.places,
+        equals([
+          (path: 'test/list/list_test.dart', only: null),
+          (path: 'test/detail/', only: 'goldenTest'),
+        ]),
+      );
+    });
+
+    for (final (tests, what) in [
+      ('1 h 10 min', 'a time, typed in the wrong column'),
+      ('`1 h 10 min`', 'something between backticks that is not a path'),
+      ('`/Users/me/test/`', 'a path from outside the repository'),
+      ('`test/list/` y `test/detail/`', 'paths that no comma separates'),
+      ('`test/list/` (solo golden)', 'a kind of test that does not exist'),
+    ]) {
+      test('AC-H5 rejects in the tests of a block $what', () {
+        final row = '| 1. List | `feat/list` | It | AC-L1 | $tests | |';
+
+        expect(() => blocksIn(row), throwsFormatException);
+      });
+    }
 
     test('AC-H5 a block is closed when its real time is filled', () {
       final closed = {
@@ -204,11 +235,15 @@ void main() {
       Map<String, Set<String>> tests = const {},
       Map<String, Set<String>> groups = const {},
       Map<String, bool> manual = const {},
+      Map<String, Map<String, Set<String>>> byFunction = const {},
+      bool Function(String path)? exists,
       String plan = _plan,
       List<String> rules = const ['G-A1'],
       bool strict = false,
     }) => trace(
       strict: strict,
+      byFunction: byFunction,
+      exists: exists,
       criteria: definedIn(_acceptance),
       rules: rules,
       blocks: blocksIn(plan),
@@ -381,6 +416,95 @@ void main() {
           '"3. Delivery" declares no place for tests',
         ),
       );
+    });
+
+    test('AC-H5 matches a place by whole segments of the path', () {
+      final failures = run(
+        tests: covered,
+        plan: _plan.replaceFirst('`test/list/`', '`test/li`'),
+      ).failures;
+
+      expect(failures, hasLength(2));
+      expect(failures.first, startsWith('AC-L1 needs a test under test/li,'));
+    });
+
+    test('AC-H5 takes a file as the place of a block', () {
+      final failures = run(
+        tests: {
+          ...covered,
+          'test/list/other_test.dart': {'AC-L1', 'AC-L2'},
+        },
+        plan: _plan.replaceFirst('`test/list/`', '`test/list/a_test.dart`'),
+      ).failures;
+
+      expect(failures, hasLength(2));
+      expect(
+        failures.first,
+        startsWith('AC-L1 needs a test under test/list/a_test.dart,'),
+      );
+    });
+
+    group('with a place that only counts golden tests', () {
+      final golden = _plan.replaceFirst(
+        '`test/list/`',
+        '`test/list/` (solo goldenTest)',
+      );
+
+      test('AC-H5 does not take another kind of test as evidence', () {
+        final result = run(tests: covered, plan: golden);
+
+        expect(
+          result.failures.first,
+          equals(
+            'AC-L1 needs a test under test/list/ (only goldenTest), the '
+            'place of its closed block "1. List", or an entry in '
+            'docs/manual-checklist.md: named from another place by $_listTest',
+          ),
+        );
+        expect(
+          _section(result, 'AC-L1'),
+          allOf(
+            contains('- **1. List**: falta'),
+            contains('- También lo nombran, desde fuera de sus bloques:'),
+          ),
+        );
+      });
+
+      test('AC-H5 takes a golden test as evidence', () {
+        final result = run(
+          tests: covered,
+          byFunction: {'goldenTest': covered},
+          plan: golden,
+        );
+
+        expect(result.failures, isEmpty);
+        expect(_section(result, 'AC-L1'), contains('- **1. List**: con test'));
+      });
+    });
+
+    test('AC-H5 fails a closed block that names a place that does not '
+        'exist', () {
+      final failures = run(
+        tests: covered,
+        exists: (path) => path != 'test/list/',
+      ).failures;
+
+      expect(
+        failures.single,
+        equals(
+          'the closed block "1. List" of the plan names test/list/, which '
+          'does not exist',
+        ),
+      );
+    });
+
+    test('AC-H5 lets an open block name a place that does not exist yet', () {
+      final failures = run(
+        tests: covered,
+        exists: (path) => path == 'test/list/',
+      ).failures;
+
+      expect(failures, isEmpty);
     });
 
     test('AC-H5 accepts a test in any of the places of the block', () {
@@ -702,6 +826,48 @@ void main() {
             '- También lo nombran, desde fuera de sus bloques:\n'
             '  - [integration_test/app_test.dart]',
           ),
+        ),
+      );
+    });
+
+    test('AC-H5 tells the golden tests of a file from its other tests', () {
+      write('pubspec.yaml', 'name: app\n');
+      write('specs/01-acceptance.md', _acceptance);
+      write('specs/02-guardrails.md', '');
+      write(
+        'specs/03-plan.md',
+        '| 1. Golden | `test/goldens` | It | AC-L1, AC-L2 '
+            '| `test/list/` (solo goldenTest) | 1 h |\n'
+            '| 2. Detail | `feat/detail` | It | AC-D1 | `test/detail/` | |',
+      );
+      write('docs/manual-checklist.md', '');
+      write(
+        _listTest,
+        [
+          _declare('AC-L1 matches the golden', function: 'goldenTest'),
+          _declare('AC-L2 shows each item', function: 'testWidgets'),
+        ].join('\n'),
+      );
+
+      final failures = traceRepository(root).failures;
+
+      expect(failures, hasLength(1));
+      expect(failures.single, startsWith('AC-L2 needs a test under'));
+    });
+
+    test('AC-H5 fails a closed block whose place is not in the repository', () {
+      write('pubspec.yaml', 'name: app\n');
+      write('specs/01-acceptance.md', _acceptance);
+      write('specs/02-guardrails.md', '');
+      write('specs/03-plan.md', _plan);
+      write('docs/manual-checklist.md', '');
+      write('test/lists/list_test.dart', _declare('AC-L1 and AC-L2 are shown'));
+
+      expect(
+        traceRepository(root).failures,
+        contains(
+          'the closed block "1. List" of the plan names test/list/, which '
+          'does not exist',
         ),
       );
     });
