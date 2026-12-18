@@ -4,7 +4,7 @@ Generada por `tool/traceability.dart`. No se edita a mano: `tool/check.sh` la re
 
 Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los tests que lo nombran en su descripción (G-T2), con la [lista de verificación manual](manual-checklist.md) y con los bloques del [plan](../specs/03-plan.md). Un criterio de un bloque cerrado necesita un test o una entrada en la lista manual; los de bloques abiertos salen como pendientes (AC-H5).
 
-De 84 criterios, 9 tienen test, 8 están solo en la lista manual, 67 están pendientes y a 0 les falta evidencia.
+De 84 criterios, 10 tienen test, 8 están solo en la lista manual, 66 están pendientes y a 0 les falta evidencia.
 
 | Criterio | Bloque | Estado | Tests | Manual |
 |---|---|---|---|---|
@@ -86,7 +86,7 @@ De 84 criterios, 9 tienen test, 8 están solo en la lista manual, 67 están pend
 | AC-E13 | 1. Andamiaje | Manual | | Sí |
 | AC-H1 | 3. Harness de IA | Manual | | Sí |
 | AC-H2 | 3. Harness de IA | Manual | | Sí |
-| AC-H3 | 3. Harness de IA | Pendiente | | |
+| AC-H3 | 3. Harness de IA | Con test | [test/harness/hooks_test.dart](../test/harness/hooks_test.dart)<br>[test/tool/editable_test.dart](../test/tool/editable_test.dart) | |
 | AC-H4 | 3. Harness de IA | Manual | | Sí |
 | AC-H5 | 3. Harness de IA | Con test | [test/tool/traceability_test.dart](../test/tool/traceability_test.dart) | |
 | AC-H6 | 3. Harness de IA | Manual | | Sí |

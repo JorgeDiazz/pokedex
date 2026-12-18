@@ -51,8 +51,10 @@ mutation-test-report/
 **/goldens/windows/
 **/failures/
 
-# Private notes and AI session artifacts are never versioned (G-P5)
+# Private notes and AI session artifacts are never versioned (G-P5). The
+# rest of .claude/ is the harness of the project and is versioned.
 .planning/
 .private/
+.claude/launch.json
 .claude/settings.local.json
 .claude/worktrees/
