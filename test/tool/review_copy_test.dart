@@ -88,7 +88,12 @@ void main() {
       ]) {
         git(arguments, at: source.path);
       }
-      final result = Process.runSync('${source.path}/tool/copy.sh', []);
+      // Without the templates of git, a clone has no directory of hooks.
+      final result = Process.runSync(
+        '${source.path}/tool/copy.sh',
+        [],
+        environment: {'GIT_TEMPLATE_DIR': '${source.path}/no_templates'},
+      );
       final copy = (result.stdout as String).trim();
       expect(result.exitCode, equals(0), reason: '${result.stderr}');
       expect(copy, endsWith('/copy'));
