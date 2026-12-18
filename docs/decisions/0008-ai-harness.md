@@ -34,7 +34,7 @@ Opción 3.
 |---|---|---|
 | Verificación única | `tool/check.sh` | Formato, análisis, lints, código generado desactualizado, tests, cobertura, trazabilidad, largo de `AGENTS.md`, mensajes de commit y nombre de la rama. Con `--quick` corre solo formato y análisis |
 | Test de arquitectura | `test/architecture/` | Imports y dependencias prohibidos (G-A1 a G-A7, G-U3, G-U4) |
-| Trazabilidad | `tool/traceability.dart` | Tests que nombran un criterio inexistente, y criterios de bloques ya cerrados sin test ni entrada en la lista manual (`docs/manual-checklist.md`). Los de bloques abiertos salen como pendientes. Un bloque está cerrado cuando el plan tiene su tiempo real. También falla si la lista manual o el plan nombran un criterio que no existe, o si un criterio no está en ningún bloque. Genera `docs/traceability.md`, y `tool/check.sh` falla si la versión guardada quedó desactualizada |
+| Trazabilidad | `tool/traceability.dart` | Tests que nombran un criterio inexistente, y criterios sin test ni entrada en la lista manual (`docs/manual-checklist.md`) cuando ya se cerró el último bloque que los cubre. Hasta entonces salen como pendientes, y una entrada manual que nadie ha comprobado sale como pendiente de verificación manual. Un bloque está cerrado cuando el plan tiene su tiempo real. También falla si la lista manual o el plan nombran un criterio que no existe, o si un criterio no está en ningún bloque. Genera `docs/traceability.md`, y `tool/check.sh` falla si la versión guardada quedó desactualizada |
 | Hooks | `.claude/settings.json` y `.claude/hooks/` | Formatea cada archivo Dart editado. Impide editar a mano código generado, imágenes golden y la matriz de trazabilidad, y dice qué comando los regenera. Al cerrar un turno corre la verificación rápida y, si falla, se la devuelve al agente una sola vez |
 | Agente revisor | `.claude/agents/reviewer.md` | Compara cada bloque con criterios y reglas. No escribió el código que revisa y no lo modifica: siembra violaciones en un clon que crea `tool/review_copy.sh`, para ver si las verificaciones las detectan |
 | Revisión en CI | Flujo de GitHub | Un agente comenta cada pull request (AC-H8). Se omite si falta el secreto y nunca bloquea la integración |
@@ -88,12 +88,12 @@ Al construir el harness, el 18 de diciembre de 2026, contra la documentación y 
 - **La línea de coautoría** se desactiva con `attribution.commit` vacío. `attribution.sessionUrl` en falso quita además el enlace de sesión que una sesión en la nube añadiría como otra línea al final del commit. `includeCoAuthoredBy` está obsoleto. La firma de las descripciones de pull request no se toca.
 - **Un hook recibe en `cwd` el directorio donde trabaja el agente**, que puede ser una copia de trabajo distinta de aquella donde empezó la sesión. El hook de cierre verifica ese directorio.
 - **En CI, la acción de revisión toma `.claude/`, `.mcp.json`, `CLAUDE.md` y `AGENTS.md` de la rama base**, no del pull request, y omite los pull requests de forks. El flujo desactiva los hooks del repositorio: correrían `tool/check.sh` sin Flutter y ejecutarían código del pull request junto a los secretos.
+- **Un control del equipo de Jorge, ajeno al repositorio, rechaza un `feat:` o un `fix:` en una rama sin un commit `test:` anterior.** Lee el comando, así que los títulos se pasan con `git commit -m`. G-T4 pasa a pedir lo mismo: el test primero, en un commit propio que queda en rojo, y la rama siempre en verde al final. El historial de este bloque se rehízo con esa forma, y `AGENTS.md`, las convenciones, las skills y el agente revisor lo enseñan.
 - **No se referencian reglas ni skills externas.** `docs/conventions.md` recoge las de Jorge con las diferencias de este proyecto. Las del plugin de VGV siguen disponibles en su equipo, pero el repositorio no depende de ellas (G-H3).
 
 ## Por verificar
 
 - La revisión automática en CI no ha corrido todavía: hace falta un pull request y el secreto.
-- Un control del equipo de Jorge, ajeno al repositorio, pide un commit `test:` antes de cada `feat:` o `fix:`. G-T4 pide test y código en el mismo commit, con el historial en verde. Hay que decidir cuál manda en este repositorio.
 
 ## Qué sacrificamos
 

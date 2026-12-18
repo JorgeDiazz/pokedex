@@ -43,7 +43,7 @@ El mapa está en la [decisión 0001](decisions/0001-architecture.md) y las regla
 
 ## Tests
 
-- **Orden.** En dominio, datos y Cubits, primero el test que falla por la razón correcta. El test y su código van en el mismo commit (G-T4). Los tests de widgets se escriben en el bloque de su pantalla y los golden, cuando la pantalla existe (G-T5).
+- **Orden.** En dominio, datos, Cubits y scripts, primero el test que falla por la razón correcta, en un commit `test:` propio que queda en rojo. Después, el commit `feat:` o `fix:` que lo hace pasar (G-T4). Los tests de widgets se escriben en el bloque de su pantalla y los golden, cuando la pantalla existe (G-T5).
 - **Nombre.** La descripción empieza por el ID que el test ejercita: `test('AC-L9 no dispara otra petición…')`. El ID va en el test, no en su grupo: el script de trazabilidad lee solo la descripción de cada test (G-T2).
 - **Citas ciertas.** Un test cita solo lo que ejercita: si se rompe el código del criterio, ese test falla. Una cita de más es cobertura falsa.
 - **Estructura.** `test/` refleja `lib/`. Un grupo por clase y, dentro, uno por método. Los tipos se nombran por interpolación: `group(PokedexPage, …)`, `'muestra $PokedexPage'`. Los tests de `tool/` viven en `test/tool/`.
@@ -54,7 +54,8 @@ El mapa está en la [decisión 0001](decisions/0001-architecture.md) y las regla
 - **Cubits.** Con `bloc_test`: constructor y estado inicial, y por cada método el caso que sale bien y el que falla, con la secuencia completa de estados y las llamadas que recibió el doble.
 - **Golden.** Con `alchemist`. Llevan la etiqueta `golden`. Se versiona solo la variante de CI, en `goldens/ci/`, que dibuja el texto como bloques; la de plataforma se genera en local para mirarla y no se versiona. Se generan y se comparan solo en macOS (G-T3). Una imagen agrupa todos los estados de una pantalla en un tamaño y un tema. Para actualizarlos, en el paquete del test: `flutter test --update-goldens --tags golden`.
 - **Cobertura.** 100 % en `pokedex_domain` y `pokedex_data`, 90 % en la app y `app_ui`, y ningún archivo por debajo de 80 % (G-T6). Lo que no cuenta está listado en `tool/coverage_gate.dart`.
-- **Manual.** Lo que ningún test puede comprobar va en [manual-checklist.md](manual-checklist.md), con la forma de comprobarlo. La [matriz de trazabilidad](traceability.md) se genera; no se edita.
+- **Manual.** Lo que ningún test puede comprobar va en [manual-checklist.md](manual-checklist.md), con la forma de comprobarlo. Mientras nadie haga la comprobación, la [matriz de trazabilidad](traceability.md) muestra el criterio como pendiente de verificación manual. La matriz se genera; no se edita.
+- **Criterios compartidos.** Un criterio que cubren dos bloques necesita su test o su fila manual cuando se cierra el último de los dos, no el primero (AC-H5).
 
 ## Interfaz
 
@@ -71,17 +72,26 @@ El mapa está en la [decisión 0001](decisions/0001-architecture.md) y las regla
 ## Commits
 
 ```
+test(data): expect the id of a Pokémon from its URL
+
+* Added the tests of the id parser for the ids 25 and 10001 (AC-L3, G-D1)
+```
+
+```
 feat(data): read the id of a Pokémon from its URL
 
-* Added the id parser with its test for the ids 25 and 10001 (AC-L3, G-D1)
+* Added the id parser (AC-L3, G-D1)
 * Changed the list mapper to use it
 ```
 
 - **Título.** `tipo(ámbito): descripción`. Tipos: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`. El ámbito es opcional y va en snake_case. La descripción, en inglés, imperativo y minúsculas, sin punto final; el título entero, de 72 caracteres como máximo.
 - **Cuerpo.** Solo una lista con `* `. Cada línea empieza por `Added`, `Fixed`, `Changed`, `Removed`, `Updated`, `Refactored`, `Migrated` o `Deprecated`, y lleva entre paréntesis los criterios o las reglas que cubre. Nada de prosa.
 - **Sin firmas.** Ni `Co-Authored-By`, ni `Signed-off-by`, ni atribución a una herramienta. La configuración del proyecto desactiva la que añade Claude Code.
-- **Tamaño.** Commits pequeños. `tool/check.sh` pasa en cada uno, no solo en el último.
-- **Comprobación.** `tool/check.sh` revisa todos los commits que aún no están en `main` (G-P4).
+- **Test primero.** Un `feat:` o un `fix:` con lógica va después de un commit `test:` que solo trae sus tests y que queda en rojo: es la prueba de que el test falla sin el código. El commit siguiente lo hace pasar (G-T4).
+- **Verde al final.** `tool/check.sh` verifica la punta de la rama, que siempre pasa. Los commits `test:` intermedios no pasan, y es lo esperado.
+- **Con `-m`.** El título se pasa con `git commit -m`, no desde un archivo. Un control del equipo de Jorge lee el comando y rechaza un `feat:` o un `fix:` en una rama sin un `test:` anterior. Si rechaza un commit, falta el del test: no se rodea.
+- **Tamaño.** Commits pequeños, uno por cada cosa.
+- **Comprobación.** `tool/check.sh` revisa el mensaje de todos los commits que aún no están en `main` (G-P4).
 
 ## Ramas y pull requests
 

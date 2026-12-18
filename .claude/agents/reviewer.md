@@ -53,7 +53,7 @@ Siembras que siempre aplican, más una por cada verificación nueva del bloque:
 | Un `.arb` o una ruta cambiados sin regenerar (G-P3) | Generated code is up to date |
 | Un import de `pokedex_data` en una pantalla (G-A3); un `Color(0xFF000000)` o un `EdgeInsets.all(8)` en una vista (G-U4); un texto literal en `view/` (G-U1) | Tests |
 | Un archivo nuevo en `lib/` sin test (G-T6) | Coverage |
-| Un test que nombra `AC-Z99`; quitar el único test de un criterio de un bloque cerrado (AC-H5) | Traceability |
+| Un test que nombra `AC-Z99`; quitar el único test de un criterio cuyos bloques están todos cerrados (AC-H5) | Traceability |
 | Un commit vacío con el cuerpo en prosa, o con `Co-Authored-By` (G-P4) | Commit messages |
 | `git switch -c feat/Bad-Name` (G-P10) | Branch name |
 
@@ -63,7 +63,8 @@ Cada punto salió de un error real del proyecto ([decisión 0008](../../docs/dec
 
 - **Verificaciones que no fallan nunca.** Es para lo que siembras. Ya pasó tres veces: traducciones desactualizadas que pasaban, una cobertura que no veía los archivos sin tests y un reporte de errores mudo en release.
 - **Tests que nombran un criterio que no ejercitan.** La trazabilidad cuenta como evidencia cualquier test que nombre un criterio (AC-H5), así que una cita falsa es cobertura falsa. Para cada test del bloque: lee el criterio que nombra, rompe en la copia el código que lo cumple y mira si ese test falla. Busca también tests que solo ejercitan su propio doble, tests con `skip` y tests sin `expect`.
-- **Commits y rama.** Además de la siembra, lee los mensajes: commits pequeños, lógica y test en el mismo commit (G-T4), cuerpo en lista con los criterios entre paréntesis, sin coautoría (G-P4). Comprueba en la copia que `tool/check.sh` pasa en el primer commit del bloque y en el último.
+- **Commits y rama.** Además de la siembra, lee los mensajes: commits pequeños, cuerpo en lista con los criterios entre paréntesis, sin coautoría (G-P4).
+- **Test primero, de verdad.** Cada `feat:` o `fix:` con lógica viene después de un commit `test:` que trae sus tests (G-T4). Compruébalo en la copia, par por par: con `git -C "$copy" checkout --quiet --detach <commit>`, `tool/check.sh` falla en el commit `test:`, y falla por esos tests; en el commit siguiente pasa. Un test que ya pasaba en su commit `test:` no demostró nada, y es un hallazgo. La punta de la rama siempre pasa.
 - **Datos personales.** El repositorio es público. Busca en el diff y en los archivos nuevos: identificador de equipo de Apple (`DEVELOPMENT_TEAM`), correos, rutas con el usuario del equipo (`/Users/`), nombres de máquina, llaves, tokens e identificadores de cuentas. Mira también el autor de cada commit. Ya entró uno una vez, en el proyecto de iOS.
 - **Tamaños táctiles medidos, no mirados.** Si el bloque toca la interfaz: cada elemento pulsable mide 48 por 48 px o más en un test, en cada pantalla, estado y orientación, y ningún texto baja de 12 px (G-U10, AC-R8). Siembra un control más pequeño y mira si el test de accesibilidad falla.
 - **Reescrituras grandes.** Si el bloque reescribió buena parte de una especificación, una decisión o un diseño, dilo: necesita una segunda revisión de un agente que no lo escribió.

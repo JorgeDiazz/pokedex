@@ -6,7 +6,7 @@ Cómo se mantiene:
 
 - Un criterio entra aquí solo cuando no se puede automatizar. Si un test puede fallar por él, lleva test y no fila.
 - Una fila por criterio, con su ID en la primera columna. El script lee esa columna.
-- Al cerrar un bloque se recorren las filas de sus criterios y se anota la fecha y lo que se vio. Sin fecha, la fila es una promesa.
+- Al cerrar un bloque se recorren las filas de sus criterios y se anota la fecha y lo que se vio. Hasta entonces la última columna dice "Pendiente": la fila cuenta como evidencia, pero la [matriz](traceability.md) muestra el criterio como pendiente de verificación manual.
 - Las comprobaciones en dispositivos y navegadores (Android, iOS, Chrome, Safari y Firefox) se añaden en el bloque de entrega del [plan](../specs/03-plan.md).
 
 | Criterio | Cómo se comprueba | Última comprobación |
