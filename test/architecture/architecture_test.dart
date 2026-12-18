@@ -21,6 +21,7 @@ const _sharedPackages = {
 const _appOnlyPackages = {
   'connectivity_plus',
   'drift_flutter',
+  'flutter_web_plugins',
   'go_router',
   'pokedex_data',
 };
