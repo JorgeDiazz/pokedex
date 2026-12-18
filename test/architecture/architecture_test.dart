@@ -8,6 +8,7 @@ import 'rules.dart';
 const _sharedPackages = {
   'app_ui',
   'bloc',
+  'equatable',
   'flutter',
   'flutter_bloc',
   'flutter_localizations',
