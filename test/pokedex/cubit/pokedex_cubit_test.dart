@@ -1115,6 +1115,68 @@ void main() {
       );
 
       blocTest<PokedexCubit, PokedexState>(
+        'AC-L12 a screen that asks for the next page on every state gets it '
+        'after the connection came back while a page was on its way',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
+          await open(cubit, _saved(20));
+          final page = holdPages();
+          final loaded = cubit.loadNextPage();
+          final screen = cubit.stream.listen(
+            (_) => unawaited(cubit.loadNextPage()),
+          );
+          monitor.statuses.add(ConnectionStatus.online);
+          repository.listings.add(_saved(40));
+          answerPages();
+          page.complete();
+          await loaded;
+          await pumpEventQueue();
+          await screen.cancel();
+        },
+        skip: _opening + 2,
+        expect: () => [
+          _shown(40, pageCount: 2),
+          _shown(40, pageCount: 3, isLoadingPage: true),
+          _shown(40, pageCount: 3),
+        ],
+        verify: (_) {
+          expect(repository.requests, equals([0, 1, 0, 1, 2]));
+        },
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L12 asks for the next page that was asked for while the pages '
+        'were ensured again, once the stream delivered the last one',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
+          await open(cubit, _saved(20));
+          final page = holdPages();
+          final loaded = cubit.loadNextPage();
+          monitor.statuses.add(ConnectionStatus.online);
+          final pass = holdPages();
+          page.complete();
+          await pumpEventQueue();
+          expect(repository.requests, equals([0, 1, 0]));
+          await cubit.loadNextPage();
+          repository.listings.add(_saved(40));
+          answerPages();
+          pass.complete();
+          await loaded;
+        },
+        skip: _opening + 2,
+        expect: () => [
+          _shown(40, pageCount: 2),
+          _shown(40, pageCount: 3, isLoadingPage: true),
+          _shown(40, pageCount: 3),
+        ],
+        verify: (_) {
+          expect(repository.requests, equals([0, 1, 0, 1, 2]));
+        },
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
         'AC-L7 repeats the retry of the empty state as it is, whatever the '
         'age of the first page',
         build: buildCubit,
