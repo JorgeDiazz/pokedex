@@ -642,11 +642,88 @@ void main() {
         build: buildCubit,
         act: (cubit) async {
           monitor.statuses.add(ConnectionStatus.offline);
+          await open(cubit, _saved(20));
+          failPages(const NoConnection());
+          await cubit.loadNextPage();
+          await cubit.retry();
+        },
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1, 1])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-N4 asks again from the empty state although the system reports '
+        'no network (G-D6)',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.statuses.add(ConnectionStatus.offline);
           failPages(const NoConnection());
           await cubit.open();
           await cubit.retry();
         },
-        verify: (_) => expect(repository.ensuredPages, equals([0, 0])),
+        verify: (_) => expect(repository.refreshCount, equals(1)),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L7 asks for the first page again whatever its age, from the '
+        'state of a Pokédex without entries',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(0, hasNextPage: false, totalCount: 0));
+          await cubit.retry();
+          repository.listings.add(_saved(20));
+        },
+        skip: _opening,
+        expect: () => [
+          const PokedexState(
+            pageCount: 1,
+            isLoadingPage: true,
+            hasReachedEnd: true,
+            totalCount: 0,
+          ),
+          const PokedexState(
+            status: PokedexStatus.empty,
+            pageCount: 1,
+            hasReachedEnd: true,
+            totalCount: 0,
+          ),
+          _shown(20, pageCount: 1),
+        ],
+        verify: (_) {
+          expect(repository.refreshCount, equals(1));
+          expect(repository.ensuredPages, equals([0]));
+        },
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L6 shows the failure when the retry from the empty state fails '
+        'for another reason',
+        build: buildCubit,
+        act: (cubit) async {
+          failPages(const NoConnection());
+          await cubit.open();
+          repository.onRefresh = () => Future.error(const ServerError());
+          await cubit.retry();
+        },
+        skip: 2,
+        expect: () => const [
+          _asked,
+          PokedexState(
+            status: PokedexStatus.failure,
+            pageCount: 1,
+            pageFailure: ServerError(),
+          ),
+        ],
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        '0005 asks for nothing before the listing is opened',
+        build: buildCubit,
+        act: (cubit) => cubit.retry(),
+        expect: () => const <PokedexState>[],
+        verify: (_) {
+          expect(repository.ensuredPages, isEmpty);
+          expect(repository.refreshCount, equals(0));
+        },
       );
     });
 
