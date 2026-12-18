@@ -1,0 +1,47 @@
+name: Release
+
+# Every version tag gets a GitHub release with an Android APK (AC-E12).
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+jobs:
+  apk:
+    name: Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      # Creates the release and uploads the APK to it.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The build runs code of the packages: the token stays out of reach.
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          # Flutter 3.50.3, pinned for the project in .fvmrc (G-P2).
+          flutter-version-file: .fvmrc
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      # Signed with the debug key: it installs and runs, it is not for a
+      # store (0007).
+      - run: flutter build apk --release
+      - name: Attach the APK to the release of the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          apk="pokedex-$TAG.apk"
+          mv build/app/outputs/flutter-apk/app-release.apk "$apk"
+          # The release exists already when the tag was made from its page.
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --verify-tag --generate-notes
+          gh release upload "$TAG" "$apk" --clobber
