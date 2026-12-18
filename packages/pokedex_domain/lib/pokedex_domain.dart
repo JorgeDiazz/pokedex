@@ -4,6 +4,7 @@ library;
 export 'src/cancellation_signal.dart';
 export 'src/connection_monitor.dart';
 export 'src/error_reporter.dart';
+export 'src/network_attempt.dart';
 export 'src/pokedex_entry.dart';
 export 'src/pokedex_failure.dart';
 export 'src/pokedex_listing.dart';
