@@ -2,9 +2,9 @@
 
 Generada por `tool/traceability.dart`. No se edita a mano: `tool/check.sh` la regenera y falla si quedó desactualizada.
 
-Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los tests que lo nombran en su descripción (G-T2), con la [lista de verificación manual](manual-checklist.md) y con los bloques del [plan](../specs/03-plan.md). Un criterio necesita un test o una fila en la lista manual cuando se cierra el último bloque que lo cubre; hasta entonces sale como pendiente (AC-H5).
+Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los tests que lo nombran en su descripción (G-T2), con la [lista de verificación manual](manual-checklist.md) y con los bloques del [plan](../specs/03-plan.md). Un criterio necesita un test o una fila en la lista manual cuando se cierra el último bloque que lo cubre; hasta entonces sale como pendiente (AC-H5). Una fila de la lista manual cuenta como evidencia desde que existe, pero mientras nadie haya hecho la comprobación el criterio sale como pendiente de verificación manual, no como cubierto.
 
-De 84 criterios, 11 tienen test, 7 están solo en la lista manual, 66 están pendientes y a 0 les falta evidencia.
+De 84 criterios, 11 tienen test, 2 están verificados a mano, 5 están pendientes de verificación manual, 66 están pendientes y a 0 les falta evidencia.
 
 | Criterio | Bloque | Estado | Tests | Manual |
 |---|---|---|---|---|
@@ -73,7 +73,7 @@ De 84 criterios, 11 tienen test, 7 están solo en la lista manual, 66 están pen
 | AC-N5 | 1. Andamiaje | Con test | [test/app/bootstrap_test.dart](../test/app/bootstrap_test.dart)<br>[test/app/error_reporting_test.dart](../test/app/error_reporting_test.dart) | |
 | AC-E1 | 15. Entrega | Pendiente | | |
 | AC-E2 | 15. Entrega | Pendiente | | |
-| AC-E3 | 1. Andamiaje | Manual | | Sí |
+| AC-E3 | 1. Andamiaje | Verificado a mano | | Verificado |
 | AC-E4 | 11. Golden de pantallas | Pendiente | | |
 | AC-E5 | 1. Andamiaje | Con test | [test/tool/commit_messages_test.dart](../test/tool/commit_messages_test.dart) | |
 | AC-E6 | 2. Entrega continua | Pendiente | | |
@@ -83,12 +83,12 @@ De 84 criterios, 11 tienen test, 7 están solo en la lista manual, 66 están pen
 | AC-E10 | 14. Punta a punta y calidad | Pendiente | | |
 | AC-E11 | 1. Andamiaje | Con test | [test/tool/coverage_gate_test.dart](../test/tool/coverage_gate_test.dart) | |
 | AC-E12 | 2. Entrega continua | Pendiente | | |
-| AC-E13 | 1. Andamiaje | Manual | | Sí |
-| AC-H1 | 3. Harness de IA | Manual | | Sí |
-| AC-H2 | 3. Harness de IA | Manual | | Sí |
+| AC-E13 | 1. Andamiaje | Verificado a mano | | Verificado |
+| AC-H1 | 3. Harness de IA | Pendiente de verificación manual | | Pendiente |
+| AC-H2 | 3. Harness de IA | Pendiente de verificación manual | | Pendiente |
 | AC-H3 | 3. Harness de IA | Con test | [test/harness/hooks_test.dart](../test/harness/hooks_test.dart)<br>[test/tool/editable_test.dart](../test/tool/editable_test.dart) | |
-| AC-H4 | 3. Harness de IA | Con test | [test/tool/review_copy_test.dart](../test/tool/review_copy_test.dart) | Sí |
+| AC-H4 | 3. Harness de IA | Con test | [test/tool/review_copy_test.dart](../test/tool/review_copy_test.dart) | Pendiente |
 | AC-H5 | 3. Harness de IA | Con test | [test/tool/traceability_test.dart](../test/tool/traceability_test.dart) | |
-| AC-H6 | 3. Harness de IA | Manual | | Sí |
-| AC-H7 | 3. Harness de IA<br>15. Entrega | Manual | | Sí |
-| AC-H8 | 3. Harness de IA | Manual | | Sí |
+| AC-H6 | 3. Harness de IA | Pendiente de verificación manual | | Pendiente |
+| AC-H7 | 3. Harness de IA<br>15. Entrega | Pendiente de verificación manual | | Pendiente |
+| AC-H8 | 3. Harness de IA | Pendiente de verificación manual | | Pendiente |

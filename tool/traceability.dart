@@ -11,7 +11,9 @@
 // exist, when no block covers a criterion, or when a criterion has neither a
 // test nor an entry in the checklist once every block that covers it is
 // closed. A block is closed when the plan has its real time. Until the last
-// block of a criterion closes, the criterion is pending.
+// block of a criterion closes, the criterion is pending. An entry of the
+// checklist is evidence even before somebody does the check, but the matrix
+// shows it apart: pending manual verification.
 
 import 'dart:io';
 
@@ -24,12 +26,15 @@ typedef Block = ({String name, Set<String> criteria, bool closed});
 typedef Trace = ({List<String> failures, String matrix, String summary});
 
 const _tested = 'Con test';
-const _manual = 'Manual';
+const _checked = 'Verificado a mano';
+const _awaiting = 'Pendiente de verificación manual';
 const _pending = 'Pendiente';
 const _missing = 'Falta';
 
 const _id = r'(?:AC|G)-[A-Z]+\d+';
 final _definition = RegExp('^\\| *($_id) *\\|', multiLine: true);
+final _manualRow = RegExp('^\\| *($_id) *\\|(.*)\$', multiLine: true);
+final _notChecked = RegExp(r'^(pendiente.*)?$', caseSensitive: false);
 final _blockRow = RegExp(r'^\| *\d+\. .*$', multiLine: true);
 final _range = RegExp(r'\b(AC-[A-Z]+)(\d+) a \1(\d+)\b');
 final _cited = RegExp('\\b$_id\\b');
@@ -44,12 +49,24 @@ final _description = RegExp(
 
 /// The IDs that open a table row of [markdown], in the order of the file.
 ///
-/// That is how the criteria, the rules and the entries of the manual
-/// checklist are declared. An ID in prose or in another column defines
-/// nothing.
+/// That is how the criteria and the rules are declared. An ID in prose or
+/// in another column defines nothing.
 List<String> definedIn(String markdown) => [
   for (final match in _definition.allMatches(markdown)) match.group(1)!,
 ];
+
+/// The criteria of the manual [checklist], and whether each was checked.
+///
+/// A row is `| ID | how to check it | last check |`. The check is done when
+/// the last column says what was seen: not when it is empty, missing or
+/// starts with "Pendiente".
+Map<String, bool> manualIn(String checklist) => {
+  for (final match in _manualRow.allMatches(checklist))
+    match.group(1)!: switch (match.group(2)!.split('|')) {
+      [_, ..., final last, _] => !_notChecked.hasMatch(last.trim()),
+      _ => false,
+    },
+};
 
 /// The blocks of [plan]: the table rows that start with a number.
 List<Block> blocksIn(String plan) => [
@@ -100,14 +117,14 @@ Set<String> citedIn(String source) => {
 /// Crosses the [criteria] with their evidence.
 ///
 /// [tests] are the IDs that each test file names, by its path from the root,
-/// and [manual] the criteria of the manual checklist. [rules] are the other
-/// IDs that a test may name.
+/// and [manual] the criteria of the manual checklist, with whether each was
+/// checked. [rules] are the other IDs that a test may name.
 Trace trace({
   required List<String> criteria,
   required List<String> rules,
   required List<Block> blocks,
   required Map<String, Set<String>> tests,
-  required Set<String> manual,
+  required Map<String, bool> manual,
 }) {
   final files = tests.keys.toList()..sort();
   final known = {...criteria, ...rules};
@@ -116,7 +133,7 @@ Trace trace({
   final failures = [
     for (final file in files)
       for (final id in tests[file]!.difference(known)) unknown(file, id),
-    for (final id in manual.difference(known))
+    for (final id in manual.keys.toSet().difference(known))
       unknown('docs/manual-checklist.md', id),
     for (final block in blocks)
       for (final id in block.criteria.difference(known))
@@ -130,8 +147,10 @@ Trace trace({
     final naming = files.where((file) => tests[file]!.contains(id));
     final state = naming.isNotEmpty
         ? _tested
-        : manual.contains(id)
-        ? _manual
+        : manual[id] ?? false
+        ? _checked
+        : manual.containsKey(id)
+        ? _awaiting
         : open || covering.isEmpty
         ? _pending
         : _missing;
@@ -150,7 +169,11 @@ Trace trace({
         covering.map((block) => block.name).join('<br>'),
         state,
         naming.map((file) => '[$file](../$file)').join('<br>'),
-        if (manual.contains(id)) 'Sí' else '',
+        switch (manual[id]) {
+          true => 'Verificado',
+          false => 'Pendiente',
+          null => '',
+        },
       ]),
     );
   }
@@ -159,16 +182,18 @@ Trace trace({
     failures: failures,
     summary:
         '${criteria.length} criteria: ${count(_tested)} with a test, '
-        '${count(_manual)} only manual, ${count(_pending)} pending',
+        '${count(_checked)} checked by hand, '
+        '${count(_awaiting)} awaiting a manual check, '
+        '${count(_pending)} pending',
     matrix:
         '''
 # Matriz de trazabilidad
 
 Generada por `tool/traceability.dart`. No se edita a mano: `tool/check.sh` la regenera y falla si quedó desactualizada.
 
-Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los tests que lo nombran en su descripción (G-T2), con la [lista de verificación manual](manual-checklist.md) y con los bloques del [plan](../specs/03-plan.md). Un criterio necesita un test o una fila en la lista manual cuando se cierra el último bloque que lo cubre; hasta entonces sale como pendiente (AC-H5).
+Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los tests que lo nombran en su descripción (G-T2), con la [lista de verificación manual](manual-checklist.md) y con los bloques del [plan](../specs/03-plan.md). Un criterio necesita un test o una fila en la lista manual cuando se cierra el último bloque que lo cubre; hasta entonces sale como pendiente (AC-H5). Una fila de la lista manual cuenta como evidencia desde que existe, pero mientras nadie haya hecho la comprobación el criterio sale como pendiente de verificación manual, no como cubierto.
 
-De ${criteria.length} criterios, ${count(_tested)} tienen test, ${count(_manual)} están solo en la lista manual, ${count(_pending)} están pendientes y a ${count(_missing)} les falta evidencia.
+De ${criteria.length} criterios, ${count(_tested)} tienen test, ${count(_checked)} están verificados a mano, ${count(_awaiting)} están pendientes de verificación manual, ${count(_pending)} están pendientes y a ${count(_missing)} les falta evidencia.
 
 ${_row(['Criterio', 'Bloque', 'Estado', 'Tests', 'Manual'])}
 |---|---|---|---|---|
@@ -188,7 +213,7 @@ Trace traceRepository(Directory root) {
     criteria: definedIn(read('specs/01-acceptance.md')),
     rules: definedIn(read('specs/02-guardrails.md')),
     blocks: blocksIn(read('specs/03-plan.md')),
-    manual: definedIn(read('docs/manual-checklist.md')).toSet(),
+    manual: manualIn(read('docs/manual-checklist.md')),
     tests: _citedByFile(root, loadYaml(read('pubspec.yaml')) as YamlMap),
   );
 }
