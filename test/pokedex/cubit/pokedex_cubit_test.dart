@@ -124,6 +124,9 @@ void main() {
     void failPages(Object error) =>
         repository.onEnsurePage = (_) => Future.error(error);
 
+    /// Makes the requests of a page answer at once again.
+    void answerPages() => repository.onEnsurePage = (_) async {};
+
     group('constructor', () {
       test('AC-S1 starts loading, with nothing asked for', () {
         final cubit = buildCubit();
@@ -290,6 +293,229 @@ void main() {
             openedCount: 3,
           ),
         ],
+      );
+    });
+
+    group('loadNextPage', () {
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L8 asks for the next page, which is loading until it arrives',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          final page = holdPages();
+          final loaded = cubit.loadNextPage();
+          repository.listings.add(_saved(40));
+          page.complete();
+          await loaded;
+        },
+        skip: _opening,
+        expect: () => [
+          _shown(20, pageCount: 2, isLoadingPage: true),
+          _shown(40, pageCount: 2, isLoadingPage: true),
+          _shown(40, pageCount: 2),
+        ],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L9 asks only once while the page is on its way',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          holdPages();
+          unawaited(cubit.loadNextPage());
+          await cubit.loadNextPage();
+          await cubit.loadNextPage();
+        },
+        skip: _opening,
+        expect: () => [_shown(20, pageCount: 2, isLoadingPage: true)],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L9 asks for nothing while the first page is on its way',
+        setUp: holdPages,
+        build: buildCubit,
+        act: (cubit) async {
+          unawaited(cubit.open());
+          await cubit.loadNextPage();
+        },
+        expect: () => const [_asked],
+        verify: (_) => expect(repository.ensuredPages, equals([0])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L10 keeps the entries and says why the page failed',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          failPages(const ServerError());
+          await cubit.loadNextPage();
+        },
+        skip: _opening,
+        expect: () => [
+          _shown(20, pageCount: 2, isLoadingPage: true),
+          _shown(20, pageCount: 2, pageFailure: const ServerError()),
+        ],
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L12 asks for one page more on every call, until the list ends',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          await cubit.loadNextPage();
+          repository.listings.add(_saved(40));
+          await cubit.loadNextPage();
+          repository.listings.add(_saved(45, hasNextPage: false));
+          await cubit.loadNextPage();
+        },
+        skip: _opening,
+        expect: () => [
+          _shown(20, pageCount: 2, isLoadingPage: true),
+          _shown(20, pageCount: 2),
+          _shown(40, pageCount: 2),
+          _shown(40, pageCount: 3, isLoadingPage: true),
+          _shown(40, pageCount: 3),
+          _shown(45, pageCount: 3, hasReachedEnd: true),
+        ],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1, 2])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L12 asks for nothing more after a page failed, by itself',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          failPages(const RequestTimeout());
+          await cubit.loadNextPage();
+          await cubit.loadNextPage();
+        },
+        skip: _opening,
+        expect: () => [
+          _shown(20, pageCount: 2, isLoadingPage: true),
+          _shown(20, pageCount: 2, pageFailure: const RequestTimeout()),
+        ],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L11 marks the end of the list and asks for no more pages',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(15, hasNextPage: false, totalCount: 15));
+          await cubit.loadNextPage();
+        },
+        skip: _opening - 1,
+        expect: () => [
+          _shown(15, pageCount: 1, hasReachedEnd: true, totalCount: 15),
+        ],
+        verify: (_) => expect(repository.ensuredPages, equals([0])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L11 entries saved beyond the pages asked for are not the end',
+        build: buildCubit,
+        act: (cubit) => open(cubit, _saved(45, hasNextPage: false)),
+        skip: _opening - 1,
+        expect: () => [_shown(20, pageCount: 1)],
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-O1 shows every page saved before as it is asked for',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(45, hasNextPage: false));
+          await cubit.loadNextPage();
+          await cubit.loadNextPage();
+        },
+        skip: _opening,
+        expect: () => [
+          _shown(40, pageCount: 2, isLoadingPage: true),
+          _shown(40, pageCount: 2),
+          _shown(45, pageCount: 3, isLoadingPage: true, hasReachedEnd: true),
+          _shown(45, pageCount: 3, hasReachedEnd: true),
+        ],
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-O8 keeps what is saved and says that going on needs a '
+        'connection',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          failPages(const NoConnection());
+          await cubit.loadNextPage();
+        },
+        skip: _opening + 1,
+        expect: () => [
+          _shown(20, pageCount: 2, pageFailure: const NoConnection()),
+        ],
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-O6 follows the entries that a revalidation replaces while a '
+        'page is on its way',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          holdPages();
+          unawaited(cubit.loadNextPage());
+          repository.listings.add(_saved(15, hasNextPage: false));
+        },
+        skip: _opening + 1,
+        expect: () => [
+          _shown(15, pageCount: 2, isLoadingPage: true, hasReachedEnd: true),
+        ],
+      );
+    });
+
+    group('retry', () {
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L6 asks for the first page again, loading until it arrives',
+        build: buildCubit,
+        act: (cubit) async {
+          failPages(const ServerError());
+          await cubit.open();
+          answerPages();
+          await cubit.retry();
+          repository.listings.add(_saved(20));
+        },
+        skip: 2,
+        expect: () => [_asked, _ensured, _shown(20, pageCount: 1)],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 0])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L10 asks again only for the page that failed',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          failPages(const ServerError());
+          await cubit.loadNextPage();
+          answerPages();
+          await cubit.retry();
+          repository.listings.add(_saved(40));
+        },
+        skip: _opening + 2,
+        expect: () => [
+          _shown(20, pageCount: 2, isLoadingPage: true),
+          _shown(20, pageCount: 2),
+          _shown(40, pageCount: 2),
+        ],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1, 1])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L9 asks for nothing while the page is on its way',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          holdPages();
+          unawaited(cubit.loadNextPage());
+          await cubit.retry();
+        },
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1])),
       );
     });
 
