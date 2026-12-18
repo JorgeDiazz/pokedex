@@ -37,12 +37,17 @@ jobs:
       github.event.workflow_run.actor.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The identity lives in this job, next to the Firebase CLI that the deploy
+    # action downloads, so the job cannot write anything on GitHub.
     permissions:
       contents: read
       id-token: write
-      # Downloads the artifact of the build and comments on the pull request.
+      # Downloads the artifact of the build and reads the pull request.
       actions: read
-      pull-requests: write
+      pull-requests: read
+    outputs:
+      number: ${{ steps.build.outputs.number }}
+      url: ${{ steps.deploy.outputs.details_url }}
     steps:
       - name: Require the deploy identity
         if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER == '' || vars.GCP_SERVICE_ACCOUNT == ''
@@ -113,11 +118,26 @@ jobs:
           channelId: pr-${{ steps.build.outputs.number }}
           # Dependabot does not see this version: deploy-live.yml has it too.
           firebaseToolsVersion: 16.0.1
-      - name: Comment the URL on the pull request
+      - name: Check what the preview serves
+        run: tool/check_hosting.sh "$PREVIEW_URL"
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.details_url }}
+
+  comment:
+    name: Comment the URL on the pull request
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The only job that can write on the pull request holds no identity and
+    # runs nothing that was downloaded.
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Write the comment, or rewrite the one of the last deploy
         env:
           GH_TOKEN: ${{ github.token }}
-          NUMBER: ${{ steps.build.outputs.number }}
-          PREVIEW_URL: ${{ steps.deploy.outputs.details_url }}
+          NUMBER: ${{ needs.deploy.outputs.number }}
+          PREVIEW_URL: ${{ needs.deploy.outputs.url }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           marker='<!-- deploy-preview -->'
@@ -135,7 +155,3 @@ jobs:
           else
             gh api --silent --method POST --raw-field body="$body" "$comments"
           fi
-      - name: Check what the preview serves
-        run: tool/check_hosting.sh "$PREVIEW_URL"
-        env:
-          PREVIEW_URL: ${{ steps.deploy.outputs.details_url }}
