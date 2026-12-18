@@ -8,6 +8,10 @@
 
 set -euo pipefail
 
+# Without jq the hook cannot tell the second pass from the first, and it
+# would block on every one.
+command -v jq >/dev/null || exit 0
+
 input=$(cat)
 [[ "$(jq -r '.stop_hook_active' <<<"$input")" != true ]] || exit 0
 
@@ -17,8 +21,14 @@ root=$(git -C "$(jq -r '.cwd' <<<"$input")" rev-parse --show-toplevel \
 [[ -x "$root/tool/check.sh" ]] || exit 0
 
 if ! output=$("$root/tool/check.sh" --quick 2>&1); then
+  step=$(grep '^==> ' <<<"$output" | tail -n 1 || true)
   {
-    echo 'tool/check.sh --quick failed. Fix it before you stop:'
+    echo "tool/check.sh --quick failed${step:+ at \"${step#==> }\"}."
+    printf '%s %s\n' \
+      'Leave it passing. The one accepted exception is a "test:" commit' \
+      'that is red on purpose and waits for the commit that makes it pass.'
+    echo 'If that is where you are, say so and stop.'
+    echo
     tail -n 100 <<<"$output"
   } >&2
   exit 2
