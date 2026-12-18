@@ -1074,15 +1074,88 @@ void main() {
       );
 
       blocTest<PokedexCubit, PokedexState>(
-        'AC-L14 does not refresh while a page is on its way',
+        'AC-L14 a refresh asked for while a page is on its way runs when '
+        'that page ends',
         build: buildCubit,
         act: (cubit) async {
           await open(cubit, _saved(20));
-          holdPages();
-          unawaited(cubit.loadNextPage());
+          final page = holdPages();
+          final loaded = cubit.loadNextPage();
           await cubit.refresh();
+          await cubit.refresh();
+          expect(repository.refreshCount, equals(0));
+          page.complete();
+          await loaded;
         },
-        verify: (_) => expect(repository.refreshCount, equals(0)),
+        skip: _opening,
+        expect: () => [
+          _shown(20, pageCount: 2, isLoadingPage: true),
+          _shown(20, pageCount: 2),
+          _shown(20, pageCount: 2, isRefreshing: true),
+          _shown(20, pageCount: 1),
+        ],
+        verify: (_) => expect(repository.refreshCount, equals(1)),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L14 a refresh asked for while the first page is on its way runs '
+        'when that page fails',
+        build: buildCubit,
+        act: (cubit) async {
+          final page = holdPages();
+          final opened = cubit.open();
+          await cubit.refresh();
+          page.completeError(const ServerError());
+          await opened;
+          repository.listings.add(_saved(20));
+        },
+        expect: () => [
+          _asked,
+          const PokedexState(
+            status: PokedexStatus.failure,
+            pageCount: 1,
+            pageFailure: ServerError(),
+          ),
+          const PokedexState(
+            status: PokedexStatus.failure,
+            pageCount: 1,
+            pageFailure: ServerError(),
+            isRefreshing: true,
+          ),
+          _ensured,
+          _shown(20, pageCount: 1),
+        ],
+        verify: (_) => expect(repository.refreshCount, equals(1)),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L14 a refresh that waited runs before the pages are ensured '
+        'again for a connection that came back meanwhile',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
+          await open(cubit, _saved(20));
+          final page = holdPages();
+          final loaded = cubit.loadNextPage();
+          await cubit.refresh();
+          monitor.statuses.add(ConnectionStatus.online);
+          answerPages();
+          page.complete();
+          await loaded;
+        },
+        skip: _opening,
+        expect: () => [
+          _shown(20, pageCount: 2, isLoadingPage: true),
+          _shown(20, pageCount: 2),
+          _shown(20, pageCount: 2, isRefreshing: true),
+          _shown(20, pageCount: 1),
+          _shown(20, pageCount: 1, isLoadingPage: true),
+          _shown(20, pageCount: 1),
+        ],
+        verify: (_) {
+          expect(repository.refreshCount, equals(1));
+          expect(repository.ensuredPages, equals([0, 1, 0]));
+        },
       );
 
       blocTest<PokedexCubit, PokedexState>(
