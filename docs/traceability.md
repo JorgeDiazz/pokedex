@@ -358,7 +358,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-E6
 
-- **2. Entrega continua**: pendiente de verificación manual
+- **2. Entrega continua**: verificado a mano
 
 ### AC-E7
 

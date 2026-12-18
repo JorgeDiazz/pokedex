@@ -173,16 +173,17 @@ En local y sin publicar nada, el 18 de diciembre de 2026, al montar la entrega:
 - **La revisión de commits distingue a Dependabot.** En un repositorio de prueba acepta un commit suyo que solo toca `pubspec.lock`, y lo rechaza si además toca `lib/` o si el autor es otro.
 - **El script de identidad no se ha corrido.** Sus tests cargan el archivo sin ejecutarlo y llaman a las funciones que deciden: la condición del proveedor, cuándo `main` no es de fiar y qué diferencias tiene un proveedor que ya existe. Lo que hace antes del primer cambio se probó en una copia cuyos `gcloud` y `gh` eran respuestas fijas: se niega sin permiso de administrador, con dos cuentas y `main` sin proteger, y pregunta ante un proveedor distinto aunque lleve `--yes`.
 - **Los roles mínimos** salen de la documentación de Firebase y de la acción de despliegue, citadas en la tabla de roles. El código de la CLI anota para qué sirve cada uno de los tres que se omiten, y muestra que el de Authentication solo deja un aviso si falta.
+- **`tool/check.sh` pasa en Linux.** Su primera corrida en un equipo de Linux de GitHub pasó en 2 min 23 s, sin instalar nada.
+- **La identidad de despliegue existe desde el 18 de diciembre de 2026.** `tool/setup_deploy_identity.sh` se corrió primero sin confirmar, para leer lo que iba a crear, y después de verdad. La organización de la cuenta permite la federación, y el proveedor quedó con la condición esperada: este repositorio, `main` y uno de los dos flujos que despliegan.
+- **El primer cambio de `main` con la identidad publicó el sitio.** `tool/check_hosting.sh` pasa contra Hosting real: `/` y `/pokemon/25` responden 200 con las dos cabeceras de aislamiento y sin caché. Un archivo con huella que no existe responde 404 sin caché: no llega como inmutable, al contrario que en el emulador. Abierta en Chrome en `/pokemon/25`, la página queda aislada entre orígenes.
+- **La vista previa de un pull request funciona de punta a punta.** El primer pull request posterior a la entrega continua compiló sin credenciales, el flujo que corre con los archivos de `main` publicó lo compilado en su canal y dejó el comentario con la URL, y `tool/check_hosting.sh` pasó contra esa vista previa.
+- **Una rama no obtiene la identidad.** Un flujo de prueba en una rama pidió un token y Google respondió `unauthorized_client`: la credencial fue rechazada por la condición del proveedor. La rama de prueba se borró.
 
 ## Por verificar durante la construcción
 
 - Que la prueba de punta a punta corra estable en CI: con chromedriver, en el simulador de iOS y en un emulador de Android. El emulador va en Linux porque los equipos de macOS de GitHub no suelen poder arrancarlo; se confirma al montarlo.
-- Que `tool/check.sh` pase en un equipo de Linux de GitHub: es la primera vez que los tests corren fuera de macOS. Ese equipo ya trae bash, git, `jq` y `shasum`; el comando `bloc` y el SQLite de los tests de datos llegan con los paquetes del proyecto. Lo muestra la primera corrida.
-- Que la organización de Google de la cuenta permita la federación de identidad. Se sabe al correr `tool/setup_deploy_identity.sh`: si una política de la organización lo impide, falla al crear el proveedor.
-- Los cuatro flujos corriendo en GitHub, que no se pueden probar sin publicar. El primer cambio de `main` con la identidad creada estrena el sitio y la primera etiqueta, el APK. `deploy-preview.yml` solo corre desde que está en `main`: la vista previa la estrena el primer pull request posterior.
-- Una vez creada la identidad, probar desde una rama que a un flujo que pide un token se lo niegan. Y lo mismo con un flujo de `main` que no sea uno de los dos que despliegan.
-- Que Firebase Hosting, ya desplegado, aplique las cabeceras como su emulador. `tool/check_hosting.sh` lo comprueba en cada despliegue.
-- Que el 404 de un archivo con huella que ya no existe no llegue como inmutable. El emulador lo marca así, porque aplica las cabeceras por la ruta pedida. Se confirma en la primera vista previa real: `tool/check_hosting.sh` avisa si pasa.
+- El APK de una etiqueta, que todavía no ha corrido en GitHub: lo estrena la primera etiqueta de versión.
+- Que a un flujo de `main` que no sea uno de los dos que despliegan también le nieguen la identidad. Desde una rama ya se comprobó.
 - Que Dependabot actualice el workspace de pub desde la raíz, y que los títulos que escribe pasen la revisión de commits.
 
 ## Qué sacrificamos

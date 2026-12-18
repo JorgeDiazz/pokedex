@@ -196,6 +196,14 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 97 | El número de pull request que llega con lo compilado pasa tres filtros antes de publicar una vista previa: sin ceros a la izquierda, entre los pull requests de esa corrida y en el commit que se compiló | `005` se resolvía como el pull request 5, y una rama podía crear vistas previas sin límite | Agente revisor | AC-E12 |
 | 98 | Regla G-P12: los archivos que ningún compilador lee, como JSON, YAML, scripts y flujos de CI, se validan en la verificación | Con una acción sin fijar a un commit, con permisos totales o con YAML roto, la verificación seguía en verde | Agente revisor | G-P12 |
 
+## 18 de diciembre de 2026: primer despliegue
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 99 | La identidad de despliegue se creó y el primer cambio de `main` publicó el demo | El script se corrió primero sin confirmar, para leer lo que iba a crear, y después de verdad. Solo añadió: una cuenta de servicio con tres roles, un grupo de identidades con su proveedor y dos variables en el repositorio | Agente, con el permiso que Jorge dio el 17 de diciembre | [0007](decisions/0007-toolchain-and-testing.md), AC-E12 |
+| 100 | En Hosting real, un archivo con huella que no existe responde 404 sin caché | El emulador lo marcaba como inmutable y era la duda que quedaba abierta. Abierta en `/pokemon/25`, la página queda aislada entre orígenes, que es lo que la base de datos local necesita en Web | Agente | [0004](decisions/0004-offline-on-web.md), AC-E6 |
+| 101 | Una rama no puede obtener la identidad | Un flujo de prueba en una rama pidió un token y Google lo rechazó por la condición del proveedor. Es la comprobación de lo que encontró la primera revisión (fila 75) | Agente | [0007](decisions/0007-toolchain-and-testing.md), AC-E12 |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.
