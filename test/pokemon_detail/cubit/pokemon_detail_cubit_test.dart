@@ -465,8 +465,8 @@ void main() {
       );
 
       blocTest<PokemonDetailCubit, PokemonDetailState>(
-        'AC-O10 ensures the detail again when the connection came back '
-        'while it was on its way, and it then arrived',
+        'AC-O10 asks for nothing more when the detail arrives, although the '
+        'connection came back while it was on its way',
         build: buildCubit,
         act: (cubit) async {
           monitor.current = ConnectionStatus.offline;
@@ -478,7 +478,44 @@ void main() {
           await opened;
         },
         expect: () => const <PokemonDetailState>[],
-        verify: (_) => expect(repository.ensuredIds, equals([_id, _id])),
+        verify: (_) => expect(repository.ensuredIds, equals([_id])),
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-D2 shows a failure that is not about the connection without '
+        'asking again, although the connection came back meanwhile',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
+          final request = holdDetail();
+          final opened = cubit.open();
+          monitor.statuses.add(ConnectionStatus.online);
+          answerDetail();
+          request.completeError(const ServerError());
+          await opened;
+        },
+        expect: () => const [
+          PokemonDetailFailure(id: _id, failure: ServerError()),
+        ],
+        verify: (_) => expect(repository.ensuredIds, equals([_id])),
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-D2 asks for nothing and changes nothing after a failure that is '
+        'not about the connection',
+        build: buildCubit,
+        act: (cubit) async {
+          failDetail(const ServerError());
+          await cubit.open();
+          answerDetail();
+          monitor.statuses
+            ..add(ConnectionStatus.offline)
+            ..add(ConnectionStatus.online);
+        },
+        expect: () => const [
+          PokemonDetailFailure(id: _id, failure: ServerError()),
+        ],
+        verify: (_) => expect(repository.ensuredIds, equals([_id])),
       );
 
       blocTest<PokemonDetailCubit, PokemonDetailState>(
@@ -596,6 +633,43 @@ void main() {
     });
 
     group('close', () {
+      test(
+        '0005 asks for nothing and emits nothing once it is closed',
+        () async {
+          failDetail(const NoConnection());
+          final cubit = buildCubit();
+          await cubit.open();
+          await cubit.close();
+
+          await cubit.retry();
+
+          expect(repository.ensuredIds, equals([_id]));
+          expect(cubit.state, equals(const PokemonDetailOffline(id: _id)));
+        },
+      );
+
+      test(
+        '0005 does not ask again for a request that fails as it closes, '
+        'although the connection came back while it was on its way',
+        () async {
+          monitor.current = ConnectionStatus.offline;
+          // The request ends, for lack of connection, the moment the Cubit
+          // cancels it.
+          repository.onEnsurePokemon = () async {
+            await repository.cancellations.last?.whenCancelled;
+            throw const NoConnection();
+          };
+          final cubit = buildCubit();
+          final opened = cubit.open();
+          monitor.statuses.add(ConnectionStatus.online);
+
+          await cubit.close();
+
+          await expectLater(opened, completes);
+          expect(repository.ensuredIds, equals([_id]));
+        },
+      );
+
       test('0005 stops listening to the detail and to the system', () async {
         final cubit = buildCubit();
         await cubit.open();
