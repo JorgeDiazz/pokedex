@@ -58,6 +58,9 @@ class PokedexCubit extends Cubit<PokedexState> {
       ..add(
         // The first report is the current status, and no report repeats the
         // one before: a later `online` is the connection coming back.
+        // ponytail: when it comes back while a page or a refresh is on its
+        // way, nothing is ensured again, so a stale page waits for the next
+        // time it is asked for. Queue the pass if that is ever seen.
         _connectionMonitor
             .watchStatus()
             .skip(1)
