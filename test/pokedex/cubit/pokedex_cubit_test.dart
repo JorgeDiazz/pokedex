@@ -9,7 +9,19 @@ import 'package:pokedex_domain/pokedex_domain.dart';
 import '../../architecture/rules.dart';
 
 class _FakeConnectionMonitor implements ConnectionMonitor {
-  final statuses = StreamController<ConnectionStatus>(sync: true);
+  /// What the system reports to whoever starts listening, before `listen`
+  /// returns, as a system that already knows its status. Nothing while it
+  /// is `null`.
+  ConnectionStatus? current;
+
+  /// What the system reports afterwards, delivered as it is added.
+  late final StreamController<ConnectionStatus> statuses =
+      StreamController.broadcast(
+        sync: true,
+        onListen: () {
+          if (current case final status?) statuses.add(status);
+        },
+      );
 
   @override
   Stream<ConnectionStatus> watchStatus() => statuses.stream;
@@ -323,7 +335,7 @@ void main() {
         'network',
         build: buildCubit,
         act: (cubit) async {
-          monitor.statuses.add(ConnectionStatus.offline);
+          monitor.current = ConnectionStatus.offline;
           await cubit.open();
         },
         verify: (_) => expect(repository.ensuredPages, equals([0])),
@@ -641,7 +653,7 @@ void main() {
         'AC-N4 asks again although the system reports no network (G-D6)',
         build: buildCubit,
         act: (cubit) async {
-          monitor.statuses.add(ConnectionStatus.offline);
+          monitor.current = ConnectionStatus.offline;
           await open(cubit, _saved(20));
           failPages(const NoConnection());
           await cubit.loadNextPage();
@@ -655,7 +667,7 @@ void main() {
         'no network (G-D6)',
         build: buildCubit,
         act: (cubit) async {
-          monitor.statuses.add(ConnectionStatus.offline);
+          monitor.current = ConnectionStatus.offline;
           failPages(const NoConnection());
           await cubit.open();
           await cubit.retry();
@@ -765,7 +777,7 @@ void main() {
         'AC-O10 asks again for the page that failed for lack of connection',
         build: buildCubit,
         act: (cubit) async {
-          monitor.statuses.add(ConnectionStatus.offline);
+          monitor.current = ConnectionStatus.offline;
           await open(cubit, _saved(20));
           failPages(const NoConnection());
           await cubit.loadNextPage();
@@ -788,7 +800,7 @@ void main() {
         'AC-O10 asks again for the first page that left the screen empty',
         build: buildCubit,
         act: (cubit) async {
-          monitor.statuses.add(ConnectionStatus.offline);
+          monitor.current = ConnectionStatus.offline;
           failPages(const NoConnection());
           await cubit.open();
           answerPages();
@@ -980,7 +992,7 @@ void main() {
         'AC-N4 refreshes although the system reports no network',
         build: buildCubit,
         act: (cubit) async {
-          monitor.statuses.add(ConnectionStatus.offline);
+          monitor.current = ConnectionStatus.offline;
           await open(cubit, _saved(20));
           await cubit.refresh();
         },

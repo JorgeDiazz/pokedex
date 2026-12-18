@@ -9,7 +9,19 @@ import 'package:pokedex_domain/pokedex_domain.dart';
 import '../../architecture/rules.dart';
 
 class _FakeConnectionMonitor implements ConnectionMonitor {
-  final statuses = StreamController<ConnectionStatus>(sync: true);
+  /// What the system reports to whoever starts listening, before `listen`
+  /// returns, as a system that already knows its status. Nothing while it
+  /// is `null`.
+  ConnectionStatus? current;
+
+  /// What the system reports afterwards, delivered as it is added.
+  late final StreamController<ConnectionStatus> statuses =
+      StreamController.broadcast(
+        sync: true,
+        onListen: () {
+          if (current case final status?) statuses.add(status);
+        },
+      );
 
   @override
   Stream<ConnectionStatus> watchStatus() => statuses.stream;
@@ -203,7 +215,7 @@ void main() {
         'reports no network',
         build: buildCubit,
         act: (cubit) async {
-          monitor.statuses.add(ConnectionStatus.offline);
+          monitor.current = ConnectionStatus.offline;
           repository.details.add(_detail());
           await cubit.open();
         },
@@ -280,7 +292,7 @@ void main() {
         'AC-N4 asks for the detail although the system reports no network',
         build: buildCubit,
         act: (cubit) async {
-          monitor.statuses.add(ConnectionStatus.offline);
+          monitor.current = ConnectionStatus.offline;
           await cubit.open();
         },
         verify: (_) => expect(repository.ensuredIds, equals([_id])),
@@ -364,7 +376,7 @@ void main() {
         'AC-N4 asks again although the system reports no network (G-D6)',
         build: buildCubit,
         act: (cubit) async {
-          monitor.statuses.add(ConnectionStatus.offline);
+          monitor.current = ConnectionStatus.offline;
           failDetail(const NoConnection());
           await cubit.open();
           await cubit.retry();
@@ -378,7 +390,7 @@ void main() {
         'AC-O10 asks again for the detail that failed for lack of connection',
         build: buildCubit,
         act: (cubit) async {
-          monitor.statuses.add(ConnectionStatus.offline);
+          monitor.current = ConnectionStatus.offline;
           failDetail(const NoConnection());
           await cubit.open();
           answerDetail();
@@ -454,7 +466,7 @@ void main() {
         final cubit = buildCubit();
         addTearDown(cubit.close);
 
-        monitor.statuses.add(ConnectionStatus.offline);
+        monitor.current = ConnectionStatus.offline;
         await cubit.open();
         await cubit.retry();
         monitor.statuses.add(ConnectionStatus.online);
