@@ -33,7 +33,7 @@ Verificado el 17 de diciembre de 2026:
 | Tabla | Contenido |
 |---|---|
 | Entradas del listado | Posición en la API, id y nombre |
-| Páginas del listado | Desplazamiento, fecha de guardado y si hay página siguiente |
+| Páginas del listado | Desplazamiento, fecha de guardado, si hay página siguiente y el total que reporta la API |
 | Detalles | Los campos de AC-D1 en columnas tipadas: tipos, medidas y las seis estadísticas. Las habilidades como lista. Fecha de guardado |
 | Imágenes | URL, bytes, fecha de guardado y fecha de último uso ([0004](0004-offline-on-web.md)) |
 
@@ -53,7 +53,7 @@ Verificado el 17 de diciembre de 2026:
 
 **Conflicto.** La API es de solo lectura, así que no hay nada que fusionar: lo remoto gana y reemplaza las filas.
 
-**Imágenes.** No vencen: su URL identifica el contenido, así que solo salen por el tope. Al guardar una, si el total pasa de 50 MB se borran las de último uso más antiguo (AC-O12). Si el servidor responde que una imagen no existe, eso también se guarda, para no repetir la petición (AC-L13).
+**Imágenes.** No vencen: su URL identifica el contenido, así que solo salen por el tope. Al guardar una, si el total pasa de 50 MB se borran las de último uso más antiguo (AC-O12). Si el servidor responde que una imagen no existe, eso también se guarda, para no repetir la petición (AC-L13). Ese recuerdo dura 24 horas: después se vuelve a preguntar, por si la imagen ya existe.
 
 **Aviso de datos guardados.** Con datos vigentes no hay petición, así que ninguna petición puede revelar que falta la red. Por eso el aviso de AC-O1 se alimenta de dos señales: el monitor de conexión del sistema y el resultado del último intento de red. La señal del sistema nunca impide intentar una petición (AC-N4).
 

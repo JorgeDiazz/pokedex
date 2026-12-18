@@ -37,7 +37,7 @@ Datos de referencia verificados contra la API el 17 de diciembre de 2026: 1.351 
 | AC-D4 | Cada detalle tiene su propia URL, `/pokemon/{id}`. Abrirla directamente o recargarla muestra ese detalle sin pasar antes por el listado | P-5 | Importante |
 | AC-D5 | En el navegador, atrás y adelante recorren los Pokémon visitados. En Android, atrás desde un detalle vuelve al listado; con dos paneles, quita la selección | P-5 | Importante |
 | AC-D6 | Las seis estadísticas se muestran en barras, con cada valor escrito y con su total. Un interruptor las cambia a un radar de seis ejes. Un botón de información explica la escala del radar y, mientras está abierto, la marca sobre sus líneas; se cierra al tocar fuera o con Esc | E-1 | Importante |
-| AC-D7 | El arte oficial ocupa cerca de la mitad del detalle. El número y el nombre se muestran desde el primer instante, aunque el resto esté cargando | E-1 | Importante |
+| AC-D7 | El arte oficial ocupa cerca de la mitad del detalle. El número se muestra siempre desde el primer instante, aunque el resto esté cargando. El nombre y el sprite también, cuando el Pokémon ya se conoce: porque se llegó desde su fila del listado o porque su detalle está guardado. En un enlace directo a un Pokémon nunca guardado aparecen cuando llega el detalle | E-1 | Importante |
 
 ## Sin conexión y caché
 

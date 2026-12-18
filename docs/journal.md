@@ -167,6 +167,16 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 83 | Los pull requests se integran de uno en uno, y la rama siguiente se reacomoda en local antes de subirse | La matriz de trazabilidad es un archivo generado y dos ramas en paralelo la cambian las dos. Construir sigue siendo en paralelo; integrar, no | Agente | Skill `close-block` |
 | 84 | CI no consiguió máquina macOS en 15 minutos una vez y GitHub canceló el trabajo | No fue un fallo del código y la corrida siguiente pasó. Si se repite, lo que no sean los golden pasa a correr en Linux | Agente | [0007](decisions/0007-toolchain-and-testing.md) |
 
+## 18 de diciembre de 2026: dominio
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 85 | Asegurar una página no devuelve datos. Lo que se muestra, el fin de la lista y el estado vacío salen del stream de la base, con el tamaño de página como constante del dominio | La revisión del contrato mostró dos datos de "hay página siguiente" sin regla entre ellos: con todo guardado de una sesión anterior, una sesión nueva habría creído que la lista terminaba tras la primera página | Lo encontró el agente revisor. La regla la decidió el agente | [0005](decisions/0005-state-with-cubit.md), AC-L11 |
+| 86 | El listado entrega el total de la API, que se guarda con la página | El encabezado que dice cuántos se han abierto lo necesita y el contrato no lo daba | Agente revisor | AC-L15, [0003](decisions/0003-cache-policy.md) |
+| 87 | AC-D7 se acotó: el número se muestra siempre desde el primer instante; el nombre y la imagen, cuando el Pokémon ya se conoce. En un enlace directo a uno nunca cargado aparecen al llegar el detalle | Como estaba no se podía cumplir: sin nada guardado, el nombre no existe hasta que responde la API | Agente, tras la revisión | AC-D7 |
+| 88 | El test de arquitectura del dominio pasó de prohibir librerías a permitir solo una lista | Con `drift` y `http` importados en el dominio, toda la verificación seguía en verde | Agente revisor | G-A1 |
+| 89 | Datos y Cubits se construyen en paralelo a partir del contrato, sin poder cambiarlo | Por eso el contrato se revisó antes, leído como lo lee quien tiene que implementarlo sin preguntar. Los doce puntos que la especificación dejaba abiertos quedaron escritos en la decisión | Agente | [0005](decisions/0005-state-with-cubit.md) |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

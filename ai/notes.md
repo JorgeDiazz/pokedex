@@ -108,3 +108,21 @@ Sí fallaban como debían doce violaciones sembradas, entre ellas un criterio si
 | Escribió la regla del test primero sin leer los controles de mi equipo: pedía test y código en el mismo commit | El test que falla va antes, en su propio commit | Regla G-T4 |
 | Borró a mano una rama ya integrada de la que dependía otro pull request, y GitHub lo cerró | Lo reabrió y lo apuntó a `main` | Queda como regla de trabajo del agente |
 | Dejó que los agentes subieran su rama antes de la revisión, y reordenar los commits obligó a sobrescribirla | Se revisa en local y la rama se sube una sola vez | Bitácora, fila 78 |
+
+### Dominio, 18 de diciembre de 2026
+
+**Delegué**
+
+- Construir el paquete de dominio: entidades, los cinco fallos tipados y los contratos.
+- Revisar el contrato con otro agente, con el encargo de leerlo dos veces: como quien tiene que implementar el repositorio y como quien tiene que escribir los Cubits, sin poder preguntar.
+
+**Lo que encontró la revisión del contrato**
+
+- Faltaba el total de la API, que el encabezado del listado necesita.
+- Había dos datos de "hay página siguiente" y ninguna regla para el fin de la lista. Con todo guardado de una sesión anterior, una sesión nueva habría terminado tras la primera página.
+- Un criterio que no se podía cumplir: mostrar el nombre desde el primer instante en un enlace directo a un Pokémon nunca cargado.
+- El test de arquitectura dejaba importar la base de datos y el cliente HTTP en el dominio.
+
+**Decisiones del agente en este bloque**
+
+Las reglas con las que se cerraron esos huecos las decidió el agente y están en la bitácora, filas 85 a 89, y en la decisión 0005.
