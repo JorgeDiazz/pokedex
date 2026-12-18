@@ -1,0 +1,47 @@
+name: Goldens
+
+# The golden images are generated on macOS, so only macOS compares them
+# (G-T3). A macOS runner is not always at hand, so this runs only for the
+# pull requests that can change an image; everything else is checked on
+# Linux by ci.yml.
+on:
+  pull_request:
+    paths:
+      # The app and the design system, with their tests and their images.
+      - lib/**
+      - test/**
+      - packages/app_ui/**
+      # The tests of the scripts and of the harness draw nothing.
+      - '!test/tool/**'
+      - '!test/harness/**'
+      # What decides how the tests run and with what.
+      - '**/dart_test.yaml'
+      - .fvmrc
+      - pubspec.yaml
+      - pubspec.lock
+      - tool/check.sh
+      - .github/workflows/goldens.yml
+
+concurrency:
+  group: goldens-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  goldens:
+    name: tool/check.sh --goldens
+    # The images are generated on macOS 26 on Apple silicon (G-T3).
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          # Flutter 3.50.3, pinned for the project in .fvmrc (G-P2).
+          flutter-version-file: .fvmrc
+          cache: true
+      - run: tool/check.sh --goldens

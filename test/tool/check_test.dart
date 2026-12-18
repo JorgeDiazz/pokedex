@@ -1,0 +1,219 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// Stands in for `flutter`, `dart` and `git`: writes down where and how it
+/// was called, and answers what `tool/check.sh` reads from them. A golden
+/// run ends with the code in the file `golden_exit` of its package, if any.
+const _program = r'''
+#!/bin/sh
+name=$(basename "$0")
+case "$name $*" in
+  'flutter --version') echo 'Flutter 1.2.3 • channel stable'; exit 0 ;;
+  'git branch --show-current') echo ci/linux_check; exit 0 ;;
+  'git symbolic-ref'*) echo origin/main; exit 0 ;;
+esac
+echo "${PWD#"$SANDBOX"}/ $name $*" >>"$SANDBOX/calls"
+case "$name $*" in
+  'flutter test'*' --tags golden'*)
+    if [ -f golden_exit ]; then exit "$(cat golden_exit)"; fi ;;
+esac
+exit 0
+''';
+
+void main() {
+  // The script runs for real, in a copy of the layout of the repository
+  // where the tools it calls only write down that they were called.
+  group('tool/check.sh', () {
+    late Directory sandbox;
+
+    void write(String path, String content) => File('${sandbox.path}/$path')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(content);
+
+    setUp(() {
+      sandbox = Directory.systemTemp.createTempSync('check_test');
+      write('tool/check.sh', File('tool/check.sh').readAsStringSync());
+      write('.fvmrc', '{"flutter": "1.2.3"}');
+      write('pubspec.yaml', 'dependencies:\n  flutter:\n    sdk: flutter\n');
+      write('lib/app/routes.g.dart', '');
+      write('test/main_test.dart', '');
+      write('docs/traceability.md', '');
+      write('packages/app_ui/pubspec.yaml', 'flutter:\n  sdk: flutter\n');
+      write('packages/app_ui/test/app_theme_test.dart', '');
+      write('packages/pokedex_domain/pubspec.yaml', 'name: pokedex_domain\n');
+      write('packages/pokedex_domain/test/pokemon_test.dart', '');
+      write('bin/uname', '#!/bin/sh\necho "\$SYSTEM"\n');
+      for (final program in ['flutter', 'dart', 'git']) {
+        write('bin/$program', _program.trimLeft());
+      }
+      Process.runSync('chmod', [
+        '+x',
+        for (final file in ['tool/check.sh', 'bin/uname', 'bin/flutter'])
+          '${sandbox.path}/$file',
+        for (final file in ['bin/dart', 'bin/git']) '${sandbox.path}/$file',
+      ]);
+    });
+
+    tearDown(() => sandbox.deleteSync(recursive: true));
+
+    /// Runs the script with [option] on a machine whose system is [on].
+    ProcessResult check({String? option, String on = 'Darwin'}) =>
+        Process.runSync(
+          '${sandbox.path}/tool/check.sh',
+          [?option],
+          environment: {
+            'PATH': '${sandbox.path}/bin:/usr/bin:/bin',
+            'SANDBOX': sandbox.path,
+            'SYSTEM': on,
+          },
+          includeParentEnvironment: false,
+        );
+
+    /// What the script called, as `directory/ program arguments`.
+    List<String> calls() {
+      final file = File('${sandbox.path}/calls');
+      return file.existsSync() ? file.readAsLinesSync() : [];
+    }
+
+    /// The calls that run tests, golden or not.
+    Iterable<String> testRuns() => calls().where(
+      (call) => call.contains(' flutter test ') || call.contains(' dart test '),
+    );
+
+    Iterable<String> goldenRuns() =>
+        calls().where((call) => call.contains(' --tags golden'));
+
+    void expectPassed(ProcessResult result) =>
+        expect(result.exitCode, equals(0), reason: '${result.stderr}');
+
+    group('without an option', () {
+      test('G-T3 leaves the golden tests out on Linux', () {
+        final result = check(on: 'Linux');
+
+        expectPassed(result);
+        expect(testRuns(), hasLength(3));
+        expect(testRuns(), everyElement(contains(' --exclude-tags golden')));
+        expect(goldenRuns(), isEmpty);
+      });
+
+      test('G-T3 runs the golden tests of the Flutter packages on macOS', () {
+        final result = check();
+
+        expectPassed(result);
+        expect(
+          goldenRuns().map((call) => call.split(' ').first),
+          equals(['/', '/packages/app_ui/']),
+        );
+      });
+
+      test('G-T3 measures the coverage without the golden tests, also on '
+          'macOS', () {
+        final result = check();
+
+        expectPassed(result);
+        final measured = calls().where((call) => call.contains('--coverage'));
+        expect(measured, hasLength(3));
+        expect(measured, everyElement(contains(' --exclude-tags golden')));
+        expect(goldenRuns(), everyElement(isNot(contains('--coverage'))));
+      });
+
+      test('G-P1 runs every other check on Linux too', () {
+        final result = check(on: 'Linux');
+
+        expectPassed(result);
+        for (final step in [
+          'dart format',
+          'flutter analyze',
+          'bloc lint',
+          'build_runner build',
+          'tool/coverage_gate.dart',
+          'tool/traceability.dart',
+          'tool/commit_messages.dart',
+          'tool/branch_name.dart',
+        ]) {
+          expect(calls(), contains(contains(step)));
+        }
+      });
+    });
+
+    group('--no-goldens', () {
+      test('G-T3 leaves the golden tests out on macOS, as Linux does', () {
+        final result = check(option: '--no-goldens');
+
+        expectPassed(result);
+        expect(testRuns(), hasLength(3));
+        expect(testRuns(), everyElement(contains(' --exclude-tags golden')));
+        expect(calls(), contains(contains('tool/coverage_gate.dart')));
+      });
+    });
+
+    group('--goldens', () {
+      test('G-T3 runs only the golden tests of the Flutter packages', () {
+        final result = check(option: '--goldens');
+
+        expectPassed(result);
+        expect(calls(), hasLength(3));
+        expect(calls().first, equals('/ flutter pub get --enforce-lockfile'));
+        expect(
+          goldenRuns().map((call) => call.split(' ').first),
+          equals(['/', '/packages/app_ui/']),
+        );
+      });
+
+      test('G-T3 passes when one of the packages has no golden test', () {
+        write('golden_exit', '79');
+
+        expectPassed(check(option: '--goldens'));
+      });
+
+      test('G-T3 fails when a golden test fails', () {
+        write('packages/app_ui/golden_exit', '1');
+
+        final result = check(option: '--goldens');
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('golden tests of packages/app_ui'));
+      });
+
+      test('G-T3 fails when no package has a golden test', () {
+        write('golden_exit', '79');
+        write('packages/app_ui/golden_exit', '79');
+
+        final result = check(option: '--goldens');
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('no golden test ran'));
+      });
+
+      test('G-T3 refuses to compare the images outside macOS', () {
+        final result = check(option: '--goldens', on: 'Linux');
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('only on macOS'));
+        expect(testRuns(), isEmpty);
+      });
+    });
+
+    test('G-P1 runs only the format and the analysis with --quick', () {
+      final result = check(option: '--quick');
+
+      expectPassed(result);
+      expect(
+        calls(),
+        equals([
+          '/ dart format --output=none --set-exit-if-changed .',
+          '/ flutter analyze',
+        ]),
+      );
+    });
+
+    test('G-P1 refuses an option that it does not know', () {
+      final result = check(option: '--golden');
+
+      expect(result.exitCode, isNot(0));
+      expect(result.stderr, contains('--golden'));
+      expect(calls(), isEmpty);
+    });
+  });
+}
