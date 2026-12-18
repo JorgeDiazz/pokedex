@@ -176,12 +176,13 @@ En local y sin publicar nada, el 18 de diciembre de 2026, al montar la entrega:
 - **`tool/check.sh` pasa en Linux.** Su primera corrida en un equipo de Linux de GitHub pasó en 2 min 23 s, sin instalar nada.
 - **La identidad de despliegue existe desde el 18 de diciembre de 2026.** `tool/setup_deploy_identity.sh` se corrió primero sin confirmar, para leer lo que iba a crear, y después de verdad. La organización de la cuenta permite la federación, y el proveedor quedó con la condición esperada: este repositorio, `main` y uno de los dos flujos que despliegan.
 - **El primer cambio de `main` con la identidad publicó el sitio.** `tool/check_hosting.sh` pasa contra Hosting real: `/` y `/pokemon/25` responden 200 con las dos cabeceras de aislamiento y sin caché. Un archivo con huella que no existe responde 404 sin caché: no llega como inmutable, al contrario que en el emulador. Abierta en Chrome en `/pokemon/25`, la página queda aislada entre orígenes.
+- **La vista previa de un pull request funciona de punta a punta.** El primer pull request posterior a la entrega continua compiló sin credenciales, el flujo que corre con los archivos de `main` publicó lo compilado en su canal y dejó el comentario con la URL, y `tool/check_hosting.sh` pasó contra esa vista previa.
 - **Una rama no obtiene la identidad.** Un flujo de prueba en una rama pidió un token y Google respondió `unauthorized_client`: la credencial fue rechazada por la condición del proveedor. La rama de prueba se borró.
 
 ## Por verificar durante la construcción
 
 - Que la prueba de punta a punta corra estable en CI: con chromedriver, en el simulador de iOS y en un emulador de Android. El emulador va en Linux porque los equipos de macOS de GitHub no suelen poder arrancarlo; se confirma al montarlo.
-- La vista previa de un pull request y el APK de una etiqueta, que todavía no han corrido en GitHub. La vista previa la estrena el primer pull request posterior a la entrega continua; el APK, la primera etiqueta.
+- El APK de una etiqueta, que todavía no ha corrido en GitHub: lo estrena la primera etiqueta de versión.
 - Que a un flujo de `main` que no sea uno de los dos que despliegan también le nieguen la identidad. Desde una rama ya se comprobó.
 - Que Dependabot actualice el workspace de pub desde la raíz, y que los títulos que escribe pasen la revisión de commits.
 
