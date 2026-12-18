@@ -511,6 +511,22 @@ void main() {
         expect: () => const [PokemonDetailNotFound(id: _id)],
         verify: (_) => expect(repository.ensuredIds, equals([_id])),
       );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-D3 does not ask again when the connection came back while the '
+        'request that found no Pokémon was on its way',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
+          final request = holdDetail();
+          final opened = cubit.open();
+          monitor.statuses.add(ConnectionStatus.online);
+          request.completeError(const NotFound());
+          await opened;
+        },
+        expect: () => const [PokemonDetailNotFound(id: _id)],
+        verify: (_) => expect(repository.ensuredIds, equals([_id])),
+      );
     });
 
     group('cancellation', () {
