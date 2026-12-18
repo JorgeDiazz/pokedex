@@ -851,15 +851,95 @@ void main() {
     });
   });
 
-  group('isStrict', () {
-    test('AC-H5 is off without options and on with --strict', () {
-      expect(isStrict([]), isFalse);
-      expect(isStrict(['--strict']), isTrue);
+  group('optionsOf', () {
+    test('AC-H5 has both options off unless they are given', () {
+      expect(optionsOf([]), equals((strict: false, check: false)));
+      expect(optionsOf(['--strict']), equals((strict: true, check: false)));
+      expect(optionsOf(['--check']), equals((strict: false, check: true)));
+      expect(
+        optionsOf(['--check', '--strict']),
+        equals((strict: true, check: true)),
+      );
     });
 
     test('AC-H5 rejects an option that it does not know', () {
-      expect(() => isStrict(['--stict']), throwsArgumentError);
-      expect(() => isStrict(['--strict', 'more']), throwsArgumentError);
+      expect(() => optionsOf(['--stict']), throwsArgumentError);
+      expect(() => optionsOf(['--strict', 'more']), throwsArgumentError);
+    });
+  });
+
+  group('execute', () {
+    late Directory root;
+    late File matrix;
+    late StringBuffer output;
+
+    setUp(() {
+      root = Directory.systemTemp.createTempSync('traceability_test');
+      addTearDown(() => root.deleteSync(recursive: true));
+      void write(String path, String content) {
+        File('${root.path}/$path')
+          ..createSync(recursive: true)
+          ..writeAsStringSync(content);
+      }
+
+      write('pubspec.yaml', 'name: app\n');
+      write('specs/01-acceptance.md', _acceptance);
+      write('specs/02-guardrails.md', '');
+      write('specs/03-plan.md', _plan);
+      write('docs/manual-checklist.md', '');
+      write(_listTest, _declare('AC-L1 and AC-L2 show the list'));
+      matrix = File('${root.path}/docs/traceability.md');
+      output = StringBuffer();
+    });
+
+    test('AC-H5 writes the matrix', () {
+      final code = execute(root, [], output);
+
+      expect(code, equals(0));
+      expect(matrix.readAsStringSync(), equals(traceRepository(root).matrix));
+    });
+
+    test('AC-H5 with --check passes on the matrix that it would write', () {
+      execute(root, [], output);
+
+      final code = execute(root, ['--check'], output);
+
+      expect(code, equals(0));
+      expect('$output', isNot(contains('FAIL')));
+    });
+
+    test('AC-H5 with --check fails on a matrix that is out of date, without '
+        'writing it', () {
+      matrix.writeAsStringSync('The matrix of another day.\n');
+
+      final code = execute(root, ['--check'], output);
+
+      expect(code, equals(1));
+      expect(matrix.readAsStringSync(), equals('The matrix of another day.\n'));
+      expect(
+        '$output',
+        contains(
+          'FAIL docs/traceability.md is out of date. Regenerate it with '
+          '"dart run tool/traceability.dart", in the last commit of the '
+          'branch',
+        ),
+      );
+    });
+
+    test('AC-H5 with --check fails when there is no matrix, without writing '
+        'one', () {
+      final code = execute(root, ['--check'], output);
+
+      expect(code, equals(1));
+      expect(matrix.existsSync(), isFalse);
+    });
+
+    test('AC-H5 reports a failure of the cross with or without --check', () {
+      File('${root.path}/$_listTest').deleteSync();
+
+      expect(execute(root, [], output), equals(1));
+      expect(execute(root, ['--check'], output), equals(1));
+      expect('$output', contains('FAIL AC-L1 needs a test under test/list/'));
     });
   });
 
