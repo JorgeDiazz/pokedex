@@ -124,6 +124,13 @@ void main() {
     /// Makes the requests of the detail answer at once again.
     void answerDetail() => repository.onEnsurePokemon = () async {};
 
+    /// Makes the next request of the detail fail with [error], and the ones
+    /// after it answer at once.
+    void failDetailOnce(Object error) => repository.onEnsurePokemon = () {
+      answerDetail();
+      return Future.error(error);
+    };
+
     group('constructor', () {
       test('AC-D7 starts loading with only the number on a direct link', () {
         final cubit = buildCubit();
@@ -527,12 +534,36 @@ void main() {
           final request = holdDetail();
           final opened = cubit.open();
           monitor.statuses.add(ConnectionStatus.online);
-          failDetail(const NoConnection());
+          failDetailOnce(const NoConnection());
           request.completeError(const NoConnection());
           await opened;
         },
         expect: () => const [PokemonDetailOffline(id: _id)],
         verify: (_) => expect(repository.ensuredIds, equals([_id, _id])),
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-O10 asks again once for every time the connection came back '
+        'while the detail was on its way',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
+          final first = holdDetail();
+          final opened = cubit.open();
+          monitor.statuses.add(ConnectionStatus.online);
+          final second = holdDetail();
+          first.completeError(const NoConnection());
+          await pumpEventQueue();
+          expect(repository.ensuredIds, equals([_id, _id]));
+          monitor.statuses
+            ..add(ConnectionStatus.offline)
+            ..add(ConnectionStatus.online);
+          answerDetail();
+          second.completeError(const NoConnection());
+          await opened;
+        },
+        expect: () => const <PokemonDetailState>[],
+        verify: (_) => expect(repository.ensuredIds, equals([_id, _id, _id])),
       );
 
       blocTest<PokemonDetailCubit, PokemonDetailState>(
