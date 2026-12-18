@@ -2,8 +2,10 @@
 # The single verification command of the project (G-P1, AC-E3).
 # People, agents and CI all run this same file.
 #
-#   tool/check.sh          everything
-#   tool/check.sh --quick  only format and analysis
+#   tool/check.sh               everything
+#   tool/check.sh --quick       only format and analysis
+#   tool/check.sh --goldens     only the golden tests, which need macOS
+#   tool/check.sh --no-goldens  everything but the golden tests, as on Linux
 #
 # With FVM: fvm exec tool/check.sh
 
@@ -12,6 +14,40 @@ cd "$(dirname "$0")/.."
 
 step() { printf '\n==> %s\n' "$1"; }
 fail() { printf 'FAILED: %s\n' "$1" >&2; exit 1; }
+
+mode=${1:-}
+case "$mode" in
+  '' | --quick | --goldens | --no-goldens) ;;
+  *) fail "unknown option $mode. Options: --quick, --goldens, --no-goldens" ;;
+esac
+
+# G-T3: the golden images are generated on macOS, and only macOS compares
+# them. Everywhere else the check runs without them.
+goldens=true
+[[ "$(uname)" == Darwin && "$mode" != --no-goldens ]] || goldens=false
+
+# Runs the tests tagged golden of every Flutter package, and nothing else.
+# They are not part of the coverage: a golden test shows that something looks
+# the same, not that it behaves.
+golden_tests() {
+  local package code ran=false
+  for package in . packages/*/; do
+    code=0
+    (
+      cd "$package"
+      # Only Flutter draws, and the test runner ends with 79 when nothing
+      # has the tag: a package without golden tests is not a failure.
+      [[ -d test ]] && grep -q 'sdk: flutter' pubspec.yaml || exit 79
+      flutter test --tags golden --reporter failures-only
+    ) || code=$?
+    case "$code" in
+      0) ran=true ;;
+      79) ;;
+      *) fail "golden tests of ${package%/}" ;;
+    esac
+  done
+  [[ "$ran" == true ]] || fail 'no golden test ran'
+}
 
 # G-P2: the project is pinned to one Flutter version.
 pinned=$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' .fvmrc)
@@ -27,7 +63,21 @@ generated() {
     -print0 | sort -z | xargs -0 shasum
 }
 
-if [[ "${1:-}" != --quick ]]; then
+if [[ "$mode" == --goldens ]]; then
+  [[ "$goldens" == true ]] ||
+    fail 'the golden images are compared only on macOS (G-T3)'
+
+  step 'Dependencies'
+  flutter pub get --enforce-lockfile
+
+  step 'Golden tests'
+  golden_tests
+
+  printf '\nThe golden tests passed.\n'
+  exit 0
+fi
+
+if [[ "$mode" != --quick ]]; then
   before=$(generated)
 
   step 'Dependencies'
@@ -40,7 +90,7 @@ dart format --output=none --set-exit-if-changed .
 step 'Analysis'
 flutter analyze
 
-[[ "${1:-}" == --quick ]] && exit 0
+[[ "$mode" == --quick ]] && exit 0
 
 step 'Bloc lint'
 # bloc_lint skips every file whose absolute path goes through a hidden
@@ -62,9 +112,10 @@ flutter gen-l10n
   fail 'generated code was out of date. It is regenerated now: commit it.'
 
 step 'Tests'
+# The coverage is measured here, always without the golden tests, so that it
+# is the same on every system (G-T3).
 test_args=(--test-randomize-ordering-seed random --reporter failures-only)
-# G-T3: golden images are generated and compared only on macOS.
-[[ "$(uname)" == Darwin ]] || test_args+=(--exclude-tags golden)
+test_args+=(--exclude-tags golden)
 for package in . packages/*/; do
   (
     cd "$package"
@@ -78,6 +129,11 @@ for package in . packages/*/; do
     fi
   )
 done
+
+if [[ "$goldens" == true ]]; then
+  step 'Golden tests'
+  golden_tests
+fi
 
 step 'Coverage'
 dart run tool/coverage_gate.dart
