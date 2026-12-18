@@ -18,7 +18,18 @@ pinned=$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' .fvmrc)
 [[ "$(flutter --version)" == *"Flutter $pinned "* ]] ||
   fail "Flutter $pinned is required, see .fvmrc"
 
+# G-P3: generated code is versioned, so regenerating it must change nothing.
+# The snapshot is taken before anything else runs: `flutter pub get` already
+# regenerates the translations.
+generated() {
+  find lib packages -type f \
+    \( -name '*.g.dart' -o -name '*.steps.dart' -o -path 'lib/l10n/gen/*' \) \
+    -print0 | sort -z | xargs -0 shasum
+}
+
 if [[ "${1:-}" != --quick ]]; then
+  before=$(generated)
+
   step 'Dependencies'
   flutter pub get --enforce-lockfile
 fi
@@ -45,14 +56,7 @@ fi
 dart run bloc_tools:bloc lint "$lint_target"
 
 step 'Generated code is up to date'
-# G-P3: generated code is versioned, so regenerating it must change nothing.
-generated() {
-  find lib packages -type f \
-    \( -name '*.g.dart' -o -name '*.steps.dart' -o -path 'lib/l10n/gen/*' \) \
-    -print0 | sort -z | xargs -0 shasum
-}
-before=$(generated)
-dart run build_runner build --workspace --delete-conflicting-outputs
+dart run build_runner build --workspace
 flutter gen-l10n
 [[ "$before" == "$(generated)" ]] ||
   fail 'generated code was out of date. It is regenerated now: commit it.'
