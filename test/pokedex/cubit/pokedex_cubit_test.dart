@@ -1613,6 +1613,22 @@ void main() {
         },
       );
 
+      test('0005 does not ask again for what fails as it closes', () async {
+        monitor.current = ConnectionStatus.offline;
+        final cubit = buildCubit();
+        await open(cubit, _saved(20));
+        final page = holdPages();
+        final loaded = cubit.loadNextPage();
+        monitor.statuses.add(ConnectionStatus.online);
+
+        answerPages();
+        page.completeError(const NoConnection());
+        await cubit.close();
+
+        await expectLater(loaded, completes);
+        expect(repository.requests, equals([0, 1]));
+      });
+
       test('0005 does not ensure the pages again once it is closed', () async {
         monitor.current = ConnectionStatus.offline;
         final cubit = buildCubit();
