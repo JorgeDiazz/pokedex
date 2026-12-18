@@ -1,39 +1,27 @@
-import 'dart:developer' as developer;
-
 import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 
-/// The part of `log` from `dart:developer` that the reporter uses.
-typedef DeveloperLog = void Function(
-  String message, {
-  String name,
-  int level,
-  Object? error,
-  StackTrace? stackTrace,
-});
+/// The source that the errors of the Flutter framework are reported with.
+const _flutterSource = 'flutter';
 
-/// An [ErrorReporter] that writes to the console with `dart:developer`.
+/// An [ErrorReporter] that writes to the console in every build mode.
+///
+/// It writes with [debugPrint], which also prints in release builds and in
+/// the console of the browser; `dart:developer` writes nothing there.
 ///
 /// It is the only implementation today. An error reporting service would be
 /// connected by writing another one and passing it to the bootstrap (AC-N5).
-class DeveloperLogErrorReporter implements ErrorReporter {
-  /// Creates a reporter that writes with `log`.
-  const new({this._log = developer.log});
-
-  static const _severe = 1000;
-
-  final DeveloperLog _log;
+class ConsoleErrorReporter implements ErrorReporter {
+  /// Creates a reporter that writes to the console.
+  const new();
 
   @override
   void report(Object error, StackTrace stackTrace, {required String source}) {
-    _log(
-      'Uncaught error',
-      name: 'pokedex.$source',
-      level: _severe,
-      error: error,
-      stackTrace: stackTrace,
-    );
+    // The framework has already written its own errors, with more detail
+    // than what arrives here: see [installErrorReporting].
+    if (source == _flutterSource) return;
+    debugPrint('Uncaught error ($source): $error\n$stackTrace');
   }
 }
 
@@ -57,12 +45,20 @@ class ErrorReportingBlocObserver extends BlocObserver {
 /// It covers the three places an error can escape from (AC-N5): the Flutter
 /// framework, the platform dispatcher, which receives what no Flutter
 /// callback caught, and every Bloc and Cubit.
+///
+/// The framework keeps writing its own errors to the console, as it does
+/// without this, because its presentation says which widget failed. The
+/// platform dispatcher would write the others, but handling them here
+/// silences it, so writing those is up to [reporter].
 void installErrorReporting(ErrorReporter reporter) {
-  FlutterError.onError = (details) => reporter.report(
-    details.exception,
-    details.stack ?? StackTrace.empty,
-    source: 'flutter',
-  );
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    reporter.report(
+      details.exception,
+      details.stack ?? StackTrace.empty,
+      source: _flutterSource,
+    );
+  };
   PlatformDispatcher.instance.onError = (error, stackTrace) {
     reporter.report(error, stackTrace, source: 'platform');
     return true;

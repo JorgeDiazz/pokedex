@@ -23,49 +23,46 @@ class _FailingCubit extends Cubit<int> {
   void fail(Object error, StackTrace stackTrace) => addError(error, stackTrace);
 }
 
+/// Replaces the console for the running test and returns what it receives.
+List<String> _recordConsole() {
+  final console = <String>[];
+  final original = debugPrint;
+  addTearDown(() => debugPrint = original);
+  debugPrint = (message, {wrapWidth}) => console.add(message ?? '');
+  return console;
+}
+
 void main() {
   final error = StateError('boom');
-  final stackTrace = StackTrace.fromString('#0 somewhere');
+  final stackTrace = StackTrace.current;
 
-  group(DeveloperLogErrorReporter, () {
-    test('AC-N5 writes the error to the developer log as severe', () {
-      final logged = <Map<String, Object?>>[];
-      DeveloperLogErrorReporter(
-        log: (message, {name = '', level = 0, error, stackTrace}) {
-          logged.add({
-            'name': name,
-            'level': level,
-            'error': error,
-            'stackTrace': stackTrace,
-          });
-        },
-      ).report(error, stackTrace, source: 'flutter');
+  group(ConsoleErrorReporter, () {
+    test('AC-N5 writes the source, the error and its stack to the console', () {
+      final console = _recordConsole();
+
+      const ConsoleErrorReporter().report(
+        error,
+        stackTrace,
+        source: 'platform',
+      );
 
       expect(
-        logged,
-        equals([
-          {
-            'name': 'pokedex.flutter',
-            'level': 1000,
-            'error': error,
-            'stackTrace': stackTrace,
-          },
-        ]),
+        console,
+        equals(['Uncaught error (platform): Bad state: boom\n$stackTrace']),
       );
     });
 
-    test('AC-N5 writes with dart:developer by default', () {
-      const reporter = DeveloperLogErrorReporter();
+    test('AC-N5 does not repeat the errors that Flutter already wrote', () {
+      final console = _recordConsole();
 
-      expect(
-        () => reporter.report(error, stackTrace, source: 'flutter'),
-        returnsNormally,
-      );
+      const ConsoleErrorReporter().report(error, stackTrace, source: 'flutter');
+
+      expect(console, isEmpty);
     });
   });
 
   group('installErrorReporting', () {
-    late _RecordingErrorReporter reporter;
+    late List<String> console;
 
     setUp(() {
       final flutterOnError = FlutterError.onError;
@@ -76,57 +73,103 @@ void main() {
         PlatformDispatcher.instance.onError = platformOnError;
         Bloc.observer = blocObserver;
       });
-      reporter = _RecordingErrorReporter();
-      installErrorReporting(reporter);
+      FlutterError.resetErrorCount();
+      console = _recordConsole();
     });
 
-    test('AC-N5 an error of the Flutter framework reaches the reporter', () {
-      FlutterError.reportError(
-        FlutterErrorDetails(exception: error, stack: stackTrace),
-      );
+    group('with any reporter', () {
+      late _RecordingErrorReporter reporter;
 
-      expect(
-        reporter.reports,
-        equals([(error: error, stackTrace: stackTrace, source: 'flutter')]),
-      );
+      setUp(() {
+        reporter = _RecordingErrorReporter();
+        installErrorReporting(reporter);
+      });
+
+      test('AC-N5 an error of the Flutter framework reaches the reporter', () {
+        FlutterError.reportError(
+          FlutterErrorDetails(exception: error, stack: stackTrace),
+        );
+
+        expect(
+          reporter.reports,
+          equals([(error: error, stackTrace: stackTrace, source: 'flutter')]),
+        );
+      });
+
+      test('AC-N5 a Flutter error without stack reaches the reporter', () {
+        FlutterError.reportError(FlutterErrorDetails(exception: error));
+
+        expect(
+          reporter.reports,
+          equals([
+            (error: error, stackTrace: StackTrace.empty, source: 'flutter'),
+          ]),
+        );
+      });
+
+      test('AC-N5 an error of the platform reaches the reporter', () {
+        final handled = PlatformDispatcher.instance.onError?.call(
+          error,
+          stackTrace,
+        );
+
+        expect(handled, isTrue);
+        expect(
+          reporter.reports,
+          equals([(error: error, stackTrace: stackTrace, source: 'platform')]),
+        );
+      });
+
+      test('AC-N5 an error of a Cubit reaches the reporter', () {
+        final cubit = _FailingCubit();
+        addTearDown(cubit.close);
+
+        cubit.fail(error, stackTrace);
+
+        expect(
+          reporter.reports,
+          equals([
+            (
+              error: error,
+              stackTrace: stackTrace,
+              source: 'bloc._FailingCubit',
+            ),
+          ]),
+        );
+      });
     });
 
-    test('AC-N5 a Flutter error without stack trace reaches the reporter', () {
-      FlutterError.reportError(FlutterErrorDetails(exception: error));
+    group('with $ConsoleErrorReporter', () {
+      Iterable<String> written() =>
+          console.where((message) => message.contains('Bad state: boom'));
 
-      expect(
-        reporter.reports,
-        equals([
-          (error: error, stackTrace: StackTrace.empty, source: 'flutter'),
-        ]),
-      );
-    });
+      setUp(() => installErrorReporting(const ConsoleErrorReporter()));
 
-    test('AC-N5 an error of the platform reaches the reporter', () {
-      final handled = PlatformDispatcher.instance.onError?.call(
-        error,
-        stackTrace,
-      );
+      test('AC-N5 Flutter still writes its own errors, and only once', () {
+        FlutterError.reportError(
+          FlutterErrorDetails(exception: error, stack: stackTrace),
+        );
 
-      expect(handled, isTrue);
-      expect(
-        reporter.reports,
-        equals([(error: error, stackTrace: stackTrace, source: 'platform')]),
-      );
-    });
+        expect(written(), hasLength(1));
+      });
 
-    test('AC-N5 an error of a Cubit reaches the reporter', () async {
-      final cubit = _FailingCubit();
-      addTearDown(cubit.close);
+      test('AC-N5 an error of the platform is written to the console', () {
+        PlatformDispatcher.instance.onError?.call(error, stackTrace);
 
-      cubit.fail(error, stackTrace);
+        expect(written(), hasLength(1));
+        expect(written().single, contains('(platform)'));
+        expect(written().single, contains('$stackTrace'));
+      });
 
-      expect(
-        reporter.reports,
-        equals([
-          (error: error, stackTrace: stackTrace, source: 'bloc._FailingCubit'),
-        ]),
-      );
+      test('AC-N5 an error of a Cubit is written to the console', () {
+        final cubit = _FailingCubit();
+        addTearDown(cubit.close);
+
+        cubit.fail(error, stackTrace);
+
+        expect(written(), hasLength(1));
+        expect(written().single, contains('(bloc._FailingCubit)'));
+      });
     });
   });
 }

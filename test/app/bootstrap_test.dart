@@ -2,7 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex/app/bootstrap.dart';
-import 'package:pokedex/app/view/app.dart';
+import 'package:pokedex/app/view/pokedex_page.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 
 class _RecordingErrorReporter implements ErrorReporter {
@@ -16,7 +16,7 @@ class _RecordingErrorReporter implements ErrorReporter {
 
 void main() {
   group('bootstrap', () {
-    testWidgets('AC-N5 installs the reporter and starts the $App', (
+    testWidgets('AC-N5 installs the reporter before it starts the app', (
       tester,
     ) async {
       final flutterOnError = FlutterError.onError;
@@ -26,13 +26,18 @@ void main() {
 
       bootstrap(reporter: reporter);
       await tester.pump();
-      FlutterError.reportError(FlutterErrorDetails(exception: StateError('')));
+      final sourcesWhileStarting = [...reporter.sources];
+      PlatformDispatcher.instance.onError?.call(
+        StateError(''),
+        StackTrace.empty,
+      );
       FlutterError.onError = flutterOnError;
       PlatformDispatcher.instance.onError = platformOnError;
       Bloc.observer = blocObserver;
 
-      expect(reporter.sources, equals(['flutter']));
-      expect(find.byType(App), findsOneWidget);
+      expect(sourcesWhileStarting, isEmpty);
+      expect(reporter.sources, equals(['platform']));
+      expect(find.byType(PokedexPage), findsOneWidget);
     });
   });
 }

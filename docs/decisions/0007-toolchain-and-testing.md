@@ -60,7 +60,7 @@ Quien corra `tool/check.sh` en Linux o Windows ejecuta todo menos los golden. El
 
 **Cobertura.** CI exige 100 % en dominio y datos y 90 % en la app y el sistema de diseño, y ningún archivo por debajo de 80 % (G-T6). No cuentan el código generado, las traducciones generadas, las vistas previas ni los archivos que solo declaran tablas: `drift` no registra ejecución en esas declaraciones aunque las tablas se usen.
 
-**Convenciones.** Los tests corren en orden aleatorio, reflejan la estructura de `lib/`, agrupan por clase y por método, usan dobles privados y buscan widgets por tipo. Los modelos de la API usan `json_serializable` con nombres en `snake_case`. La respuesta de detalle, de hasta 500 KB, se decodifica fuera del hilo de la interfaz. Los errores se registran con `dart:developer`, nunca con `print`. Estas reglas vienen de las convenciones de Flutter con las que trabaja Jorge y quedan escritas en `docs/conventions.md` ([0008](0008-ai-harness.md)).
+**Convenciones.** Los tests corren en orden aleatorio, reflejan la estructura de `lib/`, agrupan por clase y por método, usan dobles privados y buscan widgets por tipo. Los modelos de la API usan `json_serializable` con nombres en `snake_case`. La respuesta de detalle, de hasta 500 KB, se decodifica fuera del hilo de la interfaz. Los errores se registran con `dart:developer`, nunca con `print`. La excepción es el punto único de reporte (AC-N5), que escribe con `debugPrint`: `dart:developer` no escribe nada en un build de release ni en la consola del navegador. Estas reglas vienen de las convenciones de Flutter con las que trabaja Jorge y quedan escritas en `docs/conventions.md` ([0008](0008-ai-harness.md)).
 
 ## Decisión: integración y entrega
 
