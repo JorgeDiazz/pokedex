@@ -152,6 +152,7 @@ class CachedPokemonRepository implements PokemonRepository {
         case NotFound() || ServerError() || UnexpectedResponse():
           report(NetworkOutcome.reached);
         case RequestTimeout():
+        // Running out of time says nothing about the connection.
       }
       rethrow;
     }

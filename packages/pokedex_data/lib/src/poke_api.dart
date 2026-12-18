@@ -139,7 +139,7 @@ class PokeApiClient {
       timer.cancel();
     }
     if (status == 404 && missingIsNotFound) throw const NotFound();
-    if (status < 200 || status >= 300) throw const ServerError();
+    if (status ~/ 100 != 2) throw const ServerError();
     return body;
   }
 

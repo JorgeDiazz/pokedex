@@ -13,10 +13,15 @@ String _fixture(String name) => File('test/fixtures/$name').readAsStringSync();
 
 final Uri _imageUrl = Uri.parse('https://example.com/images/1.png');
 
-/// The three requests of the client, by what each one asks for.
-final _requests = <String, Future<Object?> Function(PokeApiClient client)>{
+/// The requests of the client that answer with JSON, by what each asks for.
+final _jsonRequests = <String, Future<Object?> Function(PokeApiClient client)>{
   'a page': (client) => client.fetchPage(limit: 20, offset: 0),
   'a detail': (client) => client.fetchPokemon(1),
+};
+
+/// Every request of the client, by what each one asks for.
+final _requests = <String, Future<Object?> Function(PokeApiClient client)>{
+  ..._jsonRequests,
   'an image': (client) => client.fetchImage(_imageUrl),
 };
 
@@ -393,17 +398,20 @@ void main() {
           expect(request(client), throwsA(const NoConnection()));
         });
 
-        test('AC-N2 is a $ServerError when the status is not a success', () {
-          final client = PokeApiClient(httpClient: _answering('', status: 500));
+        for (final status in [199, 300, 304, 500]) {
+          test('AC-N2 is a $ServerError when its status is $status, which is '
+              'not a success', () {
+            final client = PokeApiClient(
+              httpClient: _answering('', status: status),
+            );
 
-          expect(request(client), throwsA(const ServerError()));
-        });
+            expect(request(client), throwsA(const ServerError()));
+          });
+        }
       });
     }
 
-    for (final MapEntry(key: what, value: request) in _requests.entries.take(
-      2,
-    )) {
+    for (final MapEntry(key: what, value: request) in _jsonRequests.entries) {
       group('the response to $what', () {
         test('AC-N2 is an $UnexpectedResponse when its body is not valid '
             'JSON', () {
