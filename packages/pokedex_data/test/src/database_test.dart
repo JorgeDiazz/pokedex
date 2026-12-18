@@ -310,6 +310,20 @@ void main() {
         expect(listing.totalCount, equals(1352));
       });
 
+      test('keeps the total when a refresh marks the other pages', () async {
+        await savePage(0, _entries(1), totalCount: 1350);
+        await savePage(1, _entries(21), totalCount: 1350);
+
+        await savePage(
+          0,
+          _entries(1),
+          totalCount: 1352,
+          markOtherPagesStale: true,
+        );
+
+        expect((await database.watchListing().first).totalCount, equals(1352));
+      });
+
       test('AC-L7 knows that the Pokédex is empty when the first page is '
           'saved without entries', () async {
         await savePage(0, const [], hasNextPage: false, totalCount: 0);
