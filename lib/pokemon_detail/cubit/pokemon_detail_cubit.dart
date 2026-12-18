@@ -52,9 +52,10 @@ class PokemonDetailCubit extends Cubit<PokemonDetailState> {
   /// when it comes back (AC-O10). Then a detail that failed for lack of
   /// connection is asked for again, as with [retry], and one that shows is
   /// ensured again, which revalidates it when it is stale. A detail that
-  /// was not found, or that failed for another reason, stays as it is: a
-  /// response already said so (AC-D3). What the system reports never keeps
-  /// a request from being made (AC-N4).
+  /// was not found, or that failed for another reason, stays as it is:
+  /// neither failed for lack of connection, so the connection coming back
+  /// says nothing new about them (AC-D2, AC-D3). What the system reports
+  /// never keeps a request from being made (AC-N4).
   Future<void> open() async {
     _subscriptions
       ..add(
