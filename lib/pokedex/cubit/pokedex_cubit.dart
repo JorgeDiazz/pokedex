@@ -39,6 +39,10 @@ class PokedexCubit extends Cubit<PokedexState> {
   /// request reads it when it ends, and ensures again the pages asked for.
   bool _hasReconnected = false;
 
+  /// Whether a refresh was asked for while a page was on its way. It runs
+  /// when that page ends.
+  bool _isRefreshWaiting = false;
+
   bool get _isBusy => state.isLoadingPage || state.isRefreshing;
 
   /// Starts listening to the saved listing and asks for the first page.
@@ -123,8 +127,17 @@ class PokedexCubit extends Cubit<PokedexState> {
   /// when [loadNextPage] reaches it. Taking the list back to its start is
   /// up to the screen. If the refresh fails nothing changes, and
   /// [PokedexState.refreshFailure] says why.
+  ///
+  /// While a page is on its way the refresh waits for it: this call
+  /// completes at once and the refresh runs when that page ends, as
+  /// [PokedexState.isRefreshing] then says. While another refresh is on its
+  /// way it does nothing.
   Future<void> refresh() async {
-    if (_isBusy) return;
+    if (state.isRefreshing) return;
+    if (state.isLoadingPage) {
+      _isRefreshWaiting = true;
+      return;
+    }
     _show(state.copyWith(isRefreshing: true, refreshFailure: () => null));
     final failure = await _failureOf(_repository.refresh);
     if (isClosed) return;
@@ -152,7 +165,9 @@ class PokedexCubit extends Cubit<PokedexState> {
   ///
   /// If the connection came back meanwhile, the pages asked for are ensured
   /// again from the first one before the state says how it ended, so that
-  /// a failure that the connection already solved never shows (AC-O10).
+  /// a failure that the connection already solved never shows (AC-O10). A
+  /// refresh that waited goes first: it runs as soon as the state says how
+  /// the request ended, and ensures the pages again itself when it ends.
   Future<void> _ask(Future<void> Function() request, {int? pageCount}) async {
     if (_isBusy) return;
     _show(
@@ -163,12 +178,16 @@ class PokedexCubit extends Cubit<PokedexState> {
       ),
     );
     var failure = await _failureOf(request);
-    while (_hasReconnected && !isClosed) {
+    while (_hasReconnected && !_isRefreshWaiting && !isClosed) {
       _hasReconnected = false;
       failure = await _failureOf(() => _ensurePages(from: 0));
     }
     if (isClosed) return;
     _show(state.copyWith(isLoadingPage: false, pageFailure: () => failure));
+    if (_isRefreshWaiting) {
+      _isRefreshWaiting = false;
+      await refresh();
+    }
   }
 
   /// Ensures the pages asked for, in order, from the page [from] on.
