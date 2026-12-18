@@ -219,9 +219,9 @@ class PokedexCubit extends Cubit<PokedexState> {
     );
   }
 
-  /// Ensures the first [count] pages, in order.
+  /// Ensures the first [count] pages, in order, until the Cubit is closed.
   Future<void> _ensurePages(int count) async {
-    for (var page = 0; page < count; page++) {
+    for (var page = 0; page < count && !isClosed; page++) {
       await _repository.ensurePage(page);
     }
   }
