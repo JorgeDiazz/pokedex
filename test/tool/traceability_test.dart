@@ -934,6 +934,36 @@ void main() {
       expect(matrix.existsSync(), isFalse);
     });
 
+    test('AC-H5 reports a tests column that it cannot read as a failure that '
+        'names the block', () {
+      File('${root.path}/specs/03-plan.md')
+          .writeAsStringSync(_plan.replaceFirst('`test/list/`', '1 h 10 min'));
+
+      final code = execute(root, ['--check'], output);
+
+      expect(code, equals(1));
+      expect(
+        '$output',
+        allOf(
+          contains('  FAIL the tests of the block "1. List" are paths'),
+          contains(': 1 h 10 min\n'),
+        ),
+      );
+    });
+
+    test('AC-H5 reports a row of the checklist that it cannot read as a '
+        'failure with the row', () {
+      const row = '| AC-L1 | Read the list | Verificado a mano |';
+      File('${root.path}/docs/manual-checklist.md').writeAsStringSync(row);
+
+      final code = execute(root, [], output);
+
+      expect(code, equals(1));
+      expect('$output', contains('  FAIL a row of the manual checklist needs'));
+      expect('$output', contains(': $row\n'));
+      expect(matrix.existsSync(), isFalse);
+    });
+
     test('AC-H5 reports a failure of the cross with or without --check', () {
       File('${root.path}/$_listTest').deleteSync();
 
