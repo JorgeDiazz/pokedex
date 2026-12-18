@@ -45,5 +45,34 @@ void main() {
       );
       expect(git(['status', '--porcelain']), equals(before));
     });
+
+    test('AC-H4 copies a detached HEAD as detached, even on the tip of a '
+        'branch', () {
+      final source = Directory.systemTemp.createTempSync('review_copy_test');
+      addTearDown(() => source.deleteSync(recursive: true));
+      Directory('${source.path}/tool').createSync();
+      File('tool/review_copy.sh').copySync('${source.path}/tool/copy.sh');
+      for (final arguments in [
+        ['init', '--quiet', '--initial-branch=main'],
+        ['add', '.'],
+        ['-c', 'user.name=Test', '-c', 'user.email=test@example.com'] +
+            ['commit', '--quiet', '--message=test: add the script'],
+        ['checkout', '--quiet', '--detach'],
+      ]) {
+        git(arguments, at: source.path);
+      }
+
+      final result = Process.runSync('${source.path}/tool/copy.sh', []);
+      final copy = (result.stdout as String).trim();
+
+      expect(result.exitCode, equals(0), reason: '${result.stderr}');
+      expect(copy, endsWith('/copy'));
+      addTearDown(() => Directory(copy).parent.deleteSync(recursive: true));
+      expect(git(['branch', '--show-current'], at: copy), isEmpty);
+      expect(
+        git(['rev-parse', 'HEAD'], at: copy),
+        equals(git(['rev-parse', 'HEAD'], at: source.path)),
+      );
+    });
   });
 }
