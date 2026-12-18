@@ -301,6 +301,44 @@ void main() {
       expect(literalStyles(lib), isEmpty);
     });
 
+    test('G-U4 detects spacings and radii written as numbers', () {
+      const view = 'lib/pokedex/view/pokedex_view.dart';
+      final sources = [
+        _source(
+          view,
+          'final a = EdgeInsets.all(16);\n'
+          'final b = EdgeInsets.symmetric(\n'
+          '  horizontal: AppSpacing.md,\n'
+          '  vertical: 8,\n'
+          ');\n'
+          'final c = BorderRadius.circular(12);\n'
+          'final d = BorderRadius.all(Radius.circular(4.5));\n'
+          'final e = EdgeInsets.all(AppSpacing.s16);\n'
+          'final f = BorderRadius.circular(AppRadius.md);\n'
+          'final g = EdgeInsets.zero;\n'
+          '/// Use `EdgeInsets.all(8)`, said a comment.\n'
+          'final h = EdgeInsetsDirectional.only(start: 4);\n'
+          'final i = Radius.elliptical(tokens.radius, 2);\n',
+        ),
+      ];
+
+      expect(
+        literalSpacings(sources),
+        equals([
+          '$view:1 has a spacing or a radius written as a number',
+          '$view:2 has a spacing or a radius written as a number',
+          '$view:6 has a spacing or a radius written as a number',
+          '$view:7 has a spacing or a radius written as a number',
+          '$view:12 has a spacing or a radius written as a number',
+          '$view:13 has a spacing or a radius written as a number',
+        ]),
+      );
+    });
+
+    test('G-U4 no spacing or radius is a number outside app_ui', () {
+      expect(literalSpacings(lib), isEmpty);
+    });
+
     test('G-U5 detects the deprecated Material import', () {
       final sources = [
         _source('lib/a.dart', "import 'package:flutter/material.dart';"),

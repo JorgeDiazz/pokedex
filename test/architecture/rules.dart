@@ -17,6 +17,10 @@ final _letter = RegExp(r'\p{L}', unicode: true);
 final _lineToSkip = RegExp(r'^\s*(?://|import\s|export\s|part\s)');
 final _colorLiteral = RegExp(r'\bColor(?:\.from\w*)?\(|\bColors\.');
 final _fontSizeLiteral = RegExp(r'\bfontSize:\s*\d');
+final _spacingOrRadius = RegExp(
+  r'\b(?:EdgeInsets|BorderRadius)(?:Directional)?\.\w+\(|\bRadius\.\w+\(',
+);
+final _numericLiteral = RegExp(r'(?<![\w.])\d');
 
 /// The hand-written Dart files under [directories] of [root].
 List<Source> sourcesIn(Directory root, List<String> directories) => [
@@ -140,3 +144,37 @@ List<String> literalStyles(Iterable<Source> sources) => [
           if (pattern.firstMatch(line) case final match?)
             '${source.path}:${index + 1} has the literal ${match.group(0)}',
 ];
+
+/// The text between the parenthesis that opens at [open] and its match.
+String _argumentsAt(String code, int open) {
+  var depth = 0;
+  for (var index = open; index < code.length; index++) {
+    if (code[index] == '(') depth++;
+    if (code[index] == ')' && --depth == 0) {
+      return code.substring(open + 1, index);
+    }
+  }
+  return code.substring(open + 1);
+}
+
+/// One line per `EdgeInsets`, `BorderRadius` or `Radius` of [sources] that
+/// takes a number instead of a token, wherever in the call the number is.
+List<String> literalSpacings(Iterable<Source> sources) {
+  final found = <String>{};
+  for (final source in sources) {
+    final code = source.content
+        .split('\n')
+        .map((line) => _lineToSkip.hasMatch(line) ? '' : line)
+        .join('\n');
+    for (final match in _spacingOrRadius.allMatches(code)) {
+      if (_numericLiteral.hasMatch(_argumentsAt(code, match.end - 1))) {
+        final start = code.substring(0, match.start);
+        found.add(
+          '${source.path}:${'\n'.allMatches(start).length + 1} '
+          'has a spacing or a radius written as a number',
+        );
+      }
+    }
+  }
+  return found.toList();
+}
