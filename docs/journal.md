@@ -147,6 +147,16 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 |---|---|---|---|---|
 | 74 | El test que falla va en un commit `test:` propio, antes del commit `feat:` o `fix:` que lo hace pasar | Es el estándar con el que Jorge trabaja y un control de su equipo lo exige. La regla anterior pedía test y código en el mismo commit; los commits del andamiaje, ya integrados, siguen esa forma | Jorge, por su estándar. Lo detectó el agente que construyó el harness | G-T4, [0007](decisions/0007-toolchain-and-testing.md) |
 
+## 18 de diciembre de 2026: entrega continua y harness
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 75 | La identidad de despliegue solo admite corridas sobre `main`. Un pull request compila sin credenciales y su vista previa la publica otro flujo, que corre con los archivos de `main` | La revisión independiente del bloque 2 mostró que, admitiendo cualquier corrida del repositorio, un pull request podía cambiar su propio flujo y publicar o borrar el sitio en vivo | Lo encontró el agente revisor. El arreglo lo decidió el agente | [0007](decisions/0007-toolchain-and-testing.md), AC-E12 |
+| 76 | Hosting reescribe hacia la app solo las rutas sin extensión | Con todas reescritas, un archivo que faltara se respondía con `index.html`, guardado en caché por un año | Agente revisor | [0004](decisions/0004-offline-on-web.md) |
+| 77 | `main` queda sin protección en GitHub | La única cuenta con permiso de escritura es la de Jorge: nadie más puede escribir en `main` ni, por tanto, desplegar. El día que entre un segundo colaborador, proteger `main` pasa a ser el primer paso | Jorge | [0007](decisions/0007-toolchain-and-testing.md), G-P7 |
+| 78 | Quien construye un bloque no sube su rama hasta que pasa la revisión | Reordenar commits ya subidos exige sobrescribir la rama en GitHub. Revisando en local, la rama se sube una sola vez y con su historial definitivo | Agente, tras tropezar con ello en los bloques 2 y 3 | Notas del harness |
+| 79 | Los bloques 2 y 3 reordenaron sus commits antes de integrarse: cada `feat` o `fix` con lógica quedó precedido de su `test` | Aún no estaban en `main`, así que podían seguir la regla nueva. Los commits del andamiaje, ya integrados, conservan la forma anterior | Agente | G-T4 |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.
