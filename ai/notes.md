@@ -164,3 +164,15 @@ El diseño sí aguantó veinte artefactos hostiles: la vista previa no ejecuta n
 **Decidí yo**
 
 - Reemplazar en GitHub la rama del bloque por su historial corregido, en lugar de publicarlo con otro nombre.
+
+### Primer despliegue, 18 de diciembre de 2026
+
+**Delegué**
+
+- Crear la identidad de despliegue con el script ya revisado dos veces. El agente lo leyó entero, lo corrió primero sin confirmar para ver qué iba a crear y después de verdad, y comprobó en Google y en GitHub lo que quedó.
+- Comprobar el sitio publicado: cabeceras, rutas y un archivo que no existe.
+- Comprobar que una rama no puede desplegar, con un flujo de prueba desechable al que Google le negó la identidad.
+
+**Decidí yo**
+
+- Dar el permiso para crear esa identidad en mi proyecto de Firebase.
