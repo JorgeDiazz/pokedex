@@ -8,7 +8,9 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-L1
 
-- **6. Datos**: pendiente
+- **6. Datos**: con test
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [packages/pokedex_data/test/src/poke_api_test.dart](../packages/pokedex_data/test/src/poke_api_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_domain/test/src/pokedex_listing_test.dart](../packages/pokedex_domain/test/src/pokedex_listing_test.dart)
@@ -22,11 +24,15 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-L3
 
-- **6. Datos**: pendiente
+- **6. Datos**: con test
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [packages/pokedex_data/test/src/mappers_test.dart](../packages/pokedex_data/test/src/mappers_test.dart)
 
 ### AC-L4
 
-- **6. Datos**: pendiente
+- **6. Datos**: con test
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [packages/pokedex_data/test/src/mappers_test.dart](../packages/pokedex_data/test/src/mappers_test.dart)
 
 ### AC-L5
 
@@ -47,6 +53,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **9. Pantallas**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
   - [packages/pokedex_domain/test/src/pokedex_listing_test.dart](../packages/pokedex_domain/test/src/pokedex_listing_test.dart)
 
 ### AC-L8
@@ -77,6 +85,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **9. Pantallas**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
   - [packages/pokedex_domain/test/src/pokedex_listing_test.dart](../packages/pokedex_domain/test/src/pokedex_listing_test.dart)
 
 ### AC-L12
@@ -89,17 +99,27 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - **9. Pantallas**: pendiente
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
+
 ### AC-L14
 
 - **7. Cubits**: pendiente
 
 - **9. Pantallas**: pendiente
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
+
 ### AC-L15
 
 - **9. Pantallas**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
   - [packages/pokedex_domain/test/src/pokedex_entry_test.dart](../packages/pokedex_domain/test/src/pokedex_entry_test.dart)
   - [packages/pokedex_domain/test/src/pokedex_listing_test.dart](../packages/pokedex_domain/test/src/pokedex_listing_test.dart)
 
@@ -110,6 +130,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **9. Pantallas**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
   - [packages/pokedex_domain/test/src/pokemon_detail_test.dart](../packages/pokedex_domain/test/src/pokemon_detail_test.dart)
 
 ### AC-D2
@@ -123,6 +144,9 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **7. Cubits**: pendiente
 
 - **9. Pantallas**: pendiente
+
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
 
 ### AC-D4
 
@@ -144,11 +168,17 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - **9. Pantallas**: pendiente
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+
 ### AC-O1
 
 - **7. Cubits**: pendiente
 
 - **9. Pantallas**: pendiente
+
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
 
 ### AC-O2
 
@@ -166,20 +196,28 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - **13. Web sin conexión**: pendiente
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
+
 ### AC-O5
 
-- **6. Datos**: pendiente
+- **6. Datos**: con test
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
 
 ### AC-O6
 
-- **6. Datos**: pendiente
+- **6. Datos**: con test
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_domain/test/src/pokedex_listing_test.dart](../packages/pokedex_domain/test/src/pokedex_listing_test.dart)
 
 ### AC-O7
 
-- **6. Datos**: pendiente
+- **6. Datos**: con test
+  - [packages/pokedex_data/test/drift/pokedex/migration_test.dart](../packages/pokedex_data/test/drift/pokedex/migration_test.dart)
 
 ### AC-O8
 
@@ -189,13 +227,15 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-O9
 
-- **6. Datos**: pendiente
+- **6. Datos**: con test
+  - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
 
 ### AC-O10
 
 - **7. Cubits**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
   - [packages/pokedex_domain/test/src/network_attempt_test.dart](../packages/pokedex_domain/test/src/network_attempt_test.dart)
 
 ### AC-O11
@@ -204,7 +244,9 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-O12
 
-- **6. Datos**: pendiente
+- **6. Datos**: con test
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
 
 ### AC-S1
 
@@ -314,7 +356,9 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-N1
 
-- **6. Datos**: pendiente
+- **6. Datos**: con test
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [packages/pokedex_data/test/src/poke_api_test.dart](../packages/pokedex_data/test/src/poke_api_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_domain/test/src/cancellation_signal_test.dart](../packages/pokedex_domain/test/src/cancellation_signal_test.dart)
@@ -324,6 +368,11 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **5. Dominio**: con test
   - [packages/pokedex_domain/test/src/pokedex_failure_test.dart](../packages/pokedex_domain/test/src/pokedex_failure_test.dart)
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [packages/pokedex_data/test/src/mappers_test.dart](../packages/pokedex_data/test/src/mappers_test.dart)
+  - [packages/pokedex_data/test/src/poke_api_test.dart](../packages/pokedex_data/test/src/poke_api_test.dart)
+
 ### AC-N3
 
 - **12. Plataforma**: pendiente
@@ -332,11 +381,17 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - **7. Cubits**: pendiente
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+
 ### AC-N5
 
 - **1. Andamiaje**: con test
   - [test/app/bootstrap_test.dart](../test/app/bootstrap_test.dart)
   - [test/app/error_reporting_test.dart](../test/app/error_reporting_test.dart)
+
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
 
 ### AC-E1
 
@@ -405,7 +460,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - **3. Harness de IA**: pendiente de verificación manual
 
-- **6. Datos**: pendiente
+- **6. Datos**: verificado a mano
 
 - **11. Golden de pantallas**: pendiente
 

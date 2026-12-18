@@ -54,8 +54,9 @@ final class ServerError extends PokedexFailure {
 /// The server answered with a success, but not with the content expected.
 ///
 /// It covers a body that is not valid JSON, a field that is missing or has
-/// another type, a resource URL without an id, a detail without types and a
-/// type name that `PokemonType` does not have.
+/// another type, a resource URL without an id, a detail without types, a
+/// type name that `PokemonType` does not have and a detail that is about
+/// another Pokémon than the one that was asked for.
 final class UnexpectedResponse extends PokedexFailure {
   /// Creates the failure of a response that could not be understood.
   const new();

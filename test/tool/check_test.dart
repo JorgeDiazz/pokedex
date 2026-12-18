@@ -5,7 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// Stands in for `flutter`, `dart` and `git`: writes down where and how it
 /// was called, and answers what `tool/check.sh` reads from them. A golden
 /// run ends with the code in the file `golden_exit` of its package, if any,
-/// and the traceability with the code in `traceability_exit`.
+/// and the traceability with the code in `traceability_exit`. Generating the
+/// test databases of drift writes the file `regenerated` of the package, if
+/// any, over the one that is versioned, and exporting its schema ends with
+/// the code in `schema_exit`.
 const _program = r'''
 #!/bin/sh
 name=$(basename "$0")
@@ -20,6 +23,12 @@ case "$name $*" in
     if [ -f golden_exit ]; then exit "$(cat golden_exit)"; fi ;;
   'dart run tool/traceability.dart'*)
     if [ -f traceability_exit ]; then exit "$(cat traceability_exit)"; fi ;;
+  'dart run drift_dev make-migrations')
+    if [ -f schema_exit ]; then exit "$(cat schema_exit)"; fi ;;
+  'dart run drift_dev schema generate'*)
+    if [ -f regenerated ]; then
+      cp regenerated test/drift/pokedex/generated/schema_v1.dart
+    fi ;;
 esac
 exit 0
 ''';
@@ -242,6 +251,72 @@ void main() {
             contains('tool/branch_name.dart'),
           ]),
         );
+      });
+    });
+
+    group('the test databases of drift', () {
+      const generation =
+          '/packages/pokedex_data/ dart run drift_dev schema generate '
+          '--data-classes --companions drift_schemas/pokedex '
+          'test/drift/pokedex/generated';
+
+      setUp(() {
+        const package = 'packages/pokedex_data';
+        write('$package/pubspec.yaml', 'name: pokedex_data\n');
+        write('$package/drift_schemas/pokedex/drift_schema_v1.json', '{}');
+        write('$package/test/drift/pokedex/generated/schema_v1.dart', 'old');
+      });
+
+      test('G-D4 are written again from the exported schemas, after the '
+          'rest of the generated code', () {
+        expectPassed(check(on: 'Linux'));
+
+        expect(
+          calls(),
+          containsAllInOrder([contains('build_runner build'), generation]),
+        );
+      });
+
+      test('G-D4 fail the check when they are not the ones that the '
+          'exported schemas give', () {
+        write('packages/pokedex_data/regenerated', 'new');
+
+        final result = check(on: 'Linux');
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('generated code was out of date'));
+        expect(testRuns(), isEmpty);
+      });
+
+      test('G-D4 are written only after the exported schema was compared '
+          'with the tables', () {
+        expectPassed(check(on: 'Linux'));
+
+        expect(
+          calls(),
+          containsAllInOrder([
+            '/packages/pokedex_data/ dart run drift_dev make-migrations',
+            generation,
+          ]),
+        );
+      });
+
+      test('G-D4 fail the check when the exported schema is not the one '
+          'that the tables give', () {
+        write('packages/pokedex_data/schema_exit', '255');
+
+        final result = check(on: 'Linux');
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('exported schema'));
+        expect(calls(), isNot(contains(generation)));
+        expect(testRuns(), isEmpty);
+      });
+
+      test('G-D4 are not written with --quick', () {
+        expectPassed(check(option: '--quick'));
+
+        expect(calls(), isNot(contains(contains('drift_dev'))));
       });
     });
 

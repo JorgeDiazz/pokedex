@@ -1,0 +1,87 @@
+{
+  "count": 1351,
+  "next": "https://pokeapi.co/api/v2/pokemon?offset=1040&limit=20",
+  "previous": "https://pokeapi.co/api/v2/pokemon?offset=1000&limit=20",
+  "results": [
+    {
+      "name": "raging-bolt",
+      "url": "https://pokeapi.co/api/v2/pokemon/1021/"
+    },
+    {
+      "name": "iron-boulder",
+      "url": "https://pokeapi.co/api/v2/pokemon/1022/"
+    },
+    {
+      "name": "iron-crown",
+      "url": "https://pokeapi.co/api/v2/pokemon/1023/"
+    },
+    {
+      "name": "terapagos",
+      "url": "https://pokeapi.co/api/v2/pokemon/1024/"
+    },
+    {
+      "name": "pecharunt",
+      "url": "https://pokeapi.co/api/v2/pokemon/1025/"
+    },
+    {
+      "name": "deoxys-attack",
+      "url": "https://pokeapi.co/api/v2/pokemon/10001/"
+    },
+    {
+      "name": "deoxys-defense",
+      "url": "https://pokeapi.co/api/v2/pokemon/10002/"
+    },
+    {
+      "name": "deoxys-speed",
+      "url": "https://pokeapi.co/api/v2/pokemon/10003/"
+    },
+    {
+      "name": "wormadam-sandy",
+      "url": "https://pokeapi.co/api/v2/pokemon/10004/"
+    },
+    {
+      "name": "wormadam-trash",
+      "url": "https://pokeapi.co/api/v2/pokemon/10005/"
+    },
+    {
+      "name": "shaymin-sky",
+      "url": "https://pokeapi.co/api/v2/pokemon/10006/"
+    },
+    {
+      "name": "giratina-origin",
+      "url": "https://pokeapi.co/api/v2/pokemon/10007/"
+    },
+    {
+      "name": "rotom-heat",
+      "url": "https://pokeapi.co/api/v2/pokemon/10008/"
+    },
+    {
+      "name": "rotom-wash",
+      "url": "https://pokeapi.co/api/v2/pokemon/10009/"
+    },
+    {
+      "name": "rotom-frost",
+      "url": "https://pokeapi.co/api/v2/pokemon/10010/"
+    },
+    {
+      "name": "rotom-fan",
+      "url": "https://pokeapi.co/api/v2/pokemon/10011/"
+    },
+    {
+      "name": "rotom-mow",
+      "url": "https://pokeapi.co/api/v2/pokemon/10012/"
+    },
+    {
+      "name": "castform-sunny",
+      "url": "https://pokeapi.co/api/v2/pokemon/10013/"
+    },
+    {
+      "name": "castform-rainy",
+      "url": "https://pokeapi.co/api/v2/pokemon/10014/"
+    },
+    {
+      "name": "castform-snowy",
+      "url": "https://pokeapi.co/api/v2/pokemon/10015/"
+    }
+  ]
+}

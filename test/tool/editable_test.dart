@@ -19,6 +19,19 @@ void main() {
         'flutter test --update-goldens --tags golden',
       ),
       ('docs/traceability.md', 'dart run tool/traceability.dart'),
+      (
+        '/repo/packages/pokedex_data/drift_schemas/pokedex/drift_schema_v1.json',
+        'dart run drift_dev make-migrations',
+      ),
+      (
+        'packages/pokedex_data/test/drift/pokedex/generated/schema_v1.dart',
+        'dart run drift_dev schema generate --data-classes --companions '
+            'drift_schemas/pokedex test/drift/pokedex/generated',
+      ),
+      (
+        '/repo/packages/pokedex_data/test/drift/pokedex/generated/schema.dart',
+        'dart run drift_dev schema generate',
+      ),
     ]) {
       test('AC-H3 refuses $path and names the command that writes it', () {
         final result = editable(path);
@@ -85,6 +98,9 @@ void main() {
       '/repo/packages/app_ui/test/src/app_theme_golden_test.dart',
       'docs/manual-checklist.md',
       'test/goldens_test.dart',
+      'packages/pokedex_data/test/drift/pokedex/migration_test.dart',
+      'packages/pokedex_data/build.yaml',
+      'packages/pokedex_data/test/fixtures/pokemon_1.json',
     ]) {
       test('AC-H3 accepts $path, which is written by hand', () {
         final result = editable(path);

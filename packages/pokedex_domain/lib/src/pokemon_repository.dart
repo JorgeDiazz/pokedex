@@ -55,8 +55,13 @@ import 'package:pokedex_domain/src/pokemon_detail.dart';
 ///
 /// The streams of this contract emit no errors. A request that fails shows
 /// only in the future of the call that waited for it and in
-/// [networkAttempts]. An error of the database is a bug: it goes to the
-/// error reporter (AC-N5) and is not an event that a listener handles.
+/// [networkAttempts].
+///
+/// An error of the database is a bug, and is not a [PokedexFailure]. From a
+/// stream it goes to the error reporter (AC-N5) and is not an event that a
+/// listener handles. From [refresh] and from an `ensure` of something absent
+/// it propagates as it is, through the future of the call, and the request
+/// of that call emits nothing in [networkAttempts].
 ///
 /// The repository never asks the system whether there is a connection: a
 /// call that needs a request always makes it (AC-N4).
@@ -120,7 +125,8 @@ abstract interface class PokemonRepository {
   /// Every call returns a new stream for a single listener. When listened
   /// to, it emits the saved detail, or `null` when there is none, and then
   /// emits again every time that detail is written or replaced. A stale
-  /// detail is emitted like a fresh one.
+  /// detail is emitted like a fresh one, and two details in a row may be
+  /// equal.
   ///
   /// A detail is emitted only after it is written (G-D7). The stream emits
   /// no errors and does not close: the listener cancels its subscription.

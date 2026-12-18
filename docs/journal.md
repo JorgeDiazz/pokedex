@@ -204,6 +204,16 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 100 | En Hosting real, un archivo con huella que no existe responde 404 sin caché | El emulador lo marcaba como inmutable y era la duda que quedaba abierta. Abierta en `/pokemon/25`, la página queda aislada entre orígenes, que es lo que la base de datos local necesita en Web | Agente | [0004](decisions/0004-offline-on-web.md), AC-E6 |
 | 101 | Una rama no puede obtener la identidad | Un flujo de prueba en una rama pidió un token y Google lo rechazó por la condición del proveedor. Es la comprobación de lo que encontró la primera revisión (fila 75) | Agente | [0007](decisions/0007-toolchain-and-testing.md), AC-E12 |
 
+## 18 de diciembre de 2026: datos
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 102 | Las fechas se guardan en milisegundos y el total de la API, en una fila propia | Con precisión de un segundo, dos escrituras en el mismo segundo descolocaban el total y el orden en que sale una imagen del almacén | Agente revisor | [0003](decisions/0003-cache-policy.md), AC-O12 |
+| 103 | En Web las peticiones a la API no pasan por la caché HTTP del navegador | PokéAPI declara 24 horas de caché: el navegador podía responder un "actualizar" sin tocar la red, y eso se reportaba como una petición que llegó, incluso sin conexión. La base local es la única caché. El cliente que lo evita se arma en el bloque de plataforma y se comprueba en Chrome | Lo encontró el agente revisor. Lo decidió el agente | [0003](decisions/0003-cache-policy.md), AC-L14 |
+| 104 | Un detalle cuya respuesta trae otro id es una respuesta inesperada y no se guarda | Se guardaba bajo el id de la respuesta, y el detalle pedido quedaba vacío para siempre | Agente revisor | AC-N2 |
+| 105 | La verificación compara el esquema exportado con las tablas del código | Un cambio hecho a mano en el archivo exportado dejaba todos los pasos en verde | Agente revisor | G-D4 |
+| 106 | Cada resultado de red dice cuándo empezó su petición, y el aviso de conexión ignora el fallo de una petición que salió antes de que volviera la red | Tres revisiones de los Cubits seguían encontrando secuencias con el aviso de "sin conexión" atascado, y todas compartían esa causa. Corregirlo en cada Cubit y para cada tipo de petición no terminaba | Agente | [0005](decisions/0005-state-with-cubit.md), AC-O10 |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

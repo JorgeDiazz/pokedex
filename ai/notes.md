@@ -176,3 +176,23 @@ El diseño sí aguantó veinte artefactos hostiles: la vista previa no ejecuta n
 **Decidí yo**
 
 - Dar el permiso para crear esa identidad en mi proyecto de Firebase.
+
+### Datos, 18 de diciembre de 2026
+
+**Delegué**
+
+- Construir el cliente de PokéAPI, la base de datos local y el repositorio, a partir del contrato del dominio y sin poder cambiarlo.
+- Dos revisiones independientes. La primera contrastó el código frase por frase con el contrato y sembró 33 mutaciones; la segunda revisó las correcciones y siguió al pie de la letra las dos skills que deja el bloque.
+
+**Lo que encontraron**
+
+- Ningún comportamiento incorrecto, pero sí tests que pasaban con el código roto: quitar la señal de cancelación dejaba todos en verde, solo veinte segundos más lentos.
+- En Web, el navegador podía responder un "actualizar" desde su propia caché sin tocar la red.
+- Las fechas con precisión de un segundo descolocaban el total cuando dos escrituras caían en el mismo segundo.
+- Un detalle que llegaba con otro id se guardaba bajo ese id.
+- Nada comparaba el esquema exportado con el código.
+- La skill de añadir un modelo de API, seguida al pie de la letra, dejaba todo en verde mientras la base descartaba el campo nuevo.
+
+**Cambio de contrato que salió de las revisiones de los Cubits**
+
+Cada resultado de red dice ahora cuándo empezó su petición. Está en la bitácora, fila 106.

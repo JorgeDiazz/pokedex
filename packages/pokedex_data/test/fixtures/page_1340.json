@@ -1,0 +1,51 @@
+{
+  "count": 1351,
+  "next": null,
+  "previous": "https://pokeapi.co/api/v2/pokemon?offset=1320&limit=20",
+  "results": [
+    {
+      "name": "golisopod-mega",
+      "url": "https://pokeapi.co/api/v2/pokemon/10316/"
+    },
+    {
+      "name": "magearna-mega",
+      "url": "https://pokeapi.co/api/v2/pokemon/10317/"
+    },
+    {
+      "name": "magearna-original-mega",
+      "url": "https://pokeapi.co/api/v2/pokemon/10318/"
+    },
+    {
+      "name": "zeraora-mega",
+      "url": "https://pokeapi.co/api/v2/pokemon/10319/"
+    },
+    {
+      "name": "scovillain-mega",
+      "url": "https://pokeapi.co/api/v2/pokemon/10320/"
+    },
+    {
+      "name": "glimmora-mega",
+      "url": "https://pokeapi.co/api/v2/pokemon/10321/"
+    },
+    {
+      "name": "tatsugiri-curly-mega",
+      "url": "https://pokeapi.co/api/v2/pokemon/10322/"
+    },
+    {
+      "name": "tatsugiri-droopy-mega",
+      "url": "https://pokeapi.co/api/v2/pokemon/10323/"
+    },
+    {
+      "name": "tatsugiri-stretchy-mega",
+      "url": "https://pokeapi.co/api/v2/pokemon/10324/"
+    },
+    {
+      "name": "baxcalibur-mega",
+      "url": "https://pokeapi.co/api/v2/pokemon/10325/"
+    },
+    {
+      "name": "meowstic-female-mega",
+      "url": "https://pokeapi.co/api/v2/pokemon/10326/"
+    }
+  ]
+}
