@@ -176,15 +176,46 @@ void main() {
     test('AC-H5 fails a criterion of a closed block without any evidence', () {
       final failures = run(
         tests: {
-          'test/list_test.dart': {'AC-L1'},
+          'test/list_test.dart': {'AC-L2'},
         },
       ).failures;
 
       expect(
         failures.single,
         equals(
-          'AC-L2 is in the closed block "1. List" and has neither a test '
-          'nor an entry in docs/manual-checklist.md',
+          'AC-L1 has neither a test nor an entry in '
+          'docs/manual-checklist.md, and its last block, "1. List", is closed',
+        ),
+      );
+    });
+
+    test('AC-H5 a criterion of two blocks waits for the last one to close', () {
+      final result = run(
+        tests: {
+          'test/list_test.dart': {'AC-L1'},
+        },
+      );
+
+      expect(result.failures, isEmpty);
+      expect(
+        result.matrix,
+        contains('| AC-L2 | 1. List<br>2. Detail | Pendiente | | |'),
+      );
+    });
+
+    test('AC-H5 fails a criterion of two blocks once the last one closes', () {
+      final failures = run(
+        tests: {
+          'test/list_test.dart': {'AC-L1', 'AC-D1'},
+        },
+        plan: _plan.replaceFirst('AC-D1, AC-L2 | |', 'AC-D1, AC-L2 | 2 h |'),
+      ).failures;
+
+      expect(
+        failures.single,
+        equals(
+          'AC-L2 has neither a test nor an entry in '
+          'docs/manual-checklist.md, and its last block, "2. Detail", is closed',
         ),
       );
     });
