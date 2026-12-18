@@ -85,11 +85,11 @@ CI sigue sin llamar a otra cosa que `tool/check.sh` (G-P1). En un Mac, `tool/che
 
 **Hosting.** `firebase.json` publica `build/web` con tres reglas:
 
-- Toda ruta que no sea un archivo del build se responde con `index.html`, para que recargar una URL de detalle funcione (AC-E6).
+- Toda ruta sin extensión se responde con `index.html`, para que recargar una URL de detalle funcione (AC-E6). Un archivo que no existe es un 404: si se respondiera con la app, el navegador la guardaría un año bajo el nombre de un archivo con huella.
 - Toda respuesta lleva las dos cabeceras de aislamiento de origen que pide la base de datos ([0003](0003-cache-policy.md)).
 - Toda respuesta se revalida en cada carga, salvo los archivos cuyo nombre lleva una huella de contenido, que se guardan un año como inmutables. La regla reconoce la huella en el nombre y no la carpeta: un archivo sin huella, como el motor gráfico, nunca queda inmutable.
 
-`tool/check_hosting.sh` comprueba las tres contra una URL: pide un enlace profundo y cada archivo que lista el manifiesto del build. Los dos flujos de despliegue lo corren contra lo que acaban de publicar, y sirve igual contra el emulador de Hosting.
+`tool/check_hosting.sh` comprueba las tres contra una URL: pide la raíz, un enlace profundo, cada archivo que lista el manifiesto del build y un archivo que no existe. Los dos flujos de despliegue lo corren contra lo que acaban de publicar, y sirve igual contra el emulador de Hosting.
 
 **Flujos.** Las acciones van fijadas por commit, con su versión en un comentario.
 
@@ -142,8 +142,8 @@ En local, el 18 de diciembre de 2026, al pasar CI a Linux:
 En local y sin publicar nada, el 18 de diciembre de 2026, al montar la entrega:
 
 - **El build de Web con `--wasm`, `--no-web-resources-cdn` y `--web-content-hash` compila** con todas las dependencias del andamiaje. Produce la variante de WebAssembly y la de JavaScript. De sus 34 archivos, llevan huella en el nombre los de entrada y los recursos; no la llevan `index.html`, `flutter_bootstrap.js` ni el motor gráfico.
-- **El emulador de Firebase Hosting sirve lo configurado.** `/pokemon/25` responde 200 con `index.html`. Las dos cabeceras de aislamiento llegan en todas las rutas. `index.html`, `flutter_bootstrap.js` y el motor gráfico llegan con `Cache-Control: no-cache`, y los archivos con huella con `public, max-age=31536000, immutable`. Cuando dos reglas de cabeceras coinciden, gana la última.
-- **`tool/check_hosting.sh` detecta una configuración rota.** Pasa contra el emulador y falla contra otro que no envía una de las cabeceras y marca todo como inmutable.
+- **El emulador de Firebase Hosting sirve lo configurado.** `/` y `/pokemon/25` responden 200 con `index.html`, y un archivo que no existe, 404. Las dos cabeceras de aislamiento llegan en todas las rutas. `index.html`, `flutter_bootstrap.js` y el motor gráfico llegan con `Cache-Control: no-cache`, y los archivos con huella con `public, max-age=31536000, immutable`. Cuando dos reglas de cabeceras coinciden, gana la última.
+- **`tool/check_hosting.sh` detecta una configuración rota.** Pasa contra el emulador y falla contra otros cuatro, cada uno con un fallo sembrado: sin una de las cabeceras y con todo inmutable, sin las cabeceras solo en la raíz, con el manifiesto vacío y con la reescritura de todas las rutas.
 - **El APK de release compila con JDK 17** y sale firmado con la llave de depuración: su certificado es `CN=Android Debug`.
 - **Los flujos pasan `actionlint` 1.7.12** y un analizador de YAML. Las versiones de las acciones son las últimas publicadas a esa fecha.
 - **Los roles mínimos** salen de la documentación de Firebase y de la acción de despliegue, citadas en la tabla de roles. El código de la CLI anota para qué sirve cada uno de los tres que se omiten, y muestra que el de Authentication solo deja un aviso si falta.
@@ -155,7 +155,7 @@ En local y sin publicar nada, el 18 de diciembre de 2026, al montar la entrega:
 - Que la organización de Google de la cuenta permita la federación de identidad. Se sabe al correr `tool/setup_deploy_identity.sh`: si una política de la organización lo impide, falla al crear el proveedor.
 - Los tres flujos corriendo en GitHub, que no se pueden probar sin publicar. El primer pull request con la identidad creada estrena la vista previa, el primer cambio de `main` el sitio y la primera etiqueta el APK.
 - Que Firebase Hosting, ya desplegado, aplique las cabeceras como su emulador. `tool/check_hosting.sh` lo comprueba en cada despliegue.
-- Si la reescritura debe dejar fuera las rutas que parecen archivos. Hoy un archivo con huella que ya no existe se responde con `index.html` y con la caché de un año; visto en el emulador. Le puede pasar a una pestaña que sigue abierta durante un despliegue y pide un archivo de la versión anterior.
+- Que el 404 de un archivo con huella que ya no existe no llegue como inmutable. El emulador lo marca así, porque aplica las cabeceras por la ruta pedida. Se confirma en la primera vista previa real: `tool/check_hosting.sh` avisa si pasa.
 - Cómo entran los pull requests de Dependabot: el cuerpo de sus commits lo escribe Dependabot, no sigue el estándar del proyecto (G-P4) y no se puede configurar.
 
 ## Qué sacrificamos
