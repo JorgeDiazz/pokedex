@@ -41,6 +41,11 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Firebase: the deploy cache, and the short-lived credentials that the
+# keyless authentication leaves in the workspace of a workflow
+.firebase/
+gha-creds-*.json
+
 # Test output
 coverage/
 mutation-test-report/

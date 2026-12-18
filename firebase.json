@@ -1,0 +1,26 @@
+{
+  "hosting": {
+    "public": "build/web",
+    "ignore": ["**/.*"],
+    "rewrites": [{ "regex": ".*", "destination": "/index.html" }],
+    "headers": [
+      {
+        "regex": ".*",
+        "headers": [
+          { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
+          { "key": "Cross-Origin-Embedder-Policy", "value": "require-corp" },
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
+        "regex": "^.*\\.[0-9a-f]{8}(\\.[a-z0-9]+)?$",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      }
+    ]
+  }
+}
