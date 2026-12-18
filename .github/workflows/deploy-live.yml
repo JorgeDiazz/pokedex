@@ -1,0 +1,84 @@
+name: Deploy live
+
+# Every change of the default branch is published to the live site (AC-E12).
+on:
+  push:
+    branches: [main]
+
+# A deploy is never cut halfway: the next one waits for it.
+concurrency:
+  group: deploy-live
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Require the deploy identity
+        if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER == '' || vars.GCP_SERVICE_ACCOUNT == ''
+        run: |
+          echo "::error title=The deploy identity is missing::The repository variables GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT are not set. An owner of the project creates them by running tool/setup_deploy_identity.sh once."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          # Flutter 3.50.3, pinned for the project in .fvmrc (G-P2).
+          flutter-version-file: .fvmrc
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      # The engine travels with the app and every file name that can carry a
+      # content hash does (0004). --wasm adds the WebAssembly build; browsers
+      # that cannot run it fall back to the JavaScript one.
+      - run: flutter build web --release --wasm --no-web-resources-cdn --web-content-hash
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web
+          path: build/web
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    name: Deploy to the live site
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The identity that publishes the site exists only in this job, which
+    # runs nothing the build downloaded: neither packages nor their hooks.
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # The checkout goes before the authentication, which leaves its
+      # short-lived credentials in the workspace.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
+          path: build/web
+      # Keyless: GitHub proves that this is the default branch of the
+      # repository and Google lends the deploy service account for the length
+      # of the job (0007).
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      # The project comes from .firebaserc and the hosting rules from
+      # firebase.json.
+      - uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0.12.0
+        with:
+          channelId: live
+          # Dependabot does not see this version: deploy-preview.yml has it
+          # too.
+          firebaseToolsVersion: 16.0.1
+      - name: Check what the live site serves
+        run: tool/check_hosting.sh "https://$(jq --raw-output .projects.default .firebaserc).web.app"

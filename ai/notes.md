@@ -145,3 +145,22 @@ Las reglas con las que se cerraron esos huecos las decidió el agente y están e
 - La columna del plan que dice dónde viven los tests no se validaba.
 - La verificación reescribía la matriz al encontrarla desactualizada y no corría los pasos siguientes.
 - A su propia definición le faltaba decir cómo sembrar un error para que llegue al paso que se quiere probar.
+
+### Entrega continua, segunda revisión, 18 de diciembre de 2026
+
+**Delegué**
+
+- Una segunda revisión independiente, después de corregir la primera, centrada en el flujo que publica las vistas previas y en el script que crea la identidad de despliegue.
+
+**Lo que encontró**
+
+- La identidad admitía cualquier flujo de `main` que pidiera credenciales, no solo los de despliegue.
+- El número de pull request aceptaba ceros a la izquierda, y con eso una rama podía crear vistas previas sin límite.
+- El script reutilizaba un grupo de identidades genérico y confiaba en todo lo que hubiera dentro.
+- Las comprobaciones de los archivos de configuración dejaban pasar un flujo sin permisos declarados.
+
+El diseño sí aguantó veinte artefactos hostiles: la vista previa no ejecuta nada de lo que llega del pull request.
+
+**Decidí yo**
+
+- Reemplazar en GitHub la rama del bloque por su historial corregido, en lugar de publicarlo con otro nombre.

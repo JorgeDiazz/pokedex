@@ -94,6 +94,14 @@ flutter analyze
 
 [[ "$mode" == --quick ]] && exit 0
 
+step 'Configuration files and scripts'
+# G-P12: no compiler reads the workflows, the Hosting configuration or the
+# scripts.
+dart run tool/config_files.dart || fail 'configuration files'
+for script in tool/*.sh; do
+  bash -n "$script" || fail "$script does not parse"
+done
+
 step 'Bloc lint'
 # bloc_lint skips every file whose absolute path goes through a hidden
 # directory, and agent worktrees live in one. There it lints a copy.

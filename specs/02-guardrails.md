@@ -71,6 +71,7 @@ Si un cambio contradice una regla o un [criterio de aceptación](01-acceptance.m
 | G-P9 | Toda decisión y todo cambio de rumbo queda escrito el mismo día: la decisión en `docs/decisions/` y el cambio, con su razón y quién lo decidió, en la [bitácora](../docs/journal.md) | Decisión de Jorge | Revisión al cerrar cada bloque de trabajo |
 | G-P10 | Las ramas se llaman `tipo/descripcion_corta`: el mismo tipo del commit, y una descripción en `snake_case` de tres palabras como máximo | P-8, estándar de Jorge | `tool/check.sh` revisa el nombre de la rama actual |
 | G-P11 | El commit que integra un pull request lleva como título el del pull request, en el mismo formato, seguido de su número | P-8 | Revisión del historial de `main` |
+| G-P12 | Los archivos que ningún compilador lee se validan: los JSON y los YAML del repositorio se pueden leer y los scripts de `tool/` tienen sintaxis válida. En los flujos y en las acciones propias, cada acción va fijada a un commit y ningún script interpola una expresión. Cada flujo declara sus permisos al inicio, y ninguno usa `pull_request_target` ni `write-all` | [0007](../docs/decisions/0007-toolchain-and-testing.md) | `tool/check.sh` corre `tool/config_files.dart`. Sus tests están en `test/tool/config_files_test.dart` |
 
 ## Harness de IA
 

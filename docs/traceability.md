@@ -358,7 +358,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-E6
 
-- **2. Entrega continua**: pendiente
+- **2. Entrega continua**: pendiente de verificación manual
 
 ### AC-E7
 
@@ -385,7 +385,9 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-E12
 
-- **2. Entrega continua**: pendiente
+- **2. Entrega continua**: con test y pendiente de verificación manual
+  - [test/tool/deploy_preview_test.dart](../test/tool/deploy_preview_test.dart)
+  - [test/tool/setup_deploy_identity_test.dart](../test/tool/setup_deploy_identity_test.dart)
 
 ### AC-E13
 

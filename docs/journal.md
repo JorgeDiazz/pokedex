@@ -187,6 +187,15 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 93 | La matriz ya no lleva totales, y dos ramas que prueban criterios distintos se integran sin conflicto. Deja atrás la fila 83 | Los totales cambiaban con cada rama y obligaban a integrar de una en una | Agente | [convenciones](conventions.md) |
 | 94 | La verificación ya no reescribe la matriz: si está desactualizada falla, dice cómo regenerarla y sigue con los pasos siguientes | Dejaba el árbol sucio y ocultaba lo que venía después. En mitad de una rama solo tiene que pasar la punta | Agente revisor del repositorio, en su primer uso | AC-H4, AC-H5 |
 
+## 18 de diciembre de 2026: segunda revisión de la entrega continua
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 95 | La identidad de despliegue admite solo los dos flujos de despliegue, además de exigir `main`, y vive en un grupo de identidades propio | La segunda revisión mostró que admitía cualquier flujo de `main` que pidiera credenciales, y que un grupo genérico confía en todo proveedor que tenga dentro | Agente revisor | [0007](decisions/0007-toolchain-and-testing.md), AC-E12 |
+| 96 | El script que crea la identidad comprueba, antes de cambiar nada, que quien lo corre administra el repositorio y cuántas cuentas pueden escribir. Con más de una y `main` sin proteger, se niega | Convierte en comprobación la condición con la que se decidió no proteger `main` (fila 77) | Agente | [0007](decisions/0007-toolchain-and-testing.md), G-P7 |
+| 97 | El número de pull request que llega con lo compilado pasa tres filtros antes de publicar una vista previa: sin ceros a la izquierda, entre los pull requests de esa corrida y en el commit que se compiló | `005` se resolvía como el pull request 5, y una rama podía crear vistas previas sin límite | Agente revisor | AC-E12 |
+| 98 | Regla G-P12: los archivos que ningún compilador lee, como JSON, YAML, scripts y flujos de CI, se validan en la verificación | Con una acción sin fijar a un commit, con permisos totales o con YAML roto, la verificación seguía en verde | Agente revisor | G-P12 |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

@@ -112,5 +112,82 @@ void main() {
         equals(['"$trailer" is a trailer']),
       );
     });
+
+    group('of an update by Dependabot', () {
+      const bump = 'build: bump drift from 2.36.0 to 2.36.1';
+      const written = '''
+Bumps [drift](https://github.com/simolus3/drift) from 2.36.0 to 2.36.1.
+- [Release notes](https://github.com/simolus3/drift/releases)
+
+---
+updated-dependencies:
+- dependency-name: drift
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>''';
+
+      test('G-P4 rejects the body that Dependabot writes', () {
+        expect(problemsOf('$bump\n\n$written'), isNotEmpty);
+      });
+
+      test('G-P4 checks only the title when asked to', () {
+        expect(problemsOf('$bump\n\n$written', titleOnly: true), isEmpty);
+      });
+
+      test('G-P4 still rejects a title that breaks the standard', () {
+        final problems = problemsOf(
+          'Bump drift from 2.36.0 to 2.36.1\n\n$written',
+          titleOnly: true,
+        );
+
+        expect(problems, hasLength(1));
+        expect(problems.single, startsWith('the title is not'));
+      });
+    });
+  });
+
+  group('isDependabotUpdate', () {
+    test('G-P4 accepts Dependabot when it touches pubspec and lock files', () {
+      final update = isDependabotUpdate(
+        author: 'dependabot[bot]',
+        files: ['pubspec.yaml', 'pubspec.lock', 'packages/app_ui/pubspec.yaml'],
+      );
+
+      expect(update, isTrue);
+    });
+
+    test('G-P4 accepts Dependabot when it touches workflow files', () {
+      final update = isDependabotUpdate(
+        author: 'dependabot[bot]',
+        files: ['.github/workflows/ci.yml', '.github/workflows/release.yml'],
+      );
+
+      expect(update, isTrue);
+    });
+
+    test('G-P4 rejects another author on the same files', () {
+      final update = isDependabotUpdate(
+        author: 'Someone',
+        files: ['pubspec.yaml', 'pubspec.lock'],
+      );
+
+      expect(update, isFalse);
+    });
+
+    for (final file in [
+      'lib/main.dart',
+      'tool/check.sh',
+      '.github/dependabot.yml',
+      'docs/pubspec.yaml.md',
+    ]) {
+      test('G-P4 rejects Dependabot when it also touches $file', () {
+        final update = isDependabotUpdate(
+          author: 'dependabot[bot]',
+          files: ['pubspec.lock', file],
+        );
+
+        expect(update, isFalse);
+      });
+    }
   });
 }

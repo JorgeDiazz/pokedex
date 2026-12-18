@@ -1,0 +1,16 @@
+# Updates of the packages and of the actions arrive as pull requests (0007).
+# The prefixes are commit types of the project standard (G-P4).
+version: 2
+updates:
+  - package-ecosystem: pub
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
