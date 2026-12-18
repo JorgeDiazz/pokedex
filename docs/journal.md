@@ -177,6 +177,16 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 88 | El test de arquitectura del dominio pasó de prohibir librerías a permitir solo una lista | Con `drift` y `http` importados en el dominio, toda la verificación seguía en verde | Agente revisor | G-A1 |
 | 89 | Datos y Cubits se construyen en paralelo a partir del contrato, sin poder cambiarlo | Por eso el contrato se revisó antes, leído como lo lee quien tiene que implementarlo sin preguntar. Los doce puntos que la especificación dejaba abiertos quedaron escritos en la decisión | Agente | [0005](decisions/0005-state-with-cubit.md) |
 
+## 18 de diciembre de 2026: CI en Linux y trazabilidad por bloque
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 90 | CI corre la verificación en Linux. Los golden se comparan en macOS, en un flujo aparte que solo corre cuando un pull request puede cambiar una imagen | Ese día 4 de 12 corridas se cancelaron tras 15 minutos sin máquina macOS, dos de ellas en `main`. Solo los golden necesitan macOS. La primera corrida en Linux pasó en 2 min 23 s | Agente | [0007](decisions/0007-toolchain-and-testing.md), AC-E3, G-P1 |
+| 91 | La cobertura se mide sin los golden | Un golden comprueba cómo se ve algo, no cómo se comporta, y en Linux no corren | Agente | G-T3 |
+| 92 | La evidencia de un criterio se toma bloque por bloque: un test cuenta solo para el bloque en cuyo lugar vive, y una fila manual, para el bloque que nombra | Los tests del dominio marcaban como probados diez criterios de datos y de pantallas que todavía no existían, y esos bloques habrían podido cerrarse sin tests propios | Lo encontró el agente que construyó el dominio, primer usuario del harness. Lo decidió el agente | AC-H5, [plan](../specs/03-plan.md) |
+| 93 | La matriz ya no lleva totales, y dos ramas que prueban criterios distintos se integran sin conflicto. Deja atrás la fila 83 | Los totales cambiaban con cada rama y obligaban a integrar de una en una | Agente | [convenciones](conventions.md) |
+| 94 | La verificación ya no reescribe la matriz: si está desactualizada falla, dice cómo regenerarla y sigue con los pasos siguientes | Dejaba el árbol sucio y ocultaba lo que venía después. En mitad de una rama solo tiene que pasar la punta | Agente revisor del repositorio, en su primer uso | AC-H4, AC-H5 |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

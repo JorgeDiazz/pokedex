@@ -126,3 +126,22 @@ Sí fallaban como debían doce violaciones sembradas, entre ellas un criterio si
 **Decisiones del agente en este bloque**
 
 Las reglas con las que se cerraron esos huecos las decidió el agente y están en la bitácora, filas 85 a 89, y en la decisión 0005.
+
+### CI y trazabilidad, 18 de diciembre de 2026
+
+**Delegué**
+
+- Pasar la verificación de CI a Linux y dejar los golden en macOS.
+- Corregir la trazabilidad, y revisar esa corrección con el agente revisor que define el propio repositorio. Fue su primer uso.
+
+**Lo que encontró el primer agente que usó el harness**
+
+- Cualquier test que nombrara un criterio lo marcaba como probado. Los tests del dominio nombran diez criterios de datos y de pantallas por la parte pequeña que le toca a una regla de dominio, y la matriz los daba por cubiertos sin que existiera una pantalla.
+
+**Lo que encontró el revisor del repositorio**
+
+- Las filas de la lista manual contaban por criterio y no por bloque: una comprobación hecha para el bloque 3 daba por verificado el bloque 15.
+- Un test normal de pantalla podía cerrar el bloque de los golden, porque comparten carpeta.
+- La columna del plan que dice dónde viven los tests no se validaba.
+- La verificación reescribía la matriz al encontrarla desactualizada y no corría los pasos siguientes.
+- A su propia definición le faltaba decir cómo sembrar un error para que llegue al paso que se quiere probar.
