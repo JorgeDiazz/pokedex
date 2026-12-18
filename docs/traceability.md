@@ -36,19 +36,22 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-L5
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
 
 - **9. Pantallas**: pendiente
 
 ### AC-L6
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
 
 - **9. Pantallas**: pendiente
 
 ### AC-L7
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
 
 - **9. Pantallas**: pendiente
 
@@ -59,7 +62,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-L8
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
 
 - **9. Pantallas**: pendiente
 
@@ -68,19 +72,23 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-L9
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
 
 - **9. Pantallas**: pendiente
 
 ### AC-L10
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
+  - [test/pokedex/cubit/pokedex_state_test.dart](../test/pokedex/cubit/pokedex_state_test.dart)
 
 - **9. Pantallas**: pendiente
 
 ### AC-L11
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
 
 - **9. Pantallas**: pendiente
 
@@ -91,7 +99,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-L12
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
 
 - **9. Pantallas**: pendiente
 
@@ -105,7 +114,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-L14
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
 
 - **9. Pantallas**: pendiente
 
@@ -122,10 +132,13 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
   - [packages/pokedex_domain/test/src/pokedex_entry_test.dart](../packages/pokedex_domain/test/src/pokedex_entry_test.dart)
   - [packages/pokedex_domain/test/src/pokedex_listing_test.dart](../packages/pokedex_domain/test/src/pokedex_listing_test.dart)
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
 
 ### AC-D1
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
+  - [test/pokemon_detail/cubit/pokemon_detail_state_test.dart](../test/pokemon_detail/cubit/pokemon_detail_state_test.dart)
 
 - **9. Pantallas**: pendiente
 
@@ -135,13 +148,17 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-D2
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
+  - [test/pokemon_detail/cubit/pokemon_detail_state_test.dart](../test/pokemon_detail/cubit/pokemon_detail_state_test.dart)
 
 - **9. Pantallas**: pendiente
 
 ### AC-D3
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
+  - [test/pokemon_detail/cubit/pokemon_detail_state_test.dart](../test/pokemon_detail/cubit/pokemon_detail_state_test.dart)
 
 - **9. Pantallas**: pendiente
 
@@ -170,10 +187,14 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
+  - [test/pokemon_detail/cubit/pokemon_detail_state_test.dart](../test/pokemon_detail/cubit/pokemon_detail_state_test.dart)
 
 ### AC-O1
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/connection/cubit/connection_cubit_test.dart](../test/connection/cubit/connection_cubit_test.dart)
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
 
 - **9. Pantallas**: pendiente
 
@@ -182,11 +203,13 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-O2
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
 
 ### AC-O3
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
 
 - **9. Pantallas**: pendiente
 
@@ -213,6 +236,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_domain/test/src/pokedex_listing_test.dart](../packages/pokedex_domain/test/src/pokedex_listing_test.dart)
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
+  - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
 
 ### AC-O7
 
@@ -221,7 +246,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-O8
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
 
 - **9. Pantallas**: pendiente
 
@@ -232,7 +258,10 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-O10
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/connection/cubit/connection_cubit_test.dart](../test/connection/cubit/connection_cubit_test.dart)
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
+  - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
@@ -250,11 +279,17 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-S1
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
+  - [test/pokedex/cubit/pokedex_state_test.dart](../test/pokedex/cubit/pokedex_state_test.dart)
+  - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
 
 ### AC-S2
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/connection/cubit/connection_cubit_test.dart](../test/connection/cubit/connection_cubit_test.dart)
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
+  - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
 
 ### AC-R1
 
@@ -362,6 +397,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_domain/test/src/cancellation_signal_test.dart](../packages/pokedex_domain/test/src/cancellation_signal_test.dart)
+  - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
 
 ### AC-N2
 
@@ -379,7 +415,10 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-N4
 
-- **7. Cubits**: pendiente
+- **7. Cubits**: con test
+  - [test/connection/cubit/connection_cubit_test.dart](../test/connection/cubit/connection_cubit_test.dart)
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
+  - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
@@ -392,6 +431,9 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [test/connection/cubit/connection_cubit_test.dart](../test/connection/cubit/connection_cubit_test.dart)
+  - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
+  - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
 
 ### AC-E1
 

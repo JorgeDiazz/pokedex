@@ -20,6 +20,17 @@ final _spacingOrRadius = RegExp(
 );
 final _numericLiteral = RegExp(r'(?<![\w.])\d');
 
+/// Everything a Cubit may import: `package:bloc`, the domain and what gives
+/// its states value equality (AC-S2, G-A4).
+///
+/// The test of each Cubit checks its own folder against this list.
+const cubitImports = [
+  'dart:async',
+  'package:bloc/',
+  'package:equatable/',
+  'package:pokedex_domain/',
+];
+
 /// The hand-written Dart files under [directories] of [root].
 List<Source> sourcesIn(Directory root, List<String> directories) => [
   for (final directory in directories)

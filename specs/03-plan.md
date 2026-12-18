@@ -36,7 +36,7 @@ Anotar el tiempo real es lo que marca el bloque como cerrado para la comprobaci�
 |---|---|---|---|---|---|
 | 5. Dominio | `feat/domain` | Entidades, fallos tipados y contratos | AC-N2 | `packages/pokedex_domain/test/` |31 min: 17 de construcción y 14 de correcciones tras la revisión del contrato |
 | 6. Datos | `feat/data` | Cliente de PokéAPI con modelos generados, base de datos con esquema versionado y su test, repositorio, imágenes con tope. Al cerrar, las skills de añadir un modelo de API y de cambiar el esquema (AC-H2) | AC-L1, AC-L3, AC-L4, AC-O5 a AC-O7, AC-O9, AC-O12, AC-N1, AC-H2 | `packages/pokedex_data/test/` | 1 h 39 min: 43 min de construcción y 56 min de correcciones, 38 tras la primera revisión, con el cambio del contrato a intentos de red, y 18 tras la segunda |
-| 7. Cubits | `feat/cubits` | Listado, detalle y conexión. Actualizar y regreso de la red | AC-L5 a AC-L12, AC-L14, AC-D1 a AC-D3, AC-O1 a AC-O3, AC-O8, AC-O10, AC-S1, AC-S2, AC-N4 | `test/pokedex/cubit/`, `test/pokemon_detail/cubit/`, `test/connection/cubit/` | |
+| 7. Cubits | `feat/cubits` | Listado, detalle y conexión. Actualizar y regreso de la red | AC-L5 a AC-L12, AC-L14, AC-D1 a AC-D3, AC-O1 a AC-O3, AC-O8, AC-O10, AC-S1, AC-S2, AC-N4 | `test/pokedex/cubit/`, `test/pokemon_detail/cubit/`, `test/connection/cubit/` | 1 h 30 min: 31 min de construcción y 59 min de correcciones, 16 tras la primera revisión, 27 tras la segunda, 11 tras la tercera y 5 de dos tests más tras la cuarta |
 
 ## Sábado 19: interfaz
 
