@@ -4,7 +4,7 @@ Generada por `tool/traceability.dart`. No se edita a mano: `tool/check.sh` la re
 
 Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los tests que lo nombran en su descripción (G-T2), con la [lista de verificación manual](manual-checklist.md) y con los bloques del [plan](../specs/03-plan.md). Un criterio necesita un test o una fila en la lista manual cuando se cierra el último bloque que lo cubre; hasta entonces sale como pendiente (AC-H5). Una fila de la lista manual cuenta como evidencia desde que existe, pero mientras nadie haya hecho la comprobación el criterio sale como pendiente de verificación manual, no como cubierto.
 
-De 84 criterios, 11 tienen test, 2 están verificados a mano, 5 están pendientes de verificación manual, 66 están pendientes y a 0 les falta evidencia.
+De 84 criterios, 12 tienen test, 2 están verificados a mano, 4 están pendientes de verificación manual, 66 están pendientes y a 0 les falta evidencia.
 
 | Criterio | Bloque | Estado | Tests | Manual |
 |---|---|---|---|---|
@@ -84,7 +84,7 @@ De 84 criterios, 11 tienen test, 2 están verificados a mano, 5 están pendiente
 | AC-E11 | 1. Andamiaje | Con test | [test/tool/coverage_gate_test.dart](../test/tool/coverage_gate_test.dart) | |
 | AC-E12 | 2. Entrega continua | Pendiente | | |
 | AC-E13 | 1. Andamiaje | Verificado a mano | | Verificado |
-| AC-H1 | 3. Harness de IA | Pendiente de verificación manual | | Pendiente |
+| AC-H1 | 3. Harness de IA | Con test | [test/tool/agent_instructions_test.dart](../test/tool/agent_instructions_test.dart) | Pendiente |
 | AC-H2 | 3. Harness de IA | Pendiente de verificación manual | | Pendiente |
 | AC-H3 | 3. Harness de IA | Con test | [test/harness/hooks_test.dart](../test/harness/hooks_test.dart)<br>[test/tool/editable_test.dart](../test/tool/editable_test.dart) | |
 | AC-H4 | 3. Harness de IA | Con test | [test/tool/review_copy_test.dart](../test/tool/review_copy_test.dart) | Pendiente |
