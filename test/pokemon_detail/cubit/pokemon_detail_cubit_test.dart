@@ -446,15 +446,69 @@ void main() {
       );
 
       blocTest<PokemonDetailCubit, PokemonDetailState>(
-        '0005 asks for nothing while the detail is on its way',
-        setUp: holdDetail,
+        'AC-O10 asks for the detail again when the connection came back '
+        'while it was on its way, and it then failed',
         build: buildCubit,
-        act: (cubit) {
-          unawaited(cubit.open());
+        act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
+          final request = holdDetail();
+          final opened = cubit.open();
+          monitor.statuses.add(ConnectionStatus.online);
+          expect(repository.ensuredIds, equals([_id]));
+          answerDetail();
+          request.completeError(const NoConnection());
+          await opened;
+          repository.details.add(_detail());
+        },
+        expect: () => [PokemonDetailLoaded(id: _id, detail: _detail())],
+        verify: (_) => expect(repository.ensuredIds, equals([_id, _id])),
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-O10 ensures the detail again when the connection came back '
+        'while it was on its way, and it then arrived',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
+          final request = holdDetail();
+          final opened = cubit.open();
+          monitor.statuses.add(ConnectionStatus.online);
+          answerDetail();
+          request.complete();
+          await opened;
+        },
+        expect: () => const <PokemonDetailState>[],
+        verify: (_) => expect(repository.ensuredIds, equals([_id, _id])),
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-O3 says that the detail needs a connection when asking again '
+        'fails too',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
+          final request = holdDetail();
+          final opened = cubit.open();
+          monitor.statuses.add(ConnectionStatus.online);
+          failDetail(const NoConnection());
+          request.completeError(const NoConnection());
+          await opened;
+        },
+        expect: () => const [PokemonDetailOffline(id: _id)],
+        verify: (_) => expect(repository.ensuredIds, equals([_id, _id])),
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-D3 asks for nothing and changes nothing in the not-found state',
+        build: buildCubit,
+        act: (cubit) async {
+          failDetail(const NotFound());
+          await cubit.open();
           monitor.statuses
             ..add(ConnectionStatus.offline)
             ..add(ConnectionStatus.online);
         },
+        expect: () => const [PokemonDetailNotFound(id: _id)],
         verify: (_) => expect(repository.ensuredIds, equals([_id])),
       );
     });
