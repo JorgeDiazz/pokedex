@@ -22,7 +22,7 @@ void main() {
         ),
       );
 
-      expect(l10n.localeName, equals('es'));
+      expect(l10n.underConstruction, equals('En construcción'));
     });
   });
 }

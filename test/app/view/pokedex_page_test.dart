@@ -5,27 +5,30 @@ import 'package:pokedex/l10n/l10n.dart';
 
 void main() {
   group(PokedexPage, () {
-    for (final locale in AppLocalizations.supportedLocales) {
-      testWidgets('G-U1 takes its title from the translations in $locale', (
+    const bodies = {'en': 'Under construction', 'es': 'En construcción'};
+
+    test('G-U1 the test knows the text of every supported language', () {
+      expect(
+        AppLocalizations.supportedLocales.map((it) => it.languageCode),
+        unorderedEquals(bodies.keys),
+      );
+    });
+
+    for (final MapEntry(key: language, value: body) in bodies.entries) {
+      testWidgets('G-U1 shows the texts of the translation to $language', (
         tester,
       ) async {
         await tester.pumpWidget(
           MaterialApp(
-            locale: locale,
+            locale: Locale(language),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const PokedexPage(),
           ),
         );
-        final l10n = tester.element(find.byType(PokedexPage)).l10n;
 
-        expect(
-          find.descendant(
-            of: find.byType(AppBar),
-            matching: find.text(l10n.appTitle),
-          ),
-          findsOneWidget,
-        );
+        expect(find.widgetWithText(AppBar, 'Pokédex'), findsOneWidget);
+        expect(find.text(body), findsOneWidget);
       });
     }
   });

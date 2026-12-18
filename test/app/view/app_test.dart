@@ -2,56 +2,50 @@ import 'package:app_ui/app_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/view/app.dart';
-import 'package:pokedex/app/view/pokedex_page.dart';
-import 'package:pokedex/l10n/l10n.dart';
 
 void main() {
   group(App, () {
-    Future<AppLocalizations> pumpAppIn(
-      WidgetTester tester,
-      Locale locale,
-    ) async {
+    Future<void> pumpAppIn(WidgetTester tester, Locale locale) async {
       tester.platformDispatcher.localesTestValue = [locale];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       // Not const on purpose: a const instance is canonicalized at compile
       // time, so its constructor would never run under coverage.
       // ignore: prefer_const_constructors
       await tester.pumpWidget(App());
-      return tester.element(find.byType(PokedexPage)).l10n;
     }
 
     testWidgets('AC-I1 shows the home in Spanish on a Spanish system', (
       tester,
     ) async {
-      final l10n = await pumpAppIn(tester, const Locale('es', 'CO'));
+      await pumpAppIn(tester, const Locale('es', 'CO'));
 
-      expect(l10n.localeName, equals('es'));
-      expect(find.text(l10n.underConstruction), findsOneWidget);
+      expect(find.text('En construcción'), findsOneWidget);
     });
 
     testWidgets('AC-I1 shows the home in English on an English system', (
       tester,
     ) async {
-      final l10n = await pumpAppIn(tester, const Locale('en', 'US'));
+      await pumpAppIn(tester, const Locale('en', 'US'));
 
-      expect(l10n.localeName, equals('en'));
-      expect(find.text(l10n.underConstruction), findsOneWidget);
+      expect(find.text('Under construction'), findsOneWidget);
     });
 
     testWidgets('AC-I1 falls back to English on an unsupported language', (
       tester,
     ) async {
-      final l10n = await pumpAppIn(tester, const Locale('fr', 'FR'));
+      await pumpAppIn(tester, const Locale('fr', 'FR'));
 
-      expect(l10n.localeName, equals('en'));
+      expect(find.text('Under construction'), findsOneWidget);
     });
 
-    testWidgets('AC-R7 names the app from the translations', (tester) async {
-      final l10n = await pumpAppIn(tester, const Locale('es'));
+    testWidgets('AC-R7 titles the browser tab with the name of the app', (
+      tester,
+    ) async {
+      await pumpAppIn(tester, const Locale('es'));
 
       final title = tester.widget<Title>(find.byType(Title).first);
 
-      expect(title.title, equals(l10n.appTitle));
+      expect(title.title, equals('Pokédex'));
     });
 
     testWidgets('AC-U1 follows the system with a light and a dark theme', (
