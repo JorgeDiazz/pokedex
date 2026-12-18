@@ -2,7 +2,7 @@
 
 Generada por `tool/traceability.dart`. No se edita a mano: `tool/check.sh` la regenera y falla si quedó desactualizada.
 
-Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los tests que lo nombran en su descripción (G-T2), con la [lista de verificación manual](manual-checklist.md) y con los bloques del [plan](../specs/03-plan.md). Un criterio de un bloque cerrado necesita un test o una entrada en la lista manual; los de bloques abiertos salen como pendientes (AC-H5).
+Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los tests que lo nombran en su descripción (G-T2), con la [lista de verificación manual](manual-checklist.md) y con los bloques del [plan](../specs/03-plan.md). Un criterio necesita un test o una fila en la lista manual cuando se cierra el último bloque que lo cubre; hasta entonces sale como pendiente (AC-H5).
 
 De 84 criterios, 11 tienen test, 7 están solo en la lista manual, 66 están pendientes y a 0 les falta evidencia.
 

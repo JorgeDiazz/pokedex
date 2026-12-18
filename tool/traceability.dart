@@ -8,9 +8,10 @@
 //     dart run tool/traceability.dart
 //
 // It fails when a test, the checklist or the plan names an ID that does not
-// exist, when no block covers a criterion, or when a criterion of a closed
-// block has neither a test nor an entry in the checklist. A block is closed
-// when the plan has its real time. The criteria of open blocks are pending.
+// exist, when no block covers a criterion, or when a criterion has neither a
+// test nor an entry in the checklist once every block that covers it is
+// closed. A block is closed when the plan has its real time. Until the last
+// block of a criterion closes, the criterion is pending.
 
 import 'dart:io';
 
@@ -125,21 +126,21 @@ Trace trace({
   final rows = <String>[];
   for (final id in criteria) {
     final covering = blocks.where((block) => block.criteria.contains(id));
-    final closed = covering.where((block) => block.closed).firstOrNull;
+    final open = covering.any((block) => !block.closed);
     final naming = files.where((file) => tests[file]!.contains(id));
     final state = naming.isNotEmpty
         ? _tested
         : manual.contains(id)
         ? _manual
-        : closed == null
+        : open || covering.isEmpty
         ? _pending
         : _missing;
     if (covering.isEmpty) {
       failures.add('$id is in no block of the plan');
     } else if (state == _missing) {
       failures.add(
-        '$id is in the closed block "${closed!.name}" and has neither a '
-        'test nor an entry in docs/manual-checklist.md',
+        '$id has neither a test nor an entry in docs/manual-checklist.md, '
+        'and its last block, "${covering.last.name}", is closed',
       );
     }
     states.add(state);
@@ -165,7 +166,7 @@ Trace trace({
 
 Generada por `tool/traceability.dart`. No se edita a mano: `tool/check.sh` la regenera y falla si quedó desactualizada.
 
-Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los tests que lo nombran en su descripción (G-T2), con la [lista de verificación manual](manual-checklist.md) y con los bloques del [plan](../specs/03-plan.md). Un criterio de un bloque cerrado necesita un test o una entrada en la lista manual; los de bloques abiertos salen como pendientes (AC-H5).
+Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los tests que lo nombran en su descripción (G-T2), con la [lista de verificación manual](manual-checklist.md) y con los bloques del [plan](../specs/03-plan.md). Un criterio necesita un test o una fila en la lista manual cuando se cierra el último bloque que lo cubre; hasta entonces sale como pendiente (AC-H5).
 
 De ${criteria.length} criterios, ${count(_tested)} tienen test, ${count(_manual)} están solo en la lista manual, ${count(_pending)} están pendientes y a ${count(_missing)} les falta evidencia.
 
