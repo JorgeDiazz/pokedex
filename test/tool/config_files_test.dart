@@ -44,14 +44,14 @@ runs:
         problemsOf('.github/workflows/ci.yml', source);
 
     for (final file in ['firebase.json', '.firebaserc', '.fvmrc']) {
-      test('G-P1 accepts a $file that parses', () {
+      test('G-P12 accepts a $file that parses', () {
         expect(
           problemsOf(file, '{"hosting": {"public": "build/web"}}'),
           isEmpty,
         );
       });
 
-      test('G-P1 rejects a $file that does not parse', () {
+      test('G-P12 rejects a $file that does not parse', () {
         final problems = problemsOf(file, '{"hosting": {"public": }}');
 
         expect(problems, hasLength(1));
@@ -59,29 +59,29 @@ runs:
       });
     }
 
-    test('G-P1 accepts a YAML file that parses', () {
+    test('G-P12 accepts a YAML file that parses', () {
       expect(problemsOf('.github/dependabot.yml', 'version: 2'), isEmpty);
     });
 
-    test('G-P1 rejects a YAML file that does not parse', () {
+    test('G-P12 rejects a YAML file that does not parse', () {
       final problems = problemsOf('.github/dependabot.yml', 'updates: [pub');
 
       expect(problems, hasLength(1));
       expect(problems.single, startsWith('it is not valid YAML'));
     });
 
-    test('G-P1 rejects a workflow that does not parse', () {
+    test('G-P12 rejects a workflow that does not parse', () {
       final problems = problemsOfWorkflow('jobs:\n  check:\n steps: [');
 
       expect(problems, hasLength(1));
       expect(problems.single, startsWith('it is not valid YAML'));
     });
 
-    test('G-P1 accepts a workflow whose actions are pinned to a commit', () {
+    test('G-P12 accepts a workflow whose actions are pinned to a commit', () {
       expect(problemsOfWorkflow(workflow()), isEmpty);
     });
 
-    test('G-P1 accepts an action that lives in the repository', () {
+    test('G-P12 accepts an action that lives in the repository', () {
       final source = workflow(action: './.github/actions/build');
 
       expect(problemsOfWorkflow(source), isEmpty);
@@ -93,37 +93,40 @@ runs:
       'actions/checkout@3d3c42e',
       'actions/checkout',
     ]) {
-      test('G-P1 rejects $action, which is not pinned to a commit', () {
+      test('G-P12 rejects $action, which is not pinned to a commit', () {
         final problems = problemsOfWorkflow(workflow(action: action));
 
         expect(problems, equals(['$action is not pinned to a commit']));
       });
     }
 
-    test('G-P1 rejects a reusable workflow that is not pinned to a commit', () {
-      const reusable = 'octo/workflows/.github/workflows/build.yml@main';
-      const source =
-          'on: push\npermissions: {}\njobs:\n  build:\n    uses: $reusable\n';
+    test(
+      'G-P12 rejects a reusable workflow that is not pinned to a commit',
+      () {
+        const reusable = 'octo/workflows/.github/workflows/build.yml@main';
+        const source =
+            'on: push\npermissions: {}\njobs:\n  build:\n    uses: $reusable\n';
 
-      expect(
-        problemsOfWorkflow(source),
-        equals(['$reusable is not pinned to a commit']),
-      );
-    });
+        expect(
+          problemsOfWorkflow(source),
+          equals(['$reusable is not pinned to a commit']),
+        );
+      },
+    );
 
     for (final (shape, on) in [
       ('a name', 'on: pull_request_target'),
       ('a list', 'on: [push, pull_request_target]'),
       ('a map', 'on:\n  pull_request_target:\n    types: [opened]'),
     ]) {
-      test('G-P1 rejects pull_request_target when "on" is $shape', () {
+      test('G-P12 rejects pull_request_target when "on" is $shape', () {
         final problems = problemsOfWorkflow(workflow(on: on));
 
         expect(problems, equals(['it runs on pull_request_target']));
       });
     }
 
-    test('G-P1 rejects a workflow that gives itself every permission', () {
+    test('G-P12 rejects a workflow that gives itself every permission', () {
       final source = workflow(permissions: 'permissions: write-all');
 
       expect(
@@ -132,7 +135,7 @@ runs:
       );
     });
 
-    test('G-P1 rejects a job that gives itself every permission', () {
+    test('G-P12 rejects a job that gives itself every permission', () {
       const source = '''
 on: push
 permissions: {}
@@ -148,7 +151,7 @@ jobs:
       );
     });
 
-    test('G-P1 rejects a workflow that does not set its permissions', () {
+    test('G-P12 rejects a workflow that does not set its permissions', () {
       final source = workflow(permissions: '');
 
       expect(
@@ -157,7 +160,7 @@ jobs:
       );
     });
 
-    test('G-P1 rejects a workflow that sets permissions only in a job', () {
+    test('G-P12 rejects a workflow that sets permissions only in a job', () {
       const source = '''
 on: push
 jobs:
@@ -179,7 +182,7 @@ jobs:
       r'${{ github.head_ref }}',
       r'${{ steps.build.outputs.number }}',
     ]) {
-      test('G-P1 rejects $expression inside a run script', () {
+      test('G-P12 rejects $expression inside a run script', () {
         final source = workflow(script: 'echo "$expression"');
 
         expect(
@@ -191,18 +194,18 @@ jobs:
       });
     }
 
-    test('G-P1 accepts an expression that reaches a script through env', () {
+    test('G-P12 accepts an expression that reaches a script through env', () {
       expect(problemsOfWorkflow(workflow(script: r'echo "$TITLE"')), isEmpty);
     });
 
     group('of an action of the repository', () {
       const path = '.github/actions/build/action.yml';
 
-      test('G-P1 accepts one whose actions are pinned to a commit', () {
+      test('G-P12 accepts one whose actions are pinned to a commit', () {
         expect(problemsOf(path, composite()), isEmpty);
       });
 
-      test('G-P1 rejects an action in it that is not pinned to a commit', () {
+      test('G-P12 rejects an action in it that is not pinned to a commit', () {
         final source = composite(action: 'actions/cache@v4');
 
         expect(
@@ -211,7 +214,7 @@ jobs:
         );
       });
 
-      test('G-P1 rejects an expression inside one of its run scripts', () {
+      test('G-P12 rejects an expression inside one of its run scripts', () {
         const input = r'${{ inputs.name }}';
 
         expect(
@@ -221,7 +224,7 @@ jobs:
       });
     });
 
-    test('G-P1 applies the rules of GitHub only under .github/', () {
+    test('G-P12 applies the rules of GitHub only under .github/', () {
       const source = 'permissions: write-all\nuses: actions/checkout@main';
 
       expect(problemsOf('pubspec.yaml', source), isEmpty);
