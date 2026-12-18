@@ -77,10 +77,15 @@ class PokedexCubit extends Cubit<PokedexState> {
   /// after a page failed (AC-L10) and at the end of the list (AC-L11), so
   /// the screen can call it every time it nears its end or is not full
   /// (AC-L12).
+  ///
+  /// It does nothing either while the stream has not delivered every page
+  /// asked for: the request of a page can end before its entries arrive,
+  /// and until they do nobody knows whether another page follows (AC-L11).
   Future<void> loadNextPage() async {
     if (state.status != PokedexStatus.success ||
         state.pageFailure != null ||
-        state.hasReachedEnd) {
+        state.hasReachedEnd ||
+        state.entries.length < state.pageCount * pokedexPageSize) {
       return;
     }
     await _ensureFrom(state.pageCount, pageCount: state.pageCount + 1);
