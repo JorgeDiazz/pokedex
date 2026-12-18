@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "appTitle": "Pokédex",
+  "@appTitle": {
+    "description": "Name of the app, shown as the home screen title and as the browser tab title."
+  },
+  "underConstruction": "Under construction",
+  "@underConstruction": {
+    "description": "Body of the placeholder home screen while the Pokédex is being built."
+  }
+}

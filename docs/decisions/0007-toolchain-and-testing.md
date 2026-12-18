@@ -17,7 +17,7 @@ Versiones verificadas en pub.dev el 17 de diciembre de 2026.
 | Lints | `very_good_analysis` 11 y `bloc_lint` | Reglas estrictas y convenciones de bloc comprobadas por máquina |
 | HTTP | `http` 1.7 | Cliente oficial, intercambiable y con cancelación de peticiones. Un solo cliente propio lo envuelve |
 | Verificación | `tool/check.sh` | Un solo comando para personas, agentes y CI (G-P1) |
-| Cobertura | `very_good test`, con mínimo por paquete | Entiende el workspace y excluye lo generado (AC-E11) |
+| Cobertura | Un script propio, `tool/coverage_gate.dart`, sobre los reportes que dejan `flutter test` y `dart test` | Aplica un mínimo por paquete y otro por archivo, con una lista explícita de lo que no cuenta (AC-E11). `very_good test` no puede hacer ninguna de las dos cosas en una corrida; ver "Verificado" |
 
 Dependencias previstas:
 
@@ -26,6 +26,8 @@ Dependencias previstas:
 - **Sistema de diseño:** Flutter y `material_ui`, el paquete donde vive Material desde Flutter 3.47. El import antiguo está obsoleto (G-U5).
 - **App:** `material_ui`, `bloc` para los Cubits, `flutter_bloc` para las pantallas, `go_router`, `drift_flutter` y `connectivity_plus`. Las dos últimas son plugins y solo se usan en `lib/app/`.
 - **Desarrollo:** `build_runner`, `json_serializable`, `drift_dev`, `go_router_builder`, `bloc_test`, `alchemist`, `integration_test`.
+
+El andamiaje añadió las que esta lista no nombraba: `flutter_localizations` e `intl`, que `gen-l10n` exige en la app; y, de desarrollo, `very_good_analysis`, `bloc_lint` y `mutation_test`, ya elegidas en las tablas, `bloc_tools`, que trae el comando `bloc lint`, y `yaml`, con el que el test de arquitectura lee los `pubspec.yaml`.
 
 Por qué se mantiene `http` y no se pasa a un cliente con interceptores: el cliente de la API es una sola clase detrás de un contrato, así que cambiarlo no toca nada más. Es la única elección de esta tabla que resulta barata de migrar.
 
@@ -38,7 +40,7 @@ Por qué se mantiene `http` y no se pasa a un cliente con interceptores: el clie
 | Widgets | Cada estado muestra lo que debe, layout según el ancho, scroll que dispara la carga, relleno en pantalla ancha, navegación por URL, textos en dos idiomas | `flutter_test` |
 | Accesibilidad | Tamaño de los elementos pulsables, etiquetas y contraste, en claro y en oscuro | Las guías de accesibilidad de `flutter_test` |
 | Golden | Componentes de `app_ui` y todos los estados de cada pantalla en tres tamaños (390×844, 844×390 y 1280×800), en claro y en oscuro | `alchemist` |
-| Arquitectura | Reglas G-A1 a G-A7, G-U1, G-U3 y G-U4 | Test que revisa imports y `pubspec.yaml` |
+| Arquitectura | Reglas G-A1 a G-A7, G-U1 y G-U3 a G-U5 | Test que revisa imports y `pubspec.yaml` |
 | Punta a punta | El flujo de AC-E10 contra una API falsa, en Chrome, en un simulador de iOS y en un emulador de Android | `integration_test`. En Chrome, con `flutter drive` y chromedriver |
 | Calidad de los tests | Que detecten errores reales en datos y Cubits | `mutation_test` |
 | Manual | Sin conexión en Chrome, Safari y Firefox, build de release en Android, giro del dispositivo, lector de pantalla | Lista de verificación en `docs/` |
@@ -58,7 +60,7 @@ Quien corra `tool/check.sh` en Linux o Windows ejecuta todo menos los golden. El
 
 **Cobertura.** CI exige 100 % en dominio y datos y 90 % en la app y el sistema de diseño, y ningún archivo por debajo de 80 % (G-T6). No cuentan el código generado, las traducciones generadas, las vistas previas ni los archivos que solo declaran tablas: `drift` no registra ejecución en esas declaraciones aunque las tablas se usen.
 
-**Convenciones.** Los tests corren en orden aleatorio, reflejan la estructura de `lib/`, agrupan por clase y por método, usan dobles privados y buscan widgets por tipo. Los modelos de la API usan `json_serializable` con nombres en `snake_case`. La respuesta de detalle, de hasta 500 KB, se decodifica fuera del hilo de la interfaz. Los errores se registran con `dart:developer`, nunca con `print`. Estas reglas vienen de las convenciones de Flutter con las que trabaja Jorge y quedan escritas en `docs/conventions.md` ([0008](0008-ai-harness.md)).
+**Convenciones.** Los tests corren en orden aleatorio, reflejan la estructura de `lib/`, agrupan por clase y por método, usan dobles privados y buscan widgets por tipo. Los modelos de la API usan `json_serializable` con nombres en `snake_case`. La respuesta de detalle, de hasta 500 KB, se decodifica fuera del hilo de la interfaz. Los errores se registran con `dart:developer`, nunca con `print`. La excepción es el punto único de reporte (AC-N5), que escribe con `debugPrint`: `dart:developer` no escribe nada en un build de release ni en la consola del navegador. Estas reglas vienen de las convenciones de Flutter con las que trabaja Jorge y quedan escritas en `docs/conventions.md` ([0008](0008-ai-harness.md)).
 
 ## Decisión: integración y entrega
 
@@ -73,11 +75,21 @@ Quien corra `tool/check.sh` en Linux o Windows ejecuta todo menos los golden. El
 | Dependencias | Dependabot para paquetes y acciones |
 | Hooks de git | Ninguno propio. El equipo de desarrollo ya tiene uno a nivel de máquina y la barrera es CI |
 
+## Verificado
+
+En un proyecto desechable y en el andamiaje, el 17 de diciembre de 2026:
+
+- **Todas las dependencias resuelven juntas**, en sus últimas versiones y sin relajar ninguna, en un solo `pubspec.lock`. Solo `test` y `analyzer` quedan una versión menor por debajo de la última, porque las fija el SDK.
+- **Un comando en la raíz regenera todo el código:** `dart run build_runner build --workspace`. Tarda unos 20 segundos en limpio y 1 cuando no hay cambios.
+- **`mutation_test` corre dentro del workspace**, lanzado desde el directorio del paquete. `dart_mutant` no hizo falta.
+- **El orden aleatorio funciona** con `flutter test` y con `dart test`, y cada corrida imprime su semilla.
+- **La cobertura se exige con un script propio.** `very_good test` aplica un solo mínimo a todo el workspace y no tiene mínimo por archivo, que es lo que pide G-T6. `tool/coverage_gate.dart` lee el reporte de cada paquete y tiene sus propios tests.
+- **Las reglas de `very_good_analysis` 11 exigen la sintaxis de constructores de Dart 3.14** (`const new(...)`). Los tres generadores y `bloc lint` la entienden.
+- **`bloc lint` se instala con el proyecto.** `bloc_tools` es una dependencia de desarrollo, así que su versión queda en `pubspec.lock` y CI no instala nada global. Ignora los archivos cuya ruta pasa por un directorio oculto, que es donde viven las copias de trabajo de los agentes; ahí `tool/check.sh` analiza una copia.
+- **Golden.** La variante de plataforma solo se escribe al actualizar los golden: no se versiona, así que en un clon limpio no hay con qué compararla. CI corre en `macos-26` sobre Apple silicon, igual que el equipo de desarrollo.
+
 ## Por verificar durante la construcción
 
-- Que `very_good test` aplique un mínimo distinto por paquete. Si no, un script propio sobre los reportes de cobertura.
-- Que `mutation_test` entienda el workspace. La alternativa es `dart_mutant`, publicada en octubre de 2026.
-- Que todas las dependencias resuelvan juntas. Es la primera tarea del andamiaje; hoy está comprobado para la base de datos, la generación de código y la serialización.
 - Que la prueba de punta a punta corra estable en CI: con chromedriver, en el simulador de iOS y en un emulador de Android. El emulador va en Linux porque los equipos de macOS de GitHub no suelen poder arrancarlo; se confirma al montarlo.
 - Que la organización de Google de la cuenta permita la federación de identidad.
 

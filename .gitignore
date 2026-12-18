@@ -1,0 +1,58 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IDEs
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+
+# Flutter, Dart and pub
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+.widget_preview/
+
+# FVM keeps the SDK link here; the pinned version lives in .fvmrc
+.fvm/
+
+# Symbolication and obfuscation
+app.*.symbols
+app.*.map.json
+
+# Android Studio build artifacts
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Test output
+coverage/
+mutation-test-report/
+
+# Golden images: only the CI variant is versioned (G-T3)
+**/goldens/linux/
+**/goldens/macos/
+**/goldens/windows/
+**/failures/
+
+# Private notes and AI session artifacts are never versioned (G-P5)
+.planning/
+.private/
+.claude/settings.local.json
+.claude/worktrees/
