@@ -3,6 +3,11 @@ targets:
     builders:
       json_serializable:
         options:
+          # A response that does not have the expected shape fails with one
+          # exception that names the field, which the client classifies.
+          checked: true
+          # The API is read-only: no model is ever sent.
+          create_to_json: false
           field_rename: snake
       drift_dev:
         options:
