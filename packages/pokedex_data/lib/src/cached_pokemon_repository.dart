@@ -122,6 +122,8 @@ class CachedPokemonRepository implements PokemonRepository {
           id,
           cancellation: cancellation,
         );
+        // Saved under another id, it would never reach who watches this one.
+        if (response.id != id) throw const UnexpectedResponse();
         await _database.saveDetail(response.toDetail(), savedAt: _now());
       });
     } on RequestCancelled {
