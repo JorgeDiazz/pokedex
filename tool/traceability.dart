@@ -135,7 +135,7 @@ List<Block> blocksIn(String plan) => [
       (
         name: name,
         criteria: _criteriaOf(criteria),
-        places: _placesOf(tests),
+        places: _placesOf(tests, name),
         closed: real.isNotEmpty,
       )
     else
@@ -146,8 +146,8 @@ List<Block> blocksIn(String plan) => [
       ),
 ];
 
-/// The places that the [cell] of the tests of a block names.
-List<Place> _placesOf(String cell) => [
+/// The places that the [cell] of the tests of the [block] names.
+List<Place> _placesOf(String cell, String block) => [
   if (cell.isNotEmpty)
     for (final entry in cell.split(',').map((entry) => entry.trim()))
       if (_place.firstMatch(entry) case final match?
@@ -156,9 +156,9 @@ List<Place> _placesOf(String cell) => [
         (path: match[1]!, only: match[2])
       else
         throw FormatException(
-          'the tests of a block are paths from the root between backticks, '
-          'separated by commas, each one alone or followed by "(solo '
-          'goldenTest)" or another of ${testFunctions.join(', ')}',
+          'the tests of the block "$block" are paths from the root between '
+          'backticks, separated by commas, each one alone or followed by '
+          '"(solo goldenTest)" or another of ${testFunctions.join(', ')}',
           entry,
         ),
 ];
@@ -460,7 +460,15 @@ Trace traceRepository(Directory root, {bool strict = false}) {
 /// the repository as it found it.
 int execute(Directory root, List<String> arguments, StringSink output) {
   final options = optionsOf(arguments);
-  final result = traceRepository(root, strict: options.strict);
+  final Trace result;
+  try {
+    result = traceRepository(root, strict: options.strict);
+  } on FormatException catch (error) {
+    // A row of the plan or of the checklist that cannot be read: the message
+    // says what it needs, and the source is the row or the entry.
+    output.writeln('  FAIL ${error.message}: ${error.source}');
+    return 1;
+  }
   final matrix = File('${root.path}/docs/traceability.md');
   final stale =
       options.check &&
