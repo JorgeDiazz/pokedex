@@ -21,10 +21,22 @@ const _nothingSaved = PokedexListing(
 /// delivered, with the rules of [PokedexListing]: what those pages show,
 /// whether they reach the end and whether there is nothing to list.
 ///
-/// It asks for one thing at a time: while a page is on its way or a refresh
-/// runs, every other request is ignored (AC-L9). After a page fails nothing
-/// is asked for again until [retry], [refresh] or the connection coming
-/// back (AC-L10).
+/// Everything it asks the repository for is an operation, and operations
+/// run one at a time: [open], [loadNextPage], [retry], [refresh] and
+/// ensuring the pages again when the connection comes back.
+///
+/// * While one runs, [loadNextPage] and [retry] are ignored (AC-L9) and a
+///   [refresh] waits and runs next (AC-L14).
+/// * One that fails for lack of connection after the connection came back
+///   while it ran is run again, the same one and without showing that
+///   failure: its request left before there was a connection. It is run
+///   again once for every time the connection came back (AC-O10).
+/// * When one ends after the connection came back while it ran, and when
+///   the connection comes back while none runs, the pages of this session
+///   are ensured again from the first (AC-O10).
+/// * After a page fails nothing is asked for again until [retry],
+///   [refresh] or the connection coming back (AC-L10).
+/// * Nothing runs and nothing is emitted once the Cubit is closed.
 class PokedexCubit extends Cubit<PokedexState> {
   /// Creates the Cubit of the listing. It does nothing until [open].
   new({required this._repository, required this._connectionMonitor})
@@ -35,15 +47,19 @@ class PokedexCubit extends Cubit<PokedexState> {
   final _subscriptions = <StreamSubscription<void>>[];
   PokedexListing _listing = _nothingSaved;
 
-  /// Whether the connection came back while a request was on its way. That
-  /// request reads it when it ends, and ensures again the pages asked for.
-  bool _hasReconnected = false;
+  /// Whether an operation is running.
+  bool _isRunning = false;
 
-  /// Whether a refresh was asked for while a page was on its way. It runs
-  /// when that page ends.
+  /// Whether a refresh waits for the operation that is running.
   bool _isRefreshWaiting = false;
 
-  bool get _isBusy => state.isLoadingPage || state.isRefreshing;
+  /// Whether the connection came back since the request that is on its way
+  /// began.
+  bool _hasReconnected = false;
+
+  /// Whether the pages are to be ensured again when nothing else is left
+  /// to run, because the connection came back.
+  bool _isEnsureAgainDue = false;
 
   /// Starts listening to the saved listing and asks for the first page.
   ///
@@ -51,12 +67,9 @@ class PokedexCubit extends Cubit<PokedexState> {
   /// ensured and the stream delivered a listing with entries, or one that
   /// is known to be empty (AC-L5, AC-L7).
   ///
-  /// From here on, every time the connection comes back the pages asked
-  /// for are ensured again, in order: what is fresh makes no request, what
-  /// is stale is revalidated and what failed is tried again (AC-O10). If a
-  /// request is on its way at that moment, they are ensured again when it
-  /// ends, because it may still fail for the connection it started without.
-  /// What the system reports never keeps a request from being made (AC-N4).
+  /// From here on the Cubit also listens to the connection, only to know
+  /// when it comes back. What the system reports never keeps a request from
+  /// being made (AC-N4).
   Future<void> open() async {
     _subscriptions
       ..add(
@@ -74,37 +87,29 @@ class PokedexCubit extends Cubit<PokedexState> {
             .where((status) => status == ConnectionStatus.online)
             .listen((_) => _onConnectionBack(), onError: addError),
       );
-    await _ask(() => _ensurePages(from: 0), pageCount: 1);
-  }
-
-  void _onConnectionBack() {
-    if (_isBusy) {
-      _hasReconnected = true;
-    } else {
-      unawaited(_ask(() => _ensurePages(from: 0)));
-    }
+    await _load(() => _repository.ensurePage(0), pageCount: 1);
   }
 
   /// Asks for the page after the last one asked for (AC-L8).
   ///
   /// A page that is already saved shows at once. It does nothing while
-  /// there are no entries, while another request is on its way (AC-L9),
-  /// after a page failed (AC-L10) and at the end of the list (AC-L11), so
-  /// the screen can call it every time it nears its end or is not full
-  /// (AC-L12).
+  /// there are no entries, while an operation runs (AC-L9), after a page
+  /// failed (AC-L10) and at the end of the list (AC-L11), so the screen can
+  /// call it every time it nears its end or is not full (AC-L12).
   ///
   /// It does nothing either while the stream has not delivered every page
   /// asked for: the request of a page can end before its entries arrive,
   /// and until they do nobody knows whether another page follows (AC-L11).
   Future<void> loadNextPage() async {
-    if (state.status != PokedexStatus.success ||
+    if (_isRunning ||
+        state.status != PokedexStatus.success ||
         state.pageFailure != null ||
         state.hasReachedEnd ||
         state.entries.length < state.pageCount * pokedexPageSize) {
       return;
     }
     final next = state.pageCount;
-    await _ask(() => _ensurePages(from: next), pageCount: next + 1);
+    await _load(() => _repository.ensurePage(next), pageCount: next + 1);
   }
 
   /// Asks again for the last page asked for, which is the one that failed
@@ -112,12 +117,12 @@ class PokedexCubit extends Cubit<PokedexState> {
   ///
   /// In the empty state it asks for the first page whatever its age, as a
   /// refresh does, so that the button of that state always makes a request
-  /// (AC-L7). It does nothing before [open].
+  /// (AC-L7). It does nothing while an operation runs, nor before [open].
   Future<void> retry() async {
-    if (state.pageCount == 0) return;
+    if (_isRunning || state.pageCount == 0) return;
     await (state.status == PokedexStatus.empty
-        ? _ask(_repository.refresh, pageCount: 1)
-        : _ask(() => _ensurePages(from: state.pageCount - 1)));
+        ? _load(_repository.refresh, pageCount: 1)
+        : _load(() => _repository.ensurePage(state.pageCount - 1)));
   }
 
   /// Asks for the first page again, whatever its age, and goes back to one
@@ -128,72 +133,127 @@ class PokedexCubit extends Cubit<PokedexState> {
   /// up to the screen. If the refresh fails nothing changes, and
   /// [PokedexState.refreshFailure] says why.
   ///
-  /// While a page is on its way the refresh waits for it: this call
-  /// completes at once and the refresh runs when that page ends, as
-  /// [PokedexState.isRefreshing] then says. While another refresh is on its
-  /// way it does nothing.
+  /// While another operation runs the refresh waits for it: this call
+  /// completes at once and the refresh runs next, as
+  /// [PokedexState.isRefreshing] then says. While a refresh runs or waits,
+  /// another one does nothing.
   Future<void> refresh() async {
     if (state.isRefreshing) return;
-    if (state.isLoadingPage) {
+    if (_isRunning) {
       _isRefreshWaiting = true;
       return;
     }
-    _show(state.copyWith(isRefreshing: true, refreshFailure: () => null));
-    final failure = await _failureOf(_repository.refresh);
-    if (isClosed) return;
-    _show(
-      failure == null
-          ? state.copyWith(
-              pageCount: 1,
-              isRefreshing: false,
-              pageFailure: () => null,
-            )
-          : state.copyWith(isRefreshing: false, refreshFailure: () => failure),
+    await _refresh();
+  }
+
+  Future<void> _refresh() => _run(
+    _repository.refresh,
+    begin: state.copyWith(isRefreshing: true, refreshFailure: () => null),
+    end: (failure) => failure == null
+        ? state.copyWith(
+            pageCount: 1,
+            isRefreshing: false,
+            pageFailure: () => null,
+          )
+        : state.copyWith(isRefreshing: false, refreshFailure: () => failure),
+  );
+
+  /// Runs [request], which asks for a page, showing the last page asked
+  /// for as on its way meanwhile, after taking the pages asked for to
+  /// [pageCount] when it is given.
+  Future<void> _load(Future<void> Function() request, {int? pageCount}) => _run(
+    request,
+    begin: state.copyWith(
+      pageCount: pageCount,
+      isLoadingPage: true,
+      pageFailure: () => null,
+    ),
+    end: (failure) =>
+        state.copyWith(isLoadingPage: false, pageFailure: () => failure),
+  );
+
+  void _onConnectionBack() {
+    // The failure of a refresh that shows is from before the connection
+    // came back. It goes, and the refresh is not repeated: the list never
+    // goes back to one page unasked.
+    if (state.refreshFailure != null) {
+      _show(state.copyWith(refreshFailure: () => null));
+    }
+    _hasReconnected = true;
+    _isEnsureAgainDue = true;
+    if (!_isRunning) unawaited(_runNext());
+  }
+
+  /// Ensures again the pages of this session, from the first, because the
+  /// connection came back (AC-O10): what is fresh makes no request, what is
+  /// stale is revalidated.
+  ///
+  /// A page that failed for lack of connection is asked for again, and
+  /// shows as on its way. One that failed for another reason stays failed
+  /// until [retry]: only the pages before it are ensured.
+  Future<void> _ensureAgain() {
+    final showing = state.pageFailure;
+    if (showing is NoConnection) {
+      return _load(() => _ensurePages(state.pageCount));
+    }
+    final saved = showing == null ? state.pageCount : state.pageCount - 1;
+    return _run(
+      () => _ensurePages(saved),
+      begin: state,
+      end: (failure) =>
+          failure == null ? state : state.copyWith(pageFailure: () => failure),
     );
-    if (_hasReconnected) {
-      _hasReconnected = false;
-      await _ask(() => _ensurePages(from: 0));
+  }
+
+  /// Ensures the first [count] pages, in order.
+  Future<void> _ensurePages(int count) async {
+    for (var page = 0; page < count; page++) {
+      await _repository.ensurePage(page);
     }
   }
 
-  /// Runs [request], which asks for pages, and shows how it ended, after
-  /// taking the pages asked for to [pageCount] when it is given.
+  /// Runs one operation: shows [begin], makes [request] and shows what
+  /// [end] gives for how it ended. Then it runs what waited for it.
   ///
-  /// Every request of a page goes through here, and it does nothing while
-  /// another request is on its way: the repository does not join two
-  /// requests for the same page (AC-L9).
+  /// Every request goes through here, one at a time: the callers do not
+  /// start an operation while another runs (AC-L9).
   ///
-  /// If the connection came back meanwhile, the pages asked for are ensured
-  /// again from the first one before the state says how it ended, so that
-  /// a failure that the connection already solved never shows (AC-O10). A
-  /// refresh that waited goes first: it runs as soon as the state says how
-  /// the request ended, and ensures the pages again itself when it ends.
-  Future<void> _ask(Future<void> Function() request, {int? pageCount}) async {
-    if (_isBusy) return;
-    _show(
-      state.copyWith(
-        pageCount: pageCount,
-        isLoadingPage: true,
-        pageFailure: () => null,
-      ),
-    );
-    var failure = await _failureOf(request);
-    while (_hasReconnected && !_isRefreshWaiting && !isClosed) {
-      _hasReconnected = false;
-      failure = await _failureOf(() => _ensurePages(from: 0));
-    }
+  /// A request that fails for lack of connection is made again when the
+  /// connection came back since it began, and nothing shows for the try
+  /// that failed.
+  Future<void> _run(
+    Future<void> Function() request, {
+    required PokedexState begin,
+    required PokedexState Function(PokedexFailure? failure) end,
+  }) async {
     if (isClosed) return;
-    _show(state.copyWith(isLoadingPage: false, pageFailure: () => failure));
+    _isRunning = true;
+    _show(begin);
+    PokedexFailure? failure;
+    do {
+      _hasReconnected = false;
+      failure = await _failureOf(request);
+      if (isClosed) return;
+    } while (failure is NoConnection && _hasReconnected);
+    _show(end(failure));
+    _isRunning = false;
+    // A request that fails for lack of connection began after the last
+    // time the connection came back: there is no connection to ensure
+    // anything again with.
+    if (failure is NoConnection) _isEnsureAgainDue = false;
+    await _runNext();
+  }
+
+  /// Runs what waits for the operation that ended: a refresh that was asked
+  /// for meanwhile, and after it the pages again when the connection came
+  /// back.
+  Future<void> _runNext() async {
     if (_isRefreshWaiting) {
       _isRefreshWaiting = false;
-      await refresh();
-    }
-  }
-
-  /// Ensures the pages asked for, in order, from the page [from] on.
-  Future<void> _ensurePages({required int from}) async {
-    for (var page = from; page < state.pageCount; page++) {
-      await _repository.ensurePage(page);
+      await _refresh();
+    } else if (_isEnsureAgainDue) {
+      _isEnsureAgainDue = false;
+      await _ensureAgain();
     }
   }
 
