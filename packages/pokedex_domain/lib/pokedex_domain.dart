@@ -1,6 +1,7 @@
 /// Entities, typed failures and contracts of the Pokédex. Pure Dart.
 library;
 
+export 'src/cancellation_signal.dart';
 export 'src/error_reporter.dart';
 export 'src/pokedex_entry.dart';
 export 'src/pokedex_failure.dart';
