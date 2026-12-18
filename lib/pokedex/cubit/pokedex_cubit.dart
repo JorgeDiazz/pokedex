@@ -1,0 +1,127 @@
+import 'dart:async';
+
+import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
+import 'package:pokedex_domain/pokedex_domain.dart';
+
+part 'pokedex_state.dart';
+
+/// What the stream of the listing delivers while nothing is saved.
+const _nothingSaved = PokedexListing(
+  entries: [],
+  hasNextPage: true,
+  totalCount: null,
+  openedCount: 0,
+);
+
+/// Shows the listing page by page (decision 0005).
+///
+/// It keeps one count, how many pages this session asked for, and reads
+/// everything else from the last listing that the stream of the repository
+/// delivered, with the rules of [PokedexListing]: what those pages show,
+/// whether they reach the end and whether there is nothing to list.
+class PokedexCubit extends Cubit<PokedexState> {
+  /// Creates the Cubit of the listing. It does nothing until [open].
+  new({required this._repository}) : super(const PokedexState());
+
+  final PokemonRepository _repository;
+  final _subscriptions = <StreamSubscription<void>>[];
+  PokedexListing _listing = _nothingSaved;
+
+  bool get _isBusy => state.isLoadingPage || state.isRefreshing;
+
+  /// Starts listening to the saved listing and asks for the first page.
+  ///
+  /// It is called once. The state stays loading until the first page is
+  /// ensured and the stream delivered a listing with entries, or one that
+  /// is known to be empty (AC-L5, AC-L7).
+  Future<void> open() async {
+    _subscriptions.add(
+      _repository.watchPokedex().listen((listing) {
+        _listing = listing;
+        _show(state);
+      }, onError: addError),
+    );
+    await _ensureFrom(0, pageCount: 1);
+  }
+
+  /// Ensures the pages from [first] to the last one asked for, in order,
+  /// after taking the pages asked for to [pageCount] when it is given.
+  ///
+  /// This is the only place that asks for a page, and it does nothing
+  /// while another request is on its way: the repository does not join two
+  /// requests for the same page (AC-L9).
+  Future<void> _ensureFrom(int first, {int? pageCount}) async {
+    if (_isBusy) return;
+    _show(
+      state.copyWith(
+        pageCount: pageCount,
+        isLoadingPage: true,
+        pageFailure: () => null,
+      ),
+    );
+    final failure = await _failureOf(() async {
+      for (var page = first; page < state.pageCount; page++) {
+        await _repository.ensurePage(page);
+      }
+    });
+    if (isClosed) return;
+    _show(state.copyWith(isLoadingPage: false, pageFailure: () => failure));
+  }
+
+  /// Why [request] failed, or `null` when it did not.
+  ///
+  /// An error that is not a [PokedexFailure] is a defect: it goes to the
+  /// error report (AC-N5) and shows as an [UnexpectedResponse], so that
+  /// the screen is never left waiting.
+  Future<PokedexFailure?> _failureOf(Future<void> Function() request) async {
+    try {
+      await request();
+      return null;
+    } on PokedexFailure catch (failure) {
+      return failure;
+    } on Object catch (error, stackTrace) {
+      addError(error, stackTrace);
+      return const UnexpectedResponse();
+    }
+  }
+
+  /// Emits [next] with what the last listing gives the pages it asked for.
+  void _show(PokedexState next) {
+    final entries = _listing.firstPages(next.pageCount);
+    emit(
+      next.copyWith(
+        status: _statusOf(next, hasEntries: entries.isNotEmpty),
+        entries: entries,
+        hasReachedEnd: _listing.endsWithin(next.pageCount),
+        totalCount: () => _listing.totalCount,
+        openedCount: _listing.openedCount,
+      ),
+    );
+  }
+
+  /// The status of [next], which still holds the status before it.
+  ///
+  /// The first page leaves the loading status only when its request ended,
+  /// also when the stream delivers its entries before that. Once there are
+  /// entries, a request on its way does not hide them.
+  PokedexStatus _statusOf(PokedexState next, {required bool hasEntries}) {
+    final isFirstLoad = !hasEntries || next.status == PokedexStatus.loading;
+    if (next.isLoadingPage && isFirstLoad) return PokedexStatus.loading;
+    if (hasEntries) return PokedexStatus.success;
+    return switch (next.pageFailure) {
+      NoConnection() => PokedexStatus.empty,
+      PokedexFailure() => PokedexStatus.failure,
+      null when _listing.isKnownEmpty => PokedexStatus.empty,
+      null => PokedexStatus.loading,
+    };
+  }
+
+  @override
+  Future<void> close() async {
+    await Future.wait([
+      for (final subscription in _subscriptions) subscription.cancel(),
+    ]);
+    await super.close();
+  }
+}
