@@ -473,6 +473,50 @@ void main() {
       );
 
       blocTest<PokedexCubit, PokedexState>(
+        'AC-L11 asks for the next page once the stream delivers the last '
+        'one, after its request ended',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          await cubit.loadNextPage();
+          repository.listings.add(_saved(40));
+          await cubit.loadNextPage();
+        },
+        skip: _opening + 2,
+        expect: () => [
+          _shown(40, pageCount: 2),
+          _shown(40, pageCount: 3, isLoadingPage: true),
+          _shown(40, pageCount: 3),
+        ],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1, 2])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L11 asks for the next page once the request of the last one '
+        'ends, after the stream delivered it',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          final page = holdPages();
+          final loaded = cubit.loadNextPage();
+          repository.listings.add(_saved(40));
+          await cubit.loadNextPage();
+          expect(repository.ensuredPages, equals([0, 1]));
+          page.complete();
+          await loaded;
+          answerPages();
+          await cubit.loadNextPage();
+        },
+        skip: _opening + 2,
+        expect: () => [
+          _shown(40, pageCount: 2),
+          _shown(40, pageCount: 3, isLoadingPage: true),
+          _shown(40, pageCount: 3),
+        ],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1, 2])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
         'AC-L11 asks for no page past the end, when the request of the last '
         'page ends before the stream delivers it',
         build: buildCubit,
@@ -486,6 +530,14 @@ void main() {
         skip: _opening + 2,
         expect: () => [_shown(30, pageCount: 2, hasReachedEnd: true)],
         verify: (_) => expect(repository.ensuredPages, equals([0, 1])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        '0005 asks for no page before the listing is opened',
+        build: buildCubit,
+        act: (cubit) => cubit.loadNextPage(),
+        expect: () => const <PokedexState>[],
+        verify: (_) => expect(repository.ensuredPages, isEmpty),
       );
 
       blocTest<PokedexCubit, PokedexState>(
