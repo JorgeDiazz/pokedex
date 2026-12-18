@@ -53,7 +53,7 @@ Siembras que siempre aplican, más una por cada verificación nueva del bloque:
 | Un `.arb` o una ruta cambiados sin regenerar (G-P3) | Generated code is up to date |
 | Un import de `pokedex_data` en una pantalla (G-A3); un `Color(0xFF000000)` o un `EdgeInsets.all(8)` en una vista (G-U4); un texto literal en `view/` (G-U1) | Tests |
 | Un archivo nuevo en `lib/` sin test (G-T6) | Coverage |
-| Un test que nombra `AC-Z99`; quitar el único test de un criterio cuyos bloques están todos cerrados (AC-H5) | Traceability |
+| Un test que nombra `AC-Z99`; quitar de un bloque cerrado el único test propio de un criterio, o moverlo a la carpeta de otro bloque (AC-H5) | Traceability |
 | Un commit vacío con el cuerpo en prosa, o con `Co-Authored-By` (G-P4) | Commit messages |
 | `git switch -c feat/Bad-Name` (G-P10) | Branch name |
 

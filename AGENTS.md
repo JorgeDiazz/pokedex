@@ -49,7 +49,7 @@ Hace falta Flutter 3.50.3, fijado en `.fvmrc`, y `jq`, que usan los hooks y sus 
 ## Cuándo está terminado un bloque
 
 - `tool/check.sh` pasa en la punta de la rama, en local y en CI.
-- Cada criterio del bloque tiene un test que lo nombra, o una fila en `docs/manual-checklist.md` si de verdad no se puede automatizar.
+- Cada criterio del bloque tiene un test que lo nombra y que vive donde el plan dice que viven los tests del bloque, o una fila en `docs/manual-checklist.md` si de verdad no se puede automatizar.
 - El agente `reviewer` lo revisó sin haberlo escrito, y lo que encontró está corregido.
 - El pull request cita los criterios que cubre.
 - El tiempo real está en el plan, y lo decidido, en la bitácora y en `ai/notes.md`.
