@@ -123,7 +123,7 @@ Detalle en la [decisión 0010](../docs/decisions/0010-motion.md).
 |---|---|---|---|
 | AC-E1 | El repositorio está en GitHub y su README, en español, explica cómo correr la app en móvil y en Web | D-1, D-2 | Obligatorio |
 | AC-E2 | El README responde las nueve preguntas P-1 a P-9, cada una con enlace al archivo del repositorio que la respalda | P-1 a P-9 | Obligatorio |
-| AC-E3 | Un solo comando verifica formato, análisis, lints, código generado al día, tests, cobertura y trazabilidad, y es el mismo que corre CI. Los golden tests corren dentro de ese comando solo en macOS, que es también el sistema de CI | P-6, P-7 | Importante |
+| AC-E3 | Un solo comando verifica formato, análisis, lints, código generado al día, tests, cobertura y trazabilidad, y es el mismo que corre CI, en Linux. Los golden tests corren dentro de ese comando solo en macOS: en el equipo de desarrollo y, en CI, en un flujo aparte que corre cuando un pull request puede cambiar una imagen | P-6, P-7 | Importante |
 | AC-E4 | Hay tests de datos, de Cubits, de widgets, de accesibilidad, de arquitectura, golden y de punta a punta, según los niveles de la [decisión 0007](../docs/decisions/0007-toolchain-and-testing.md) | P-7 | Importante |
 | AC-E5 | Los commits son pequeños, siguen Conventional Commits, están en inglés y no llevan líneas de coautoría | P-8 | Obligatorio |
 | AC-E6 | Hay un demo web público en Firebase Hosting, enlazado al inicio del README, donde recargar una URL de detalle funciona | Propio | Importante |
