@@ -1,0 +1,300 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pokedex/pokemon_detail/cubit/pokemon_detail_cubit.dart';
+import 'package:pokedex_domain/pokedex_domain.dart';
+
+import '../../architecture/rules.dart';
+
+class _FakePokemonRepository implements PokemonRepository {
+  final details = StreamController<PokemonDetail?>(sync: true);
+
+  /// The ids whose detail was listened to, in the order of the calls.
+  final watchedIds = <int>[];
+
+  /// The ids whose detail was asked for, in the order of the calls.
+  final ensuredIds = <int>[];
+
+  /// What the request of a detail does. It answers at once until a test
+  /// replaces it.
+  Future<void> Function() onEnsurePokemon = () async {};
+
+  @override
+  Stream<PokemonDetail?> watchPokemon(int id) {
+    watchedIds.add(id);
+    return details.stream;
+  }
+
+  @override
+  Future<void> ensurePokemon(int id, {CancellationSignal? cancellation}) {
+    ensuredIds.add(id);
+    return onEnsurePokemon();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+const _id = 25;
+
+/// The row of the listing that the detail is opened from.
+final _row = PokedexEntry(
+  id: _id,
+  name: 'pikachu',
+  spriteUrl: Uri.parse('https://sprites.test/pokemon/25.png'),
+  primaryType: null,
+);
+
+/// The detail of the Pokémon as the database holds it.
+PokemonDetail _detail({double weightKilograms = 6}) => PokemonDetail(
+  id: _id,
+  name: 'pikachu',
+  spriteUrl: Uri.parse('https://sprites.test/pokemon/25.png'),
+  artworkUrl: Uri.parse('https://sprites.test/artwork/25.png'),
+  types: const [PokemonType.electric],
+  heightMeters: 0.4,
+  weightKilograms: weightKilograms,
+  abilities: const ['static', 'lightning-rod'],
+  stats: const PokemonStats(
+    hp: 35,
+    attack: 55,
+    defense: 40,
+    specialAttack: 50,
+    specialDefense: 50,
+    speed: 90,
+  ),
+);
+
+const _loading = PokemonDetailLoading(id: _id);
+
+void main() {
+  group(PokemonDetailCubit, () {
+    late _FakePokemonRepository repository;
+
+    setUp(() {
+      repository = _FakePokemonRepository();
+    });
+
+    PokemonDetailCubit buildCubit({PokedexEntry? entry}) =>
+        PokemonDetailCubit(id: _id, repository: repository, entry: entry);
+
+    /// Makes the requests of the detail wait for the completer that it
+    /// returns.
+    Completer<void> holdDetail() {
+      final request = Completer<void>();
+      repository.onEnsurePokemon = () => request.future;
+      return request;
+    }
+
+    /// Makes the requests of the detail fail with [error].
+    void failDetail(Object error) =>
+        repository.onEnsurePokemon = () => Future.error(error);
+
+    group('constructor', () {
+      test('AC-D7 starts loading with only the number on a direct link', () {
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+
+        expect(cubit.state, equals(_loading));
+      });
+
+      test('AC-D7 starts loading with the row it was opened from', () {
+        final cubit = buildCubit(entry: _row);
+        addTearDown(cubit.close);
+
+        expect(cubit.state, equals(PokemonDetailLoading(id: _id, entry: _row)));
+      });
+
+      test('AC-S1 asks for nothing until it is opened', () {
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+
+        expect(repository.watchedIds, isEmpty);
+        expect(repository.ensuredIds, isEmpty);
+      });
+
+      test('AC-S2 imports only package:bloc, equatable and the domain', () {
+        final sources = sourcesIn(Directory.current, [
+          'lib/pokemon_detail/cubit',
+        ]);
+
+        expect(sources, isNotEmpty);
+        expect(importsOutside(sources, cubitImports), isEmpty);
+      });
+    });
+
+    group('open', () {
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-D2 is loading while the detail is on its way',
+        setUp: holdDetail,
+        build: buildCubit,
+        act: (cubit) {
+          unawaited(cubit.open());
+          repository.details.add(null);
+        },
+        expect: () => const <PokemonDetailState>[],
+        verify: (cubit) {
+          expect(cubit.state, equals(_loading));
+          expect(repository.watchedIds, equals([_id]));
+          expect(repository.ensuredIds, equals([_id]));
+        },
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-D1 shows the detail when the stream delivers it',
+        build: buildCubit,
+        act: (cubit) async {
+          await cubit.open();
+          repository.details
+            ..add(null)
+            ..add(_detail());
+        },
+        expect: () => [PokemonDetailLoaded(id: _id, detail: _detail())],
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-D7 shows a saved detail with the first event, before its '
+        'request ends',
+        setUp: holdDetail,
+        build: buildCubit,
+        act: (cubit) {
+          unawaited(cubit.open());
+          repository.details.add(_detail());
+        },
+        expect: () => [PokemonDetailLoaded(id: _id, detail: _detail())],
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-D7 keeps the row it was opened from next to the detail',
+        build: () => buildCubit(entry: _row),
+        act: (cubit) async {
+          await cubit.open();
+          repository.details.add(_detail());
+        },
+        expect: () => [
+          PokemonDetailLoaded(id: _id, detail: _detail(), entry: _row),
+        ],
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-D3 says that no Pokémon has that id',
+        setUp: () => failDetail(const NotFound()),
+        build: buildCubit,
+        act: (cubit) => cubit.open(),
+        expect: () => const [PokemonDetailNotFound(id: _id)],
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-O3 says that a detail that is not saved needs a connection',
+        setUp: () => failDetail(const NoConnection()),
+        build: buildCubit,
+        act: (cubit) => cubit.open(),
+        expect: () => const [PokemonDetailOffline(id: _id)],
+      );
+
+      for (final failure in const <PokedexFailure>[
+        RequestTimeout(),
+        ServerError(),
+        UnexpectedResponse(),
+      ]) {
+        blocTest<PokemonDetailCubit, PokemonDetailState>(
+          'AC-D2 shows why the detail failed after a ${failure.runtimeType}',
+          setUp: () => failDetail(failure),
+          build: buildCubit,
+          act: (cubit) => cubit.open(),
+          expect: () => [PokemonDetailFailure(id: _id, failure: failure)],
+        );
+      }
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-D7 keeps the row it was opened from when the detail fails',
+        setUp: () => failDetail(const NoConnection()),
+        build: () => buildCubit(entry: _row),
+        act: (cubit) => cubit.open(),
+        expect: () => [PokemonDetailOffline(id: _id, entry: _row)],
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-O6 keeps showing the saved detail when a request fails',
+        build: buildCubit,
+        act: (cubit) async {
+          final request = holdDetail();
+          final opened = cubit.open();
+          repository.details.add(_detail());
+          request.completeError(const ServerError());
+          await opened;
+        },
+        expect: () => [PokemonDetailLoaded(id: _id, detail: _detail())],
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-O6 follows the detail that a revalidation replaces',
+        build: buildCubit,
+        act: (cubit) async {
+          await cubit.open();
+          repository.details
+            ..add(_detail())
+            ..add(_detail(weightKilograms: 6.5));
+        },
+        expect: () => [
+          PokemonDetailLoaded(id: _id, detail: _detail()),
+          PokemonDetailLoaded(id: _id, detail: _detail(weightKilograms: 6.5)),
+        ],
+      );
+    });
+
+    group('errors', () {
+      final error = StateError('boom');
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-N5 reports an error that is not a failure, and shows an '
+        'unexpected response',
+        setUp: () => failDetail(error),
+        build: buildCubit,
+        act: (cubit) => cubit.open(),
+        expect: () => const [
+          PokemonDetailFailure(id: _id, failure: UnexpectedResponse()),
+        ],
+        errors: () => [error],
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-N5 reports an error of the stream of the detail',
+        build: buildCubit,
+        act: (cubit) async {
+          await cubit.open();
+          repository.details.addError(error);
+        },
+        errors: () => [error],
+      );
+    });
+
+    group('close', () {
+      test('0005 stops listening to the detail', () async {
+        final cubit = buildCubit();
+        await cubit.open();
+
+        await cubit.close();
+
+        expect(repository.details.hasListener, isFalse);
+      });
+
+      test(
+        '0005 emits nothing when the request fails after it closed',
+        () async {
+          final request = holdDetail();
+          final cubit = buildCubit();
+          final opened = cubit.open();
+
+          await cubit.close();
+          request.completeError(const NoConnection());
+
+          await expectLater(opened, completes);
+          expect(cubit.state, equals(_loading));
+        },
+      );
+    });
+  });
+}
