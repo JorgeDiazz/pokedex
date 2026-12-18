@@ -2,8 +2,8 @@
 //
 // A message is a title, `type(scope): description`, a blank line and a list
 // of bullets that start with a past-tense verb. Nothing else: no prose and
-// no trailers. `tool/check.sh` checks the commits that are not on the
-// default branch yet:
+// no trailers. Of an update that Dependabot wrote only the title is checked.
+// `tool/check.sh` checks the commits that are not on the default branch yet:
 //
 //     dart run tool/commit_messages.dart origin/main
 
@@ -44,9 +44,26 @@ final _title = RegExp(
 );
 final _bullet = RegExp('^\\* (?:${bulletVerbs.join('|')}) \\S');
 final _trailer = RegExp(r'^[A-Za-z][A-Za-z-]*: \S');
+final _dependencyFile = RegExp(
+  r'^(?:(?:.*/)?pubspec\.(?:yaml|lock)|\.github/workflows/[^/]+)$',
+);
+
+/// Whether a commit by [author] that touches [files] is an update that
+/// Dependabot wrote.
+///
+/// Dependabot writes the body of its messages and nothing configures it, so
+/// only the title of such a commit can follow the standard. The name of an
+/// author proves nothing: that is why the commit may touch only what
+/// Dependabot updates, the pubspec and lock files and the workflows.
+bool isDependabotUpdate({
+  required String author,
+  required Iterable<String> files,
+}) => author == 'dependabot[bot]' && files.every(_dependencyFile.hasMatch);
 
 /// Why [message] breaks the standard, or nothing when it follows it.
-List<String> problemsOf(String message) {
+///
+/// With [titleOnly] the body is not looked at.
+List<String> problemsOf(String message, {bool titleOnly = false}) {
   final [title, ...rest] = message.trimRight().split('\n');
   final body = rest.where((line) => line.trim().isNotEmpty);
   final description = _title.firstMatch(title)?.group(1);
@@ -59,17 +76,19 @@ List<String> problemsOf(String message) {
     if (title.length > maxTitleLength)
       'the title has ${title.length} characters, the limit is $maxTitleLength',
     if (title.endsWith('.')) 'the title ends with a period',
-    if (body.isEmpty)
-      'the body is missing'
-    else if (rest.first.trim().isNotEmpty)
-      'no blank line after the title',
-    for (final line in body)
-      if (_trailer.hasMatch(line))
-        '"$line" is a trailer'
-      else if (!line.startsWith('* '))
-        '"$line" is not a bullet'
-      else if (!_bullet.hasMatch(line))
-        '"$line" does not start with an allowed verb',
+    if (!titleOnly) ...[
+      if (body.isEmpty)
+        'the body is missing'
+      else if (rest.first.trim().isNotEmpty)
+        'no blank line after the title',
+      for (final line in body)
+        if (_trailer.hasMatch(line))
+          '"$line" is a trailer'
+        else if (!line.startsWith('* '))
+          '"$line" is not a bullet'
+        else if (!_bullet.hasMatch(line))
+          '"$line" does not start with an allowed verb',
+    ],
   ];
 }
 
@@ -85,7 +104,19 @@ void main(List<String> arguments) {
       .where((commit) => commit.isNotEmpty);
   for (final commit in commits) {
     final message = _git(['log', '-1', '--format=%B', commit]);
-    final problems = problemsOf(message);
+    final problems = problemsOf(
+      message,
+      titleOnly: isDependabotUpdate(
+        author: _git(['log', '-1', '--format=%an', commit]),
+        files: _git([
+          'diff-tree',
+          '--no-commit-id',
+          '--name-only',
+          '-r',
+          commit,
+        ]).split('\n'),
+      ),
+    );
     if (problems.isEmpty) continue;
     exitCode = 1;
     stdout
