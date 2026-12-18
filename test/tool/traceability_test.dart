@@ -24,16 +24,38 @@ Prose that mentions AC-X1 defines nothing.
 ''';
 
 const _plan = '''
-| Block | Branch | What | Criteria | Real |
-|---|---|---|---|---|
-| 0. Preparation | `docs/specification` | The specification | | |
-| 1. List | `feat/list` | The list | AC-L1 a AC-L2 | 1 h 10 min |
-| 2. Detail | `feat/detail` | The detail | AC-D1, AC-L2 | |
+| Block | Branch | What | Criteria | Tests | Real |
+|---|---|---|---|---|---|
+| 0. Preparation | `docs/specification` | The specification | | | |
+| 1. List | `feat/list` | The list | AC-L1 a AC-L2 | `test/list/` | 1 h 10 min |
+| 2. Detail | `feat/detail` | The detail | AC-D1, AC-L2 | `test/detail/`, `packages/data/test/` | |
 
 | What | For which block |
 |---|---|
 | Permission to push | 0 onwards |
 ''';
+
+/// [_plan] with its second block closed too.
+final String _closedPlan = _plan.replaceFirst(
+  'data/test/` | |',
+  'data/test/` | 2 h |',
+);
+
+const _listTest = 'test/list/list_test.dart';
+const _detailTest = 'test/detail/detail_test.dart';
+const _domainTest = 'packages/domain/test/rule_test.dart';
+
+const _awaitsDetail =
+    'AC-D1 awaits its manual check for block 2 in docs/manual-checklist.md';
+
+/// A row of the manual checklist for the criterion [id] in a [block].
+ManualCheck _manual(String id, String block, {required bool done}) =>
+    (id: id, block: block, done: done);
+
+/// The lines of the matrix about the criterion [id].
+String _section(Trace result, String id) => result.matrix
+    .split('\n### ')
+    .firstWhere((section) => section.startsWith('$id\n'));
 
 void main() {
   group('definedIn', () {
@@ -49,31 +71,38 @@ void main() {
   });
 
   group('manualIn', () {
-    test('AC-H5 takes a manual check as done only with the exact state', () {
+    test('AC-H5 reads the block of each manual check, and takes it as done '
+        'only with the exact state', () {
       const checklist = '''
-| Criterion | How it is checked | State | Date and what was seen |
-|---|---|---|---|
-| AC-L1 | Read the list | Verificado a mano | 2026-12-18: 20 items |
-| AC-L2 | Read each item | Pendiente | |
-| AC-D1 | Open a detail | - | |
-| AC-O1 | Force an error | TODO | |
-| AC-O2 | Open it offline | verificado a mano | |
-| AC-O3 | Watch an image | Verificado a mano, creo | |
-| AC-O4 | Without a state |
+| Criterion | Block | How it is checked | State | Date and what was seen |
+|---|---|---|---|---|
+| AC-L1 | 1 | Read the list | Verificado a mano | 2026-12-18: 20 items |
+| AC-L2 | 1 | Read each item | Pendiente | |
+| AC-L2 | 2 | Read each item again | Verificado a mano | |
+| AC-D1 | 2 | Open a detail | - | |
+| AC-O1 | 7 | Force an error | TODO | |
+| AC-O2 | 7 | Open it offline | verificado a mano | |
+| AC-O3 | 7 | Watch an image | Verificado a mano, creo | |
 ''';
 
       expect(
         manualIn(checklist),
-        equals({
-          'AC-L1': true,
-          'AC-L2': false,
-          'AC-D1': false,
-          'AC-O1': false,
-          'AC-O2': false,
-          'AC-O3': false,
-          'AC-O4': false,
-        }),
+        equals([
+          _manual('AC-L1', '1', done: true),
+          _manual('AC-L2', '1', done: false),
+          _manual('AC-L2', '2', done: true),
+          _manual('AC-D1', '2', done: false),
+          _manual('AC-O1', '7', done: false),
+          _manual('AC-O2', '7', done: false),
+          _manual('AC-O3', '7', done: false),
+        ]),
       );
+    });
+
+    test('AC-H5 rejects a manual check without its block or its state', () {
+      const row = '| AC-L1 | Read the list | Verificado a mano |';
+
+      expect(() => manualIn(row), throwsFormatException);
     });
   });
 
@@ -92,13 +121,58 @@ void main() {
     });
 
     test('AC-H5 expands a range of more than two criteria', () {
-      const row = '| 3. Harness | `chore/ai_harness` | It | AC-H1 a AC-H4 | |';
+      const row =
+          '| 3. Harness | `chore/ai_harness` | It | AC-H1 a AC-H4 | | |';
 
       expect(
         blocksIn(row).single.criteria,
         equals({'AC-H1', 'AC-H2', 'AC-H3', 'AC-H4'}),
       );
     });
+
+    test('AC-H5 reads where the tests of each block live', () {
+      final places = [
+        for (final block in blocksIn(_plan))
+          [for (final place in block.places) place.path],
+      ];
+
+      expect(
+        places,
+        equals([
+          <String>[],
+          ['test/list/'],
+          ['test/detail/', 'packages/data/test/'],
+        ]),
+      );
+    });
+
+    test('AC-H5 reads a place that is a file, and one for a kind of test', () {
+      const row =
+          '| 3. Golden | `test/goldens` | It | AC-L1 '
+          '| `test/list/list_test.dart`, `test/detail/` (solo goldenTest) | |';
+
+      expect(
+        blocksIn(row).single.places,
+        equals([
+          (path: 'test/list/list_test.dart', only: null),
+          (path: 'test/detail/', only: 'goldenTest'),
+        ]),
+      );
+    });
+
+    for (final (tests, what) in [
+      ('1 h 10 min', 'a time, typed in the wrong column'),
+      ('`1 h 10 min`', 'something between backticks that is not a path'),
+      ('`/Users/me/test/`', 'a path from outside the repository'),
+      ('`test/list/` y `test/detail/`', 'paths that no comma separates'),
+      ('`test/list/` (solo golden)', 'a kind of test that does not exist'),
+    ]) {
+      test('AC-H5 rejects in the tests of a block $what', () {
+        final row = '| 1. List | `feat/list` | It | AC-L1 | $tests | |';
+
+        expect(() => blocksIn(row), throwsFormatException);
+      });
+    }
 
     test('AC-H5 a block is closed when its real time is filled', () {
       final closed = {
@@ -111,8 +185,8 @@ void main() {
       );
     });
 
-    test('AC-H5 rejects a block row without its five columns', () {
-      const row = '| 1. List | `feat/list` | AC-L1 | 1 h |';
+    test('AC-H5 rejects a block row without its six columns', () {
+      const row = '| 1. List | `feat/list` | The list | AC-L1 | 1 h |';
 
       expect(() => blocksIn(row), throwsFormatException);
     });
@@ -174,12 +248,16 @@ void main() {
     Trace run({
       Map<String, Set<String>> tests = const {},
       Map<String, Set<String>> groups = const {},
-      Map<String, bool> manual = const {},
+      List<ManualCheck> manual = const [],
+      Map<String, Map<String, Set<String>>> byFunction = const {},
+      bool Function(String path)? exists,
       String plan = _plan,
       List<String> rules = const ['G-A1'],
       bool strict = false,
     }) => trace(
       strict: strict,
+      byFunction: byFunction,
+      exists: exists,
       criteria: definedIn(_acceptance),
       rules: rules,
       blocks: blocksIn(plan),
@@ -189,10 +267,14 @@ void main() {
     );
 
     const covered = {
-      'test/list_test.dart': {'AC-L1', 'AC-L2'},
+      _listTest: {'AC-L1', 'AC-L2'},
     };
+    const needsList =
+        'needs a test under test/list/, the place of its closed block '
+        '"1. List", or a row for that block in docs/manual-checklist.md';
 
-    test('AC-H5 passes when every criterion of a closed block has a test', () {
+    test('AC-H5 passes when every criterion of a closed block has a test of '
+        'that block', () {
       expect(run(tests: covered).failures, isEmpty);
     });
 
@@ -225,13 +307,9 @@ void main() {
     });
 
     test('AC-H5 does not take the name of a group as evidence', () {
-      final result = run(
-        groups: {
-          'test/list_test.dart': {'AC-L1', 'AC-L2'},
-        },
-      );
+      final failures = run(groups: covered).failures;
 
-      expect(result.failures.single, startsWith('AC-L1 has neither a test'));
+      expect(failures, equals(['AC-L1 $needsList', 'AC-L2 $needsList']));
     });
 
     test('AC-H5 fails a test that names a rule that does not exist', () {
@@ -249,132 +327,344 @@ void main() {
     });
 
     test('AC-H5 fails a criterion of a closed block without any evidence', () {
-      final failures = run(
+      final result = run(
         tests: {
-          'test/list_test.dart': {'AC-L2'},
+          _listTest: {'AC-L2'},
         },
+      );
+
+      expect(result.failures, equals(['AC-L1 $needsList']));
+      expect(_section(result, 'AC-L1'), contains('- **1. List**: falta'));
+    });
+
+    test('AC-H5 does not take a test from outside the block as evidence', () {
+      final result = run(
+        tests: {
+          _listTest: {'AC-L2'},
+          _domainTest: {'AC-L1'},
+        },
+      );
+
+      expect(
+        result.failures,
+        equals(['AC-L1 $needsList: named from another place by $_domainTest']),
+      );
+      expect(
+        _section(result, 'AC-L1'),
+        allOf(
+          contains('- **1. List**: falta'),
+          contains(
+            '- También lo nombran, desde fuera de sus bloques:\n'
+            '  - [$_domainTest](../$_domainTest)',
+          ),
+        ),
+      );
+    });
+
+    test('AC-H5 asks each block of a shared criterion for its own test', () {
+      final result = run(
+        tests: {
+          _listTest: {'AC-L1'},
+          _detailTest: {'AC-L2'},
+        },
+      );
+
+      expect(
+        result.failures,
+        equals(['AC-L2 $needsList: named from another place by $_detailTest']),
+      );
+      expect(
+        _section(result, 'AC-L2'),
+        allOf(
+          contains('- **1. List**: falta'),
+          contains(
+            '- **2. Detail**: con test\n'
+            '  - [$_detailTest](../$_detailTest)',
+          ),
+          isNot(contains('También lo nombran')),
+        ),
+      );
+    });
+
+    test('AC-H5 leaves the criteria of an open block as pending', () {
+      final result = run(tests: covered);
+
+      expect(result.failures, isEmpty);
+      expect(_section(result, 'AC-D1'), contains('- **2. Detail**: pendiente'));
+      expect(
+        _section(result, 'AC-L2'),
+        allOf(
+          contains('- **1. List**: con test\n  - [$_listTest](../$_listTest)'),
+          contains('- **2. Detail**: pendiente'),
+        ),
+      );
+    });
+
+    test('AC-H5 fails those criteria when their block closes', () {
+      final failures = run(tests: covered, plan: _closedPlan).failures;
+      const needsDetail =
+          'needs a test under test/detail/ or packages/data/test/, the place '
+          'of its closed block "2. Detail", or a row for that block in '
+          'docs/manual-checklist.md';
+
+      expect(
+        failures,
+        equals([
+          'AC-L2 $needsDetail: named from another place by $_listTest',
+          'AC-D1 $needsDetail',
+        ]),
+      );
+    });
+
+    test('AC-H5 asks a closed block without a place for tests for a manual '
+        'check', () {
+      final failures = run(
+        tests: covered,
+        plan: '$_plan\n| 3. Delivery | `ci/delivery` | It | AC-D1 | | 1 h |',
       ).failures;
 
       expect(
         failures.single,
         equals(
-          'AC-L1 has neither a test nor an entry in '
-          'docs/manual-checklist.md, and its last block, "1. List", is closed',
+          'AC-D1 needs a row for its closed block "3. Delivery" in '
+          'docs/manual-checklist.md: the block declares no place for tests',
         ),
       );
     });
 
-    test('AC-H5 a criterion of two blocks waits for the last one to close', () {
-      final result = run(
-        tests: {
-          'test/list_test.dart': {'AC-L1'},
-        },
-      );
+    test('AC-H5 matches a place by whole segments of the path', () {
+      final failures = run(
+        tests: covered,
+        plan: _plan.replaceFirst('`test/list/`', '`test/li`'),
+      ).failures;
 
-      expect(result.failures, isEmpty);
+      expect(failures, hasLength(2));
+      expect(failures.first, startsWith('AC-L1 needs a test under test/li,'));
+    });
+
+    test('AC-H5 takes a file as the place of a block', () {
+      final failures = run(
+        tests: {
+          ...covered,
+          'test/list/other_test.dart': {'AC-L1', 'AC-L2'},
+        },
+        plan: _plan.replaceFirst('`test/list/`', '`test/list/a_test.dart`'),
+      ).failures;
+
+      expect(failures, hasLength(2));
       expect(
-        result.matrix,
-        contains('| AC-L2 | 1. List<br>2. Detail | Pendiente | |'),
+        failures.first,
+        startsWith('AC-L1 needs a test under test/list/a_test.dart,'),
       );
     });
 
-    test('AC-H5 fails a criterion of two blocks once the last one closes', () {
+    group('with a place that only counts golden tests', () {
+      final golden = _plan.replaceFirst(
+        '`test/list/`',
+        '`test/list/` (solo goldenTest)',
+      );
+
+      test('AC-H5 does not take another kind of test as evidence', () {
+        final result = run(tests: covered, plan: golden);
+
+        expect(
+          result.failures.first,
+          equals(
+            'AC-L1 needs a test under test/list/ (only goldenTest), the '
+            'place of its closed block "1. List", or a row for that block '
+            'in docs/manual-checklist.md: named from another place by '
+            '$_listTest',
+          ),
+        );
+        expect(
+          _section(result, 'AC-L1'),
+          allOf(
+            contains('- **1. List**: falta'),
+            contains('- También lo nombran, desde fuera de sus bloques:'),
+          ),
+        );
+      });
+
+      test('AC-H5 takes a golden test as evidence', () {
+        final result = run(
+          tests: covered,
+          byFunction: {'goldenTest': covered},
+          plan: golden,
+        );
+
+        expect(result.failures, isEmpty);
+        expect(_section(result, 'AC-L1'), contains('- **1. List**: con test'));
+      });
+    });
+
+    test('AC-H5 fails a closed block that names a place that does not '
+        'exist', () {
       final failures = run(
-        tests: {
-          'test/list_test.dart': {'AC-L1', 'AC-D1'},
-        },
-        plan: _plan.replaceFirst('AC-D1, AC-L2 | |', 'AC-D1, AC-L2 | 2 h |'),
+        tests: covered,
+        exists: (path) => path != 'test/list/',
       ).failures;
 
       expect(
         failures.single,
         equals(
-          'AC-L2 has neither a test nor an entry in '
-          'docs/manual-checklist.md, and its last block, "2. Detail", is closed',
+          'the closed block "1. List" of the plan names test/list/, which '
+          'does not exist',
         ),
       );
     });
 
-    test('AC-H5 accepts a manual check that was done as evidence', () {
+    test('AC-H5 lets an open block name a place that does not exist yet', () {
+      final failures = run(
+        tests: covered,
+        exists: (path) => path == 'test/list/',
+      ).failures;
+
+      expect(failures, isEmpty);
+    });
+
+    test('AC-H5 accepts a test in any of the places of the block', () {
+      final failures = run(
+        tests: {
+          ...covered,
+          'packages/data/test/src/api_test.dart': {'AC-L2', 'AC-D1'},
+        },
+        plan: _closedPlan,
+      ).failures;
+
+      expect(failures, isEmpty);
+    });
+
+    test('AC-H5 takes a manual check as evidence of the block it names, and '
+        'of no other', () {
       final result = run(
         tests: {
-          'test/list_test.dart': {'AC-L1'},
+          _listTest: {'AC-L1'},
         },
-        manual: {'AC-L2': true},
+        manual: [_manual('AC-L2', '1', done: true)],
       );
 
       expect(result.failures, isEmpty);
       expect(
-        result.matrix,
-        contains('| AC-L2 | 1. List<br>2. Detail | Verificado a mano | |'),
+        _section(result, 'AC-L2'),
+        allOf(
+          contains('- **1. List**: verificado a mano'),
+          contains('- **2. Detail**: pendiente\n'),
+        ),
+      );
+    });
+
+    test('AC-H5 asks every closed block for a manual check of its own', () {
+      final failures = run(
+        tests: {
+          _listTest: {'AC-L1'},
+          _detailTest: {'AC-D1'},
+        },
+        manual: [_manual('AC-L2', '1', done: true)],
+        plan: _closedPlan,
+      ).failures;
+
+      expect(failures, hasLength(1));
+      expect(
+        failures.single,
+        startsWith('AC-L2 needs a test under test/detail/ or'),
+      );
+    });
+
+    test('AC-H5 fails a manual check for a block that does not have the '
+        'criterion', () {
+      final failures = run(
+        tests: covered,
+        manual: [
+          _manual('AC-L1', '2', done: true),
+          _manual('AC-D1', '9', done: false),
+        ],
+      ).failures;
+
+      const row = 'docs/manual-checklist.md has a row for';
+      const stray = 'which does not have that criterion';
+      expect(
+        failures,
+        equals([
+          '$row AC-L1 in block 2, $stray',
+          '$row AC-D1 in block 9, $stray',
+        ]),
+      );
+    });
+
+    test('AC-H5 fails two manual checks of a criterion for the same block', () {
+      final failures = run(
+        tests: covered,
+        manual: [
+          _manual('AC-L1', '1', done: true),
+          _manual('AC-L1', '1', done: false),
+        ],
+      ).failures;
+
+      expect(
+        failures,
+        equals(['docs/manual-checklist.md has two rows for AC-L1 in block 1']),
       );
     });
 
     test('AC-H5 shows a manual check that is still pending as such', () {
       final result = run(
         tests: {
-          'test/list_test.dart': {'AC-L2'},
+          _listTest: {'AC-L2'},
         },
-        manual: {'AC-L1': false},
+        manual: [_manual('AC-L1', '1', done: false)],
       );
 
       expect(result.failures, isEmpty);
       expect(
-        result.matrix,
-        contains('| AC-L1 | 1. List | Pendiente de verificación manual | |'),
-      );
-      expect(
-        result.summary,
-        equals(
-          '3 criteria: 1 with a test, 0 checked by hand, '
-          '1 awaiting a manual check, 1 pending',
-        ),
+        _section(result, 'AC-L1'),
+        contains('- **1. List**: pendiente de verificación manual'),
       );
     });
 
     test('AC-H5 shows both a test and a manual check that is pending', () {
-      final result = run(tests: covered, manual: {'AC-L1': false});
+      final result = run(
+        tests: covered,
+        manual: [_manual('AC-L1', '1', done: false)],
+      );
 
       expect(
-        result.matrix,
+        _section(result, 'AC-L1'),
         contains(
-          '| AC-L1 | 1. List | Con test y pendiente de verificación manual | '
-          '[test/list_test.dart](../test/list_test.dart) |',
-        ),
-      );
-      expect(
-        result.summary,
-        equals(
-          '3 criteria: 2 with a test, 0 checked by hand, '
-          '1 awaiting a manual check, 1 pending',
+          '- **1. List**: con test y pendiente de verificación manual\n'
+          '  - [$_listTest](../$_listTest)',
         ),
       );
     });
 
     test('AC-H5 shows both a test and a manual check that was done', () {
-      final matrix = run(tests: covered, manual: {'AC-L1': true}).matrix;
+      final result = run(
+        tests: covered,
+        manual: [_manual('AC-L1', '1', done: true)],
+      );
 
       expect(
-        matrix,
-        contains(
-          '| AC-L1 | 1. List | Con test y verificado a mano | '
-          '[test/list_test.dart](../test/list_test.dart) |',
-        ),
+        _section(result, 'AC-L1'),
+        contains('- **1. List**: con test y verificado a mano'),
       );
     });
 
     test('AC-H5 the strict mode fails while a manual check is pending', () {
       final failures = run(
         tests: covered,
-        manual: {'AC-L1': false, 'AC-L2': true, 'AC-D1': false},
+        manual: [
+          _manual('AC-L1', '1', done: false),
+          _manual('AC-L2', '1', done: true),
+          _manual('AC-D1', '2', done: false),
+        ],
         strict: true,
       ).failures;
 
+      const file = 'docs/manual-checklist.md';
       expect(
         failures,
         equals([
-          'AC-L1 awaits its manual check in docs/manual-checklist.md',
-          'AC-D1 awaits its manual check in docs/manual-checklist.md',
+          'AC-L1 awaits its manual check for block 1 in $file',
+          'AC-D1 awaits its manual check for block 2 in $file',
         ]),
       );
     });
@@ -382,40 +672,43 @@ void main() {
     test('AC-H5 the strict mode passes once every manual check is done', () {
       final failures = run(
         tests: covered,
-        manual: {'AC-L1': true, 'AC-D1': true},
+        manual: [
+          _manual('AC-L1', '1', done: true),
+          _manual('AC-D1', '2', done: true),
+        ],
         strict: true,
       ).failures;
 
       expect(failures, isEmpty);
     });
 
-    test('AC-H5 lists the manual checks that are pending above the table', () {
-      final matrix = run(
-        tests: covered,
-        manual: {'AC-L1': false, 'AC-L2': true, 'AC-D1': false},
-      ).matrix;
-
-      expect(
-        matrix,
-        contains('2 esperan su verificación manual: AC-L1 y AC-D1.'),
+    test('AC-H5 counts each criterion once for every block that has it', () {
+      final result = run(
+        tests: {
+          ...covered,
+          _domainTest: {'AC-D1'},
+        },
+        manual: [
+          _manual('AC-L1', '1', done: false),
+          _manual('AC-D1', '2', done: true),
+        ],
       );
-    });
 
-    test('AC-H5 reports the criteria of open blocks as pending', () {
-      final result = run(tests: covered);
-
-      expect(result.matrix, contains('| AC-D1 | 2. Detail | Pendiente | |'));
       expect(
         result.summary,
         equals(
-          '3 criteria: 2 with a test, 0 checked by hand, '
-          '0 awaiting a manual check, 1 pending',
+          '3 criteria in 4 blocks: 2 with a test, 1 by hand only, '
+          '1 pending, 0 missing. Manual checks: 1 done, 1 pending: AC-L1 '
+          '(block 1)',
         ),
       );
     });
 
     test('AC-H5 fails a manual entry for a criterion that does not exist', () {
-      final failures = run(tests: covered, manual: {'AC-U9': true}).failures;
+      final failures = run(
+        tests: covered,
+        manual: [_manual('AC-U9', '1', done: true)],
+      ).failures;
 
       expect(
         failures,
@@ -426,7 +719,7 @@ void main() {
     test('AC-H5 fails a block that names a criterion that does not exist', () {
       final failures = run(
         tests: covered,
-        plan: '$_plan\n| 3. Extra | `feat/extra` | More | AC-M7 | |',
+        plan: '$_plan\n| 3. Extra | `feat/extra` | More | AC-M7 | | |',
       ).failures;
 
       expect(
@@ -438,43 +731,245 @@ void main() {
     });
 
     test('AC-H5 fails a criterion that no block of the plan covers', () {
-      final failures = run(
+      final result = run(
         tests: covered,
-        plan: '| 1. List | `feat/list` | The list | AC-L1 a AC-L2 | 1 h |',
-      ).failures;
+        plan: '| 1. List | `feat/list` | It | AC-L1 a AC-L2 | `test/list/` | 1 h |',
+      );
 
-      expect(failures, equals(['AC-D1 is in no block of the plan']));
+      expect(result.failures, equals(['AC-D1 is in no block of the plan']));
+      expect(
+        _section(result, 'AC-D1'),
+        contains('- Ningún bloque del plan lo cubre.'),
+      );
     });
 
-    test('AC-H5 links every test that names a criterion in the matrix', () {
-      final matrix = run(
+    test('AC-H5 links every test of the block that names a criterion', () {
+      final result = run(
         tests: {
           ...covered,
-          'packages/data/test/api_test.dart': {'AC-L1'},
+          'test/list/a_test.dart': {'AC-L1'},
         },
-      ).matrix;
+      );
 
       expect(
-        matrix,
+        _section(result, 'AC-L1'),
         contains(
-          '| AC-L1 | 1. List | Con test | '
-          '[packages/data/test/api_test.dart]'
-          '(../packages/data/test/api_test.dart)<br>'
-          '[test/list_test.dart](../test/list_test.dart) |',
+          '- **1. List**: con test\n'
+          '  - [test/list/a_test.dart](../test/list/a_test.dart)\n'
+          '  - [$_listTest](../$_listTest)',
         ),
       );
     });
   });
 
-  group('isStrict', () {
-    test('AC-H5 is off without options and on with --strict', () {
-      expect(isStrict([]), isFalse);
-      expect(isStrict(['--strict']), isTrue);
+  group('the matrices of two branches', () {
+    late Directory temp;
+
+    setUp(() {
+      temp = Directory.systemTemp.createTempSync('traceability_test');
+      addTearDown(() => temp.deleteSync(recursive: true));
+    });
+
+    String matrix({
+      Map<String, Set<String>> tests = const {},
+      List<ManualCheck> manual = const [(id: 'AC-D1', block: '2', done: false)],
+    }) => trace(
+      criteria: definedIn(_acceptance),
+      rules: const [],
+      blocks: blocksIn(_plan.replaceFirst('| 1 h 10 min |', '| |')),
+      tests: tests,
+      manual: manual,
+    ).matrix;
+
+    /// What git makes of the matrix of two branches that leave [base].
+    ProcessResult merge(String base, String ours, String theirs) {
+      String file(String name, String content) =>
+          (File('${temp.path}/$name')..writeAsStringSync(content)).path;
+      return Process.runSync('git', [
+        ...['merge-file', '--stdout', file('ours', ours)],
+        ...[file('base', base), file('theirs', theirs)],
+      ]);
+    }
+
+    test('AC-H5 merge when each adds a test for a different criterion', () {
+      const one = {
+        'test/list/first_test.dart': {'AC-L1'},
+      };
+      const other = {
+        'test/list/second_test.dart': {'AC-L2'},
+      };
+
+      final merged = merge(matrix(), matrix(tests: one), matrix(tests: other));
+
+      expect(merged.exitCode, equals(0), reason: '${merged.stdout}');
+      expect(merged.stdout, equals(matrix(tests: {...one, ...other})));
+    });
+
+    test('AC-H5 merge when each adds a test for the same criterion in a '
+        'different block', () {
+      const one = {
+        _listTest: {'AC-L2'},
+      };
+      const other = {
+        _detailTest: {'AC-L2'},
+      };
+
+      final merged = merge(matrix(), matrix(tests: one), matrix(tests: other));
+
+      expect(merged.exitCode, equals(0), reason: '${merged.stdout}');
+      expect(merged.stdout, equals(matrix(tests: {...one, ...other})));
+    });
+
+    test('AC-H5 merge when one adds a test and the other does a manual '
+        'check', () {
+      const one = {
+        _listTest: {'AC-L1', 'AC-L2'},
+      };
+      const done = [(id: 'AC-D1', block: '2', done: true)];
+
+      final merged = merge(matrix(), matrix(tests: one), matrix(manual: done));
+
+      expect(merged.exitCode, equals(0), reason: '${merged.stdout}');
+      expect(merged.stdout, equals(matrix(tests: one, manual: done)));
+    });
+
+    test('AC-H5 write nothing above the criteria that depends on them', () {
+      String head(String matrix) => matrix.split('\n### ').first;
+      const tests = {
+        _listTest: {'AC-L1', 'AC-L2'},
+      };
+
+      expect(
+        head(
+          matrix(
+            tests: tests,
+            manual: const [(id: 'AC-L1', block: '1', done: true)],
+          ),
+        ),
+        equals(head(matrix())),
+      );
+    });
+  });
+
+  group('optionsOf', () {
+    test('AC-H5 has both options off unless they are given', () {
+      expect(optionsOf([]), equals((strict: false, check: false)));
+      expect(optionsOf(['--strict']), equals((strict: true, check: false)));
+      expect(optionsOf(['--check']), equals((strict: false, check: true)));
+      expect(
+        optionsOf(['--check', '--strict']),
+        equals((strict: true, check: true)),
+      );
     });
 
     test('AC-H5 rejects an option that it does not know', () {
-      expect(() => isStrict(['--stict']), throwsArgumentError);
-      expect(() => isStrict(['--strict', 'more']), throwsArgumentError);
+      expect(() => optionsOf(['--stict']), throwsArgumentError);
+      expect(() => optionsOf(['--strict', 'more']), throwsArgumentError);
+    });
+  });
+
+  group('execute', () {
+    late Directory root;
+    late File matrix;
+    late StringBuffer output;
+
+    setUp(() {
+      root = Directory.systemTemp.createTempSync('traceability_test');
+      addTearDown(() => root.deleteSync(recursive: true));
+      void write(String path, String content) {
+        File('${root.path}/$path')
+          ..createSync(recursive: true)
+          ..writeAsStringSync(content);
+      }
+
+      write('pubspec.yaml', 'name: app\n');
+      write('specs/01-acceptance.md', _acceptance);
+      write('specs/02-guardrails.md', '');
+      write('specs/03-plan.md', _plan);
+      write('docs/manual-checklist.md', '');
+      write(_listTest, _declare('AC-L1 and AC-L2 show the list'));
+      matrix = File('${root.path}/docs/traceability.md');
+      output = StringBuffer();
+    });
+
+    test('AC-H5 writes the matrix', () {
+      final code = execute(root, [], output);
+
+      expect(code, equals(0));
+      expect(matrix.readAsStringSync(), equals(traceRepository(root).matrix));
+    });
+
+    test('AC-H5 with --check passes on the matrix that it would write', () {
+      execute(root, [], output);
+
+      final code = execute(root, ['--check'], output);
+
+      expect(code, equals(0));
+      expect('$output', isNot(contains('FAIL')));
+    });
+
+    test('AC-H5 with --check fails on a matrix that is out of date, without '
+        'writing it', () {
+      matrix.writeAsStringSync('The matrix of another day.\n');
+
+      final code = execute(root, ['--check'], output);
+
+      expect(code, equals(1));
+      expect(matrix.readAsStringSync(), equals('The matrix of another day.\n'));
+      expect(
+        '$output',
+        contains(
+          'FAIL docs/traceability.md is out of date. Regenerate it with '
+          '"dart run tool/traceability.dart", in the last commit of the '
+          'branch',
+        ),
+      );
+    });
+
+    test('AC-H5 with --check fails when there is no matrix, without writing '
+        'one', () {
+      final code = execute(root, ['--check'], output);
+
+      expect(code, equals(1));
+      expect(matrix.existsSync(), isFalse);
+    });
+
+    test('AC-H5 reports a tests column that it cannot read as a failure that '
+        'names the block', () {
+      File('${root.path}/specs/03-plan.md')
+          .writeAsStringSync(_plan.replaceFirst('`test/list/`', '1 h 10 min'));
+
+      final code = execute(root, ['--check'], output);
+
+      expect(code, equals(1));
+      expect(
+        '$output',
+        allOf(
+          contains('  FAIL the tests of the block "1. List" are paths'),
+          contains(': 1 h 10 min\n'),
+        ),
+      );
+    });
+
+    test('AC-H5 reports a row of the checklist that it cannot read as a '
+        'failure with the row', () {
+      const row = '| AC-L1 | Read the list | Verificado a mano |';
+      File('${root.path}/docs/manual-checklist.md').writeAsStringSync(row);
+
+      final code = execute(root, [], output);
+
+      expect(code, equals(1));
+      expect('$output', contains('  FAIL a row of the manual checklist needs'));
+      expect('$output', contains(': $row\n'));
+      expect(matrix.existsSync(), isFalse);
+    });
+
+    test('AC-H5 reports a failure of the cross with or without --check', () {
+      File('${root.path}/$_listTest').deleteSync();
+
+      expect(execute(root, [], output), equals(1));
+      expect(execute(root, ['--check'], output), equals(1));
+      expect('$output', contains('FAIL AC-L1 needs a test under test/list/'));
     });
   });
 
@@ -497,8 +992,11 @@ void main() {
       write('specs/01-acceptance.md', _acceptance);
       write('specs/02-guardrails.md', '| G-A1 | A rule | 0001 | A test |');
       write('specs/03-plan.md', _plan);
-      write('docs/manual-checklist.md', '| AC-D1 | By hand | Pendiente | |');
-      write('test/list_test.dart', _declare('AC-L1 shows the list'));
+      write(
+        'docs/manual-checklist.md',
+        '| AC-D1 | 2 | By hand | Pendiente | |',
+      );
+      write(_listTest, _declare('AC-L1 and AC-L2 show the list'));
       write('test/helpers.dart', _declare('AC-L99 is not a test file'));
       write(
         'integration_test/app_test.dart',
@@ -506,7 +1004,7 @@ void main() {
       );
       write(
         'packages/data/test/src/api_test.dart',
-        _declare('AC-L1 and G-A1 ask for one page'),
+        _declare('AC-L2 and G-A1 ask for one page'),
       );
 
       final result = traceRepository(root);
@@ -514,16 +1012,71 @@ void main() {
       expect(result.failures, isEmpty);
       expect(
         traceRepository(root, strict: true).failures,
-        equals(['AC-D1 awaits its manual check in docs/manual-checklist.md']),
+        equals([_awaitsDetail]),
       );
       expect(
         result.summary,
         equals(
-          '3 criteria: 2 with a test, 0 checked by hand, '
-          '1 awaiting a manual check, 0 pending',
+          '3 criteria in 4 blocks: 3 with a test, 1 by hand only, '
+          '0 pending, 0 missing. Manual checks: 0 done, 1 pending: AC-D1 '
+          '(block 2)',
         ),
       );
-      expect(result.matrix, contains('packages/data/test/src/api_test.dart'));
+      expect(
+        _section(result, 'AC-L2'),
+        allOf(
+          contains(
+            '- **2. Detail**: con test\n'
+            '  - [packages/data/test/src/api_test.dart]',
+          ),
+          contains(
+            '- También lo nombran, desde fuera de sus bloques:\n'
+            '  - [integration_test/app_test.dart]',
+          ),
+        ),
+      );
+    });
+
+    test('AC-H5 tells the golden tests of a file from its other tests', () {
+      write('pubspec.yaml', 'name: app\n');
+      write('specs/01-acceptance.md', _acceptance);
+      write('specs/02-guardrails.md', '');
+      write(
+        'specs/03-plan.md',
+        '| 1. Golden | `test/goldens` | It | AC-L1, AC-L2 '
+            '| `test/list/` (solo goldenTest) | 1 h |\n'
+            '| 2. Detail | `feat/detail` | It | AC-D1 | `test/detail/` | |',
+      );
+      write('docs/manual-checklist.md', '');
+      write(
+        _listTest,
+        [
+          _declare('AC-L1 matches the golden', function: 'goldenTest'),
+          _declare('AC-L2 shows each item', function: 'testWidgets'),
+        ].join('\n'),
+      );
+
+      final failures = traceRepository(root).failures;
+
+      expect(failures, hasLength(1));
+      expect(failures.single, startsWith('AC-L2 needs a test under'));
+    });
+
+    test('AC-H5 fails a closed block whose place is not in the repository', () {
+      write('pubspec.yaml', 'name: app\n');
+      write('specs/01-acceptance.md', _acceptance);
+      write('specs/02-guardrails.md', '');
+      write('specs/03-plan.md', _plan);
+      write('docs/manual-checklist.md', '');
+      write('test/lists/list_test.dart', _declare('AC-L1 and AC-L2 are shown'));
+
+      expect(
+        traceRepository(root).failures,
+        contains(
+          'the closed block "1. List" of the plan names test/list/, which '
+          'does not exist',
+        ),
+      );
     });
 
     test('AC-H5 fails an ID that does not exist in a group or in the second '
@@ -534,7 +1087,7 @@ void main() {
       write('specs/03-plan.md', _plan);
       write('docs/manual-checklist.md', '');
       write(
-        'test/list_test.dart',
+        _listTest,
         [
           _declare('AC-L98 the list', function: 'group'),
           _declare("AC-L1 shows the list ' 'and AC-L97 too"),
@@ -545,8 +1098,8 @@ void main() {
       expect(
         traceRepository(root).failures,
         unorderedEquals([
-          'test/list_test.dart names AC-L97, which does not exist',
-          'test/list_test.dart names AC-L98, which does not exist',
+          '$_listTest names AC-L97, which does not exist',
+          '$_listTest names AC-L98, which does not exist',
         ]),
       );
     });
