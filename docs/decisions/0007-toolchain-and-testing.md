@@ -47,7 +47,7 @@ Por qué se mantiene `http` y no se pasa a un cliente con interceptores: el clie
 
 El cliente de la API se sustituye por un doble escrito a mano, como recomienda la guía oficial de Flutter: obliga a que la interfaz sea clara. La base de datos no se sustituye: los tests usan SQLite real en memoria, así que prueban las consultas de verdad.
 
-**Orden de trabajo.** En dominio, datos y Cubits, primero el test que falla y después el código, en el mismo commit (G-T4). Los tests de widgets se escriben en el mismo bloque que su pantalla, y los golden cuando la pantalla ya existe (G-T5). Cada test nombra el criterio que cubre (G-T2).
+**Orden de trabajo.** En dominio, datos y Cubits, primero el test que falla, en su propio commit `test:`, y después el commit que lo hace pasar (G-T4). Así el historial muestra el ciclo completo y no solo el resultado. Los tests de widgets se escriben en el mismo bloque que su pantalla, y los golden cuando la pantalla ya existe (G-T5). Cada test nombra el criterio que cubre (G-T2).
 
 **Golden tests.** `alchemist` produce dos juegos:
 

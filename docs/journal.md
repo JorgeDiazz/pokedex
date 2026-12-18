@@ -141,6 +141,12 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 72 | El andamiaje se integró con un commit que lleva el título del pull request y su número | Así el historial de `main`, leído por su primera línea, muestra un bloque por entrada | Agente, con autorización de Jorge para integrar en este repositorio | G-P7, G-P11 |
 | 73 | Una rama ya integrada no se borra a mano mientras otro pull request se apoye en ella | GitHub cerró ese pull request. Se reabrió y se apuntó a `main` | Agente, tras equivocarse | Notas del harness |
 
+## 18 de diciembre de 2026: el test primero, en su propio commit
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 74 | El test que falla va en un commit `test:` propio, antes del commit `feat:` o `fix:` que lo hace pasar | Es el estándar con el que Jorge trabaja y un control de su equipo lo exige. La regla anterior pedía test y código en el mismo commit; los commits del andamiaje, ya integrados, siguen esa forma | Jorge, por su estándar. Lo detectó el agente que construyó el harness | G-T4, [0007](decisions/0007-toolchain-and-testing.md) |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.
