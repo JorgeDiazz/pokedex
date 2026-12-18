@@ -3,8 +3,10 @@
 // A workflow, the Hosting configuration or `.fvmrc` can be broken, and a
 // workflow can be unsafe, without any other step of `tool/check.sh` noticing.
 // This fails when a JSON or YAML file of the repository does not parse, and
-// when a workflow uses an action that is not pinned to a commit, runs on
-// `pull_request_target` or gives itself every permission:
+// when a file under `.github/` uses an action that is not pinned to a commit,
+// interpolates an expression into a script or gives itself every permission.
+// A workflow also has to set its permissions and may not run on
+// `pull_request_target`:
 //
 //     dart run tool/config_files.dart
 
@@ -20,13 +22,20 @@ const checkedFiles = ['*.json', '.firebaserc', '.fvmrc', '*.yml', '*.yaml'];
 
 final _yaml = RegExp(r'\.ya?ml$');
 final _pinned = RegExp(r'^[^@\s]+@[0-9a-f]{40}$');
+final _expression = RegExp(r'\$\{\{[^}]*\}\}');
 
 /// Why the file at [path], whose content is [source], is broken or unsafe.
 ///
-/// A workflow is a YAML file under `.github/workflows/`. A tag or a branch
-/// can move to other code after a review, a commit cannot;
-/// `pull_request_target` runs with the secrets of the repository on behalf
-/// of a pull request; and `write-all` gives a job every permission at once.
+/// The workflows and the actions of the repository live under `.github/`.
+/// There, a tag or a branch can move to other code after a review, a commit
+/// cannot; an expression inside a script becomes part of the script, so a
+/// title or a branch name could run as a command, and through `env` it
+/// arrives as data; and `write-all` gives a job every permission at once.
+///
+/// A workflow is a YAML file under `.github/workflows/`. Without
+/// `permissions` at the top it gets the default ones of the repository, and
+/// on `pull_request_target` it runs as the default branch, with its secrets,
+/// on behalf of a pull request.
 List<String> problemsOf(String path, String source) {
   if (!_yaml.hasMatch(path)) {
     try {
@@ -42,16 +51,23 @@ List<String> problemsOf(String path, String source) {
   } on YamlException catch (error) {
     return ['it is not valid YAML: ${error.message}'];
   }
-  if (!path.startsWith('.github/workflows/')) return [];
+  if (!path.startsWith('.github/')) return [];
   return [
     for (final action in _valuesOf(document, 'uses'))
       if (action is! String ||
           !(action.startsWith('./') || _pinned.hasMatch(action)))
         '$action is not pinned to a commit',
-    if (_eventsOf(document).contains('pull_request_target'))
-      'it runs on pull_request_target',
+    for (final script in _valuesOf(document, 'run'))
+      for (final expression in _expression.allMatches('$script'))
+        'a run script interpolates ${expression[0]}: pass it through env',
     if (_valuesOf(document, 'permissions').contains('write-all'))
       'it gives itself write-all permissions',
+    if (path.startsWith('.github/workflows/')) ...[
+      if (document is! Map || !document.containsKey('permissions'))
+        'it does not set its permissions',
+      if (_eventsOf(document).contains('pull_request_target'))
+        'it runs on pull_request_target',
+    ],
   ];
 }
 
