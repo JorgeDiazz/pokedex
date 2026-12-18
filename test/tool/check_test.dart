@@ -7,7 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// run ends with the code in the file `golden_exit` of its package, if any,
 /// and the traceability with the code in `traceability_exit`. Generating the
 /// test databases of drift writes the file `regenerated` of the package, if
-/// any, over the one that is versioned.
+/// any, over the one that is versioned, and exporting its schema ends with
+/// the code in `schema_exit`.
 const _program = r'''
 #!/bin/sh
 name=$(basename "$0")
@@ -22,6 +23,8 @@ case "$name $*" in
     if [ -f golden_exit ]; then exit "$(cat golden_exit)"; fi ;;
   'dart run tool/traceability.dart'*)
     if [ -f traceability_exit ]; then exit "$(cat traceability_exit)"; fi ;;
+  'dart run drift_dev make-migrations')
+    if [ -f schema_exit ]; then exit "$(cat schema_exit)"; fi ;;
   'dart run drift_dev schema generate'*)
     if [ -f regenerated ]; then
       cp regenerated test/drift/pokedex/generated/schema_v1.dart
@@ -282,6 +285,31 @@ void main() {
 
         expect(result.exitCode, isNot(0));
         expect(result.stderr, contains('generated code was out of date'));
+        expect(testRuns(), isEmpty);
+      });
+
+      test('G-D4 are written only after the exported schema was compared '
+          'with the tables', () {
+        expectPassed(check(on: 'Linux'));
+
+        expect(
+          calls(),
+          containsAllInOrder([
+            '/packages/pokedex_data/ dart run drift_dev make-migrations',
+            generation,
+          ]),
+        );
+      });
+
+      test('G-D4 fail the check when the exported schema is not the one '
+          'that the tables give', () {
+        write('packages/pokedex_data/schema_exit', '255');
+
+        final result = check(on: 'Linux');
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('exported schema'));
+        expect(calls(), isNot(contains(generation)));
         expect(testRuns(), isEmpty);
       });
 
