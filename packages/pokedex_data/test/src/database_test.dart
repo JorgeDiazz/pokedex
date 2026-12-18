@@ -290,20 +290,11 @@ void main() {
         expect(listing.hasNextPage, isTrue);
       });
 
-      test('gives the total of the page that was written last', () async {
+      test('gives the total that came with the page that was written last, '
+          'also when every page is written at the same instant', () async {
         await savePage(0, _entries(1), totalCount: 1350);
-        await savePage(
-          1,
-          _entries(21),
-          totalCount: 1360,
-          savedAt: _noon.add(const Duration(minutes: 1)),
-        );
-        await savePage(
-          0,
-          _entries(1),
-          totalCount: 1352,
-          savedAt: _noon.add(const Duration(minutes: 2)),
-        );
+        await savePage(1, _entries(21), totalCount: 1360);
+        await savePage(0, _entries(1), totalCount: 1352);
 
         final listing = await database.watchListing().first;
 
@@ -444,18 +435,18 @@ void main() {
         expect(await database.pageSavedAt(1), isNull);
       });
 
-      test('is when the page was saved', () async {
+      test('is when the page was saved, to the millisecond', () async {
         await savePage(0, _entries(1));
         await savePage(
           1,
           _entries(21),
-          savedAt: _noon.add(const Duration(seconds: 5)),
+          savedAt: _noon.add(const Duration(milliseconds: 5999)),
         );
 
         expect(await database.pageSavedAt(0), equals(_noon));
         expect(
           await database.pageSavedAt(1),
-          equals(_noon.add(const Duration(seconds: 5))),
+          equals(_noon.add(const Duration(milliseconds: 5999))),
         );
       });
     });
@@ -554,9 +545,9 @@ void main() {
         expect(await database.detailSavedAt(25), isNull);
       });
 
-      test('is when the detail was saved last', () async {
+      test('is when the detail was saved last, to the millisecond', () async {
         await database.saveDetail(_detail(25), savedAt: _noon);
-        final later = _noon.add(const Duration(hours: 30));
+        final later = _noon.add(const Duration(hours: 30, milliseconds: 999));
 
         await database.saveDetail(_detail(25), savedAt: later);
 
@@ -649,6 +640,29 @@ void main() {
         expect(await isSaved(4), isTrue);
       });
 
+      test('AC-O12 deletes first the image that was returned longest ago, '
+          'also when the uses are milliseconds apart', () async {
+        Future<void> save(int number, {required int millisecond}) =>
+            database.saveImage(
+              _image(number),
+              _bytes(40),
+              at: _noon.add(Duration(milliseconds: millisecond)),
+              byteLimit: 100,
+            );
+        await save(1, millisecond: 100);
+        await save(2, millisecond: 200);
+        await database.useImage(
+          _image(1),
+          at: _noon.add(const Duration(milliseconds: 300)),
+        );
+
+        await save(3, millisecond: 400);
+
+        expect(await isSaved(1), isTrue);
+        expect(await isSaved(2), isFalse);
+        expect(await isSaved(3), isTrue);
+      });
+
       test('AC-O12 keeps the image it saves when others of the same '
           'instant have to go', () async {
         await saveImage(1, 40, minute: 1);
@@ -700,9 +714,9 @@ void main() {
       });
 
       test('AC-L13 is when the server last said that the image does not '
-          'exist', () async {
+          'exist, to the millisecond', () async {
         await database.saveMissingImage(_image(1), at: _noon);
-        final later = _noon.add(const Duration(hours: 25));
+        final later = _noon.add(const Duration(hours: 25, milliseconds: 1));
 
         await database.saveMissingImage(_image(1), at: later);
 

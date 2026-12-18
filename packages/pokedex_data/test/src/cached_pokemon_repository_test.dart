@@ -424,6 +424,30 @@ void main() {
         expect(api.requests, hasLength(1));
       });
 
+      test('AC-O5 keeps a page fresh until its 24 hours pass, to the '
+          'millisecond', () async {
+        wait(const Duration(milliseconds: 900));
+        await repository.ensurePage(0);
+        wait(
+          const Duration(
+            hours: 23,
+            minutes: 59,
+            seconds: 59,
+            milliseconds: 999,
+          ),
+        );
+
+        await repository.ensurePage(0);
+        await pumpEventQueue();
+        final beforeTheLimit = api.requests.length;
+        wait(const Duration(milliseconds: 1));
+        await repository.ensurePage(0);
+        await pumpEventQueue();
+
+        expect(beforeTheLimit, equals(1));
+        expect(api.requests, hasLength(2));
+      });
+
       test('AC-O6 completes at once for a page saved 24 hours ago, which it '
           'revalidates in the background', () async {
         await repository.ensurePage(0);
@@ -662,6 +686,30 @@ void main() {
         await pumpEventQueue();
 
         expect(api.requests, hasLength(1));
+      });
+
+      test('AC-O5 keeps a detail fresh until its 24 hours pass, to the '
+          'millisecond', () async {
+        wait(const Duration(milliseconds: 900));
+        await repository.ensurePokemon(25);
+        wait(
+          const Duration(
+            hours: 23,
+            minutes: 59,
+            seconds: 59,
+            milliseconds: 999,
+          ),
+        );
+
+        await repository.ensurePokemon(25);
+        await pumpEventQueue();
+        final beforeTheLimit = api.requests.length;
+        wait(const Duration(milliseconds: 1));
+        await repository.ensurePokemon(25);
+        await pumpEventQueue();
+
+        expect(beforeTheLimit, equals(1));
+        expect(api.requests, hasLength(2));
       });
 
       test('AC-O6 completes at once for a detail saved 24 hours ago, which '
@@ -934,6 +982,38 @@ void main() {
 
         expect(api.requests, hasLength(1));
         expect(outcomes, equals([NetworkOutcome.reached]));
+      });
+
+      test('AC-L13 remembers a missing image until its 24 hours pass, to '
+          'the millisecond', () async {
+        api.failure = const NotFound();
+        wait(const Duration(milliseconds: 900));
+        await expectLater(
+          repository.loadImage(_image(1)),
+          throwsA(const NotFound()),
+        );
+        wait(
+          const Duration(
+            hours: 23,
+            minutes: 59,
+            seconds: 59,
+            milliseconds: 999,
+          ),
+        );
+
+        await expectLater(
+          repository.loadImage(_image(1)),
+          throwsA(const NotFound()),
+        );
+        final beforeTheLimit = api.requests.length;
+        wait(const Duration(milliseconds: 1));
+        await expectLater(
+          repository.loadImage(_image(1)),
+          throwsA(const NotFound()),
+        );
+
+        expect(beforeTheLimit, equals(1));
+        expect(api.requests, hasLength(2));
       });
 
       test('AC-L13 asks for a missing image again 24 hours after the server '
