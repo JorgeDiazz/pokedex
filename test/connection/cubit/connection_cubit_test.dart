@@ -18,11 +18,6 @@ class _FakeConnectionMonitor implements ConnectionMonitor {
 class _FakePokemonRepository implements PokemonRepository {
   final attempts = StreamController<NetworkAttempt>.broadcast(sync: true);
 
-  /// Reports a request that ended with [outcome].
-  void report(NetworkOutcome outcome) => attempts.add(
-    NetworkAttempt(outcome: outcome, startedAt: DateTime(2026, 12, 18)),
-  );
-
   @override
   Stream<NetworkAttempt> get networkAttempts => attempts.stream;
 
@@ -35,13 +30,29 @@ void main() {
     late _FakeConnectionMonitor monitor;
     late _FakePokemonRepository repository;
 
+    /// What the clock of the Cubit and of the repository reads.
+    late DateTime now;
+
     setUp(() {
       monitor = _FakeConnectionMonitor();
       repository = _FakePokemonRepository();
+      now = DateTime(2026, 12, 18, 10);
     });
 
-    ConnectionCubit buildCubit() =>
-        ConnectionCubit(connectionMonitor: monitor, repository: repository);
+    ConnectionCubit buildCubit() => ConnectionCubit(
+      connectionMonitor: monitor,
+      repository: repository,
+      now: () => now,
+    );
+
+    /// Moves the clock one second forward.
+    void wait() => now = now.add(const Duration(seconds: 1));
+
+    /// Reports a request that began at [startedAt], which is now unless it
+    /// is given, and ended with [outcome].
+    void report(NetworkOutcome outcome, {DateTime? startedAt}) => repository
+        .attempts
+        .add(NetworkAttempt(outcome: outcome, startedAt: startedAt ?? now));
 
     group('constructor', () {
       test('AC-O1 starts without the notice, before any signal', () {
@@ -96,16 +107,17 @@ void main() {
       blocTest<ConnectionCubit, ConnectionStatus>(
         'AC-O1 shows the notice when a request fails for lack of connection',
         build: buildCubit,
-        act: (_) => repository.report(NetworkOutcome.noConnection),
+        act: (_) => report(NetworkOutcome.noConnection),
         expect: () => const [ConnectionStatus.offline],
       );
 
       blocTest<ConnectionCubit, ConnectionStatus>(
         'AC-O10 hides the notice when a request gets its response',
         build: buildCubit,
-        act: (_) => repository
-          ..report(NetworkOutcome.noConnection)
-          ..report(NetworkOutcome.reached),
+        act: (_) {
+          report(NetworkOutcome.noConnection);
+          report(NetworkOutcome.reached);
+        },
         expect: () => const [ConnectionStatus.offline, ConnectionStatus.online],
       );
 
@@ -114,7 +126,7 @@ void main() {
         build: buildCubit,
         act: (_) {
           monitor.statuses.add(ConnectionStatus.offline);
-          repository.report(NetworkOutcome.reached);
+          report(NetworkOutcome.reached);
         },
         expect: () => const [ConnectionStatus.offline, ConnectionStatus.online],
       );
@@ -125,9 +137,50 @@ void main() {
         build: buildCubit,
         act: (_) {
           monitor.statuses.add(ConnectionStatus.online);
-          repository.report(NetworkOutcome.noConnection);
+          report(NetworkOutcome.noConnection);
         },
         expect: () => const [ConnectionStatus.offline],
+      );
+    });
+
+    group('failures of requests that began earlier', () {
+      blocTest<ConnectionCubit, ConnectionStatus>(
+        'AC-O10 ignores a failure whose request began before the network '
+        'came back',
+        build: buildCubit,
+        act: (_) {
+          monitor.statuses.add(ConnectionStatus.offline);
+          final began = now;
+          wait();
+          monitor.statuses.add(ConnectionStatus.online);
+          wait();
+          report(NetworkOutcome.noConnection, startedAt: began);
+        },
+        expect: () => const [ConnectionStatus.offline, ConnectionStatus.online],
+      );
+
+      blocTest<ConnectionCubit, ConnectionStatus>(
+        'AC-O10 compares with the last time the network came back',
+        build: buildCubit,
+        act: (_) {
+          monitor.statuses.add(ConnectionStatus.offline);
+          wait();
+          monitor.statuses.add(ConnectionStatus.online);
+          wait();
+          final began = now;
+          wait();
+          monitor.statuses.add(ConnectionStatus.offline);
+          wait();
+          monitor.statuses.add(ConnectionStatus.online);
+          wait();
+          report(NetworkOutcome.noConnection, startedAt: began);
+        },
+        expect: () => const [
+          ConnectionStatus.offline,
+          ConnectionStatus.online,
+          ConnectionStatus.offline,
+          ConnectionStatus.online,
+        ],
       );
     });
 
