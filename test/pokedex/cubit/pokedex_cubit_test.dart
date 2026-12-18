@@ -8,6 +8,13 @@ import 'package:pokedex_domain/pokedex_domain.dart';
 
 import '../../architecture/rules.dart';
 
+class _FakeConnectionMonitor implements ConnectionMonitor {
+  final statuses = StreamController<ConnectionStatus>(sync: true);
+
+  @override
+  Stream<ConnectionStatus> watchStatus() => statuses.stream;
+}
+
 class _FakePokemonRepository implements PokemonRepository {
   final listings = StreamController<PokedexListing>(sync: true);
 
@@ -98,13 +105,16 @@ const _opening = 3;
 
 void main() {
   group(PokedexCubit, () {
+    late _FakeConnectionMonitor monitor;
     late _FakePokemonRepository repository;
 
     setUp(() {
+      monitor = _FakeConnectionMonitor();
       repository = _FakePokemonRepository();
     });
 
-    PokedexCubit buildCubit() => PokedexCubit(repository: repository);
+    PokedexCubit buildCubit() =>
+        PokedexCubit(repository: repository, connectionMonitor: monitor);
 
     /// Opens [cubit] over a Pokédex that has [listing] saved once its first
     /// page is ensured.
@@ -293,6 +303,17 @@ void main() {
             openedCount: 3,
           ),
         ],
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-N4 asks for the first page although the system reports no '
+        'network',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.statuses.add(ConnectionStatus.offline);
+          await cubit.open();
+        },
+        verify: (_) => expect(repository.ensuredPages, equals([0])),
       );
     });
 
@@ -517,6 +538,109 @@ void main() {
         },
         verify: (_) => expect(repository.ensuredPages, equals([0, 1])),
       );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-N4 asks again although the system reports no network (G-D6)',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.statuses.add(ConnectionStatus.offline);
+          failPages(const NoConnection());
+          await cubit.open();
+          await cubit.retry();
+        },
+        verify: (_) => expect(repository.ensuredPages, equals([0, 0])),
+      );
+    });
+
+    group('connection coming back', () {
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-O10 ensures again every page asked for, in order',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(40));
+          await cubit.loadNextPage();
+          monitor.statuses
+            ..add(ConnectionStatus.offline)
+            ..add(ConnectionStatus.online);
+        },
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1, 0, 1])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-O10 asks again for the page that failed for lack of connection',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.statuses.add(ConnectionStatus.offline);
+          await open(cubit, _saved(20));
+          failPages(const NoConnection());
+          await cubit.loadNextPage();
+          answerPages();
+          monitor.statuses.add(ConnectionStatus.online);
+          await pumpEventQueue();
+          repository.listings.add(_saved(40));
+        },
+        skip: _opening + 1,
+        expect: () => [
+          _shown(20, pageCount: 2, pageFailure: const NoConnection()),
+          _shown(20, pageCount: 2, isLoadingPage: true),
+          _shown(20, pageCount: 2),
+          _shown(40, pageCount: 2),
+        ],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1, 0, 1])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-O10 asks again for the first page that left the screen empty',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.statuses.add(ConnectionStatus.offline);
+          failPages(const NoConnection());
+          await cubit.open();
+          answerPages();
+          monitor.statuses.add(ConnectionStatus.online);
+          await pumpEventQueue();
+          repository.listings.add(_saved(20));
+        },
+        skip: 2,
+        expect: () => [_asked, _ensured, _shown(20, pageCount: 1)],
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-O10 a first report of a network is not the connection coming '
+        'back',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          monitor.statuses.add(ConnectionStatus.online);
+        },
+        verify: (_) => expect(repository.ensuredPages, equals([0])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-O10 asks for nothing when the connection is lost',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          monitor.statuses
+            ..add(ConnectionStatus.online)
+            ..add(ConnectionStatus.offline);
+        },
+        verify: (_) => expect(repository.ensuredPages, equals([0])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L9 asks for nothing while a page is on its way',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          holdPages();
+          unawaited(cubit.loadNextPage());
+          monitor.statuses
+            ..add(ConnectionStatus.offline)
+            ..add(ConnectionStatus.online);
+        },
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1])),
+      );
     });
 
     group('errors', () {
@@ -548,16 +672,27 @@ void main() {
         },
         errors: () => [error],
       );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-N5 reports an error of the reports of the system',
+        build: buildCubit,
+        act: (cubit) async {
+          await cubit.open();
+          monitor.statuses.addError(error);
+        },
+        errors: () => [error],
+      );
     });
 
     group('close', () {
-      test('0005 stops listening to the listing', () async {
+      test('0005 stops listening to the listing and to the system', () async {
         final cubit = buildCubit();
         await cubit.open();
 
         await cubit.close();
 
         expect(repository.listings.hasListener, isFalse);
+        expect(monitor.statuses.hasListener, isFalse);
       });
 
       test('0005 emits nothing when a page arrives after it closed', () async {
