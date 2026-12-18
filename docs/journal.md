@@ -132,6 +132,15 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 68 | URLs sin `#` en Web | Lo pedía la decisión de navegación y faltaba en el andamiaje | Revisión independiente | [0006](decisions/0006-navigation-and-layout.md) |
 | 69 | Un identificador personal de Apple, que el proyecto de iOS traía por defecto, se quitó de toda la historia de la rama antes de integrarla | El repositorio es público | Revisión independiente | Historial de la rama |
 
+## 18 de diciembre de 2026: primera integración de código
+
+| # | Qué | Resultado | Quién | Dónde |
+|---|---|---|---|---|
+| 70 | Los mensajes de los ocho commits que ya estaban en `main` se reescribieron al estándar, sin cambiar el contenido | El repositorio tenía horas y nadie más lo había clonado. Jorge subió la historia nueva, porque el control de su equipo no deja a un agente subir a `main` | Jorge | G-P4, G-P11 |
+| 71 | Primera corrida de CI, sobre el andamiaje | Pasó en macOS a la primera. El golden generado en el equipo de desarrollo coincide con el de CI, así que se mantiene la estrategia de generar y comprobar los golden solo en macOS | Agente | [0007](decisions/0007-toolchain-and-testing.md), G-T3 |
+| 72 | El andamiaje se integró con un commit que lleva el título del pull request y su número | Así el historial de `main`, leído por su primera línea, muestra un bloque por entrada | Agente, con autorización de Jorge para integrar en este repositorio | G-P7, G-P11 |
+| 73 | Una rama ya integrada no se borra a mano mientras otro pull request se apoye en ella | GitHub cerró ese pull request. Se reabrió y se apuntó a `main` | Agente, tras equivocarse | Notas del harness |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.
