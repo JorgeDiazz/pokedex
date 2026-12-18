@@ -68,6 +68,9 @@ test_args=(--test-randomize-ordering-seed random --reporter failures-only)
 for package in . packages/*/; do
   (
     cd "$package"
+    # A package that only declares has nothing to run; the coverage gate
+    # fails it as soon as it gets a file with code and no test.
+    [[ -d test ]] || exit 0
     if grep -q 'sdk: flutter' pubspec.yaml; then
       flutter test --coverage "${test_args[@]}"
     else
