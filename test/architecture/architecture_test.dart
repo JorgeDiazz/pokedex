@@ -34,6 +34,20 @@ const _flutterImports = [
   'package:material_ui/',
 ];
 
+/// Everything `pokedex_domain` may import: itself, its two dependencies and
+/// the Dart libraries that exist on every platform.
+const _domainImports = [
+  'dart:async',
+  'dart:collection',
+  'dart:convert',
+  'dart:core',
+  'dart:math',
+  'dart:typed_data',
+  'package:equatable/',
+  'package:meta/',
+  'package:pokedex_domain/',
+];
+
 /// The Material import that is deprecated since Flutter 3.47.
 const _deprecatedMaterial = ['package:flutter/material.dart'];
 
@@ -73,6 +87,56 @@ void main() {
       final dependencies = dependenciesOf(pubspecOf('packages/pokedex_domain'));
 
       expect(dependencies.difference({'equatable', 'meta'}), isEmpty);
+    });
+
+    test('G-A1 detects an import that the domain may not have', () {
+      final sources = [
+        _source(
+          'lib/src/a.dart',
+          '// ignore_for_file: depend_on_referenced_packages\n'
+              "import 'package:drift/drift.dart';\n"
+              "import 'package:http/http.dart' as http;\n"
+              "import 'dart:isolate';\n"
+              "import 'dart:async';\n"
+              "import 'package:equatable/equatable.dart';\n"
+              "import 'package:pokedex_domain/src/b.dart';\n"
+              "export 'src/c.dart';\n"
+              "export '../../../pokedex_data/lib/pokedex_data.dart';\n",
+        ),
+      ];
+
+      expect(
+        importsOutside(sources, _domainImports),
+        equals([
+          'lib/src/a.dart imports package:drift/drift.dart',
+          'lib/src/a.dart imports package:http/http.dart',
+          'lib/src/a.dart imports dart:isolate',
+          'lib/src/a.dart imports ../../../pokedex_data/lib/pokedex_data.dart',
+        ]),
+      );
+    });
+
+    test('G-A1 detects what a conditional import chooses between', () {
+      final sources = [
+        _source(
+          'lib/src/a.dart',
+          "import 'package:pokedex_domain/src/b.dart'\n"
+              "    if (dart.library.io) 'dart:io';\n",
+        ),
+      ];
+
+      expect(
+        importsOutside(sources, _domainImports),
+        equals(['lib/src/a.dart imports dart:io']),
+      );
+    });
+
+    test('G-A1 pokedex_domain imports only itself, its dependencies and '
+        'pure Dart', () {
+      final sources = sourcesIn(root, ['packages/pokedex_domain/lib']);
+
+      expect(sources, isNotEmpty);
+      expect(importsOutside(sources, _domainImports), isEmpty);
     });
 
     test('G-A2 detects the dependencies that need Flutter', () {

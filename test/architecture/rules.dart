@@ -6,10 +6,8 @@ import 'package:yaml/yaml.dart';
 /// A Dart file of the repository: its path from the root and its content.
 typedef Source = ({String path, String content});
 
-final _directive = RegExp(
-  r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''',
-  multiLine: true,
-);
+final _directive = RegExp(r'^\s*(?:import|export)\s[^;]*;', multiLine: true);
+final _uri = RegExp('''['"]([^'"]+)['"]''');
 final _generated = RegExp(r'\.g\.dart$|\.steps\.dart$|(^|/)lib/l10n/gen/');
 final _interpolation = RegExp(r'\$\{[^}]*\}|\$\w+');
 final _literal = RegExp(r'''(['"])((?:\\.|(?!\1).)*)\1''');
@@ -37,9 +35,11 @@ List<Source> sourcesIn(Directory root, List<String> directories) => [
         ),
 ]..removeWhere((source) => _generated.hasMatch(source.path));
 
-/// The URIs that [content] imports or exports.
+/// The URIs that [content] imports or exports, with every URI that a
+/// conditional import chooses between.
 List<String> importsOf(String content) => [
-  for (final match in _directive.allMatches(content)) match.group(1)!,
+  for (final directive in _directive.allMatches(content))
+    for (final uri in _uri.allMatches(directive.group(0)!)) uri.group(1)!,
 ];
 
 /// One line per import in [sources] that starts with any of [forbidden].
@@ -50,6 +50,22 @@ List<String> forbiddenImports(
   for (final source in sources)
     for (final uri in importsOf(source.content))
       if (forbidden.any(uri.startsWith)) '${source.path} imports $uri',
+];
+
+/// One line per import in [sources] that starts with none of [allowed].
+///
+/// A list of what is allowed also rejects what nobody thought of forbidding.
+/// A relative import stays in its package, and is allowed, unless it climbs
+/// out of it with `..`.
+List<String> importsOutside(
+  Iterable<Source> sources,
+  Iterable<String> allowed,
+) => [
+  for (final source in sources)
+    for (final uri in importsOf(source.content))
+      if (!allowed.any(uri.startsWith) &&
+          (uri.contains(':') || uri.contains('..')))
+        '${source.path} imports $uri',
 ];
 
 /// The `package:` and `dart:` prefixes that import any of [packages].
