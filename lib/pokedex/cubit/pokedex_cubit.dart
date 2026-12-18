@@ -52,7 +52,8 @@ class PokedexCubit extends Cubit<PokedexState> {
   /// Whether an operation is running.
   bool _isRunning = false;
 
-  /// Whether a refresh waits for the operation that is running.
+  /// Whether a refresh waits for the operation that is running. The state
+  /// already says that it refreshes.
   bool _isRefreshWaiting = false;
 
   /// Whether the connection came back since the request that is on its way
@@ -147,14 +148,15 @@ class PokedexCubit extends Cubit<PokedexState> {
   /// up to the screen. If the refresh fails nothing changes, and
   /// [PokedexState.refreshFailure] says why.
   ///
-  /// While another operation runs the refresh waits for it: this call
-  /// completes at once and the refresh runs next, as
-  /// [PokedexState.isRefreshing] then says. While a refresh runs or waits,
-  /// another one does nothing.
+  /// While another operation runs the refresh waits for it and runs next:
+  /// this call completes at once, and [PokedexState.isRefreshing] is true
+  /// from this moment until the refresh ends, so that the screen shows it
+  /// all along. While a refresh runs or waits, another one does nothing.
   Future<void> refresh() async {
-    if (state.isRefreshing) return;
+    if (state.isRefreshing || isClosed) return;
     if (_isRunning) {
       _isRefreshWaiting = true;
+      _show(state.copyWith(isRefreshing: true, refreshFailure: () => null));
       return;
     }
     await _refresh();
