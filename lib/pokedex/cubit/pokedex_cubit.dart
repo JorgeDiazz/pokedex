@@ -20,6 +20,10 @@ const _nothingSaved = PokedexListing(
 /// everything else from the last listing that the stream of the repository
 /// delivered, with the rules of [PokedexListing]: what those pages show,
 /// whether they reach the end and whether there is nothing to list.
+///
+/// It asks for one page at a time: while a page is on its way every other
+/// request is ignored (AC-L9). After a page fails nothing is asked for
+/// again until [retry] (AC-L10).
 class PokedexCubit extends Cubit<PokedexState> {
   /// Creates the Cubit of the listing. It does nothing until [open].
   new({required this._repository}) : super(const PokedexState());
@@ -44,6 +48,26 @@ class PokedexCubit extends Cubit<PokedexState> {
     );
     await _ensureFrom(0, pageCount: 1);
   }
+
+  /// Asks for the page after the last one asked for (AC-L8).
+  ///
+  /// A page that is already saved shows at once. It does nothing while
+  /// there are no entries, while another request is on its way (AC-L9),
+  /// after a page failed (AC-L10) and at the end of the list (AC-L11), so
+  /// the screen can call it every time it nears its end or is not full
+  /// (AC-L12).
+  Future<void> loadNextPage() async {
+    if (state.status != PokedexStatus.success ||
+        state.pageFailure != null ||
+        state.hasReachedEnd) {
+      return;
+    }
+    await _ensureFrom(state.pageCount, pageCount: state.pageCount + 1);
+  }
+
+  /// Asks again for the last page asked for, which is the one that failed
+  /// (AC-L6, AC-L10).
+  Future<void> retry() => _ensureFrom(state.pageCount - 1);
 
   /// Ensures the pages from [first] to the last one asked for, in order,
   /// after taking the pages asked for to [pageCount] when it is given.
