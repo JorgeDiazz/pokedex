@@ -1,0 +1,49 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('tool/review_copy.sh', () {
+    String git(List<String> arguments, {String? at}) =>
+        (Process.runSync('git', [
+                  if (at != null) ...['-C', at],
+                  ...arguments,
+                ]).stdout
+                as String)
+            .trim();
+
+    test('AC-H4 makes a copy that behaves like the repository and cannot '
+        'write back to it', () {
+      final before = git(['status', '--porcelain']);
+
+      final result = Process.runSync('tool/review_copy.sh', []);
+      final copy = (result.stdout as String).trim();
+
+      // Checked before anything is deleted: the copy is the directory that
+      // the script made, in a temporary one, and not this repository.
+      expect(result.exitCode, equals(0), reason: '${result.stderr}');
+      expect(copy, endsWith('/copy'));
+      expect(copy, isNot(startsWith(Directory.current.path)));
+      expect(File('$copy/tool/check.sh').existsSync(), isTrue);
+      addTearDown(() => Directory(copy).parent.deleteSync(recursive: true));
+
+      // The same commit and the same branch, so the branch check applies.
+      expect(git(['rev-parse', 'HEAD'], at: copy), git(['rev-parse', 'HEAD']));
+      expect(
+        git(['branch', '--show-current'], at: copy),
+        equals(git(['branch', '--show-current'])),
+      );
+      // The same default branch to compare the commits with.
+      expect(
+        git(['rev-parse', 'origin/HEAD'], at: copy),
+        equals(git(['rev-parse', 'origin/main'])),
+      );
+      // A push from the copy goes nowhere.
+      expect(
+        git(['remote', 'get-url', '--push', 'origin'], at: copy),
+        equals('disabled'),
+      );
+      expect(git(['status', '--porcelain']), equals(before));
+    });
+  });
+}
