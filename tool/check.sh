@@ -82,13 +82,13 @@ done
 step 'Coverage'
 dart run tool/coverage_gate.dart
 
-# ----------------------------------------------------------------------------
-# TRACEABILITY (block 3, AC-H5). The script that crosses the acceptance
-# criteria with the tests that name them is called here:
-#
-#   step 'Traceability'
-#   dart run tool/traceability.dart
-# ----------------------------------------------------------------------------
+step 'Traceability'
+# AC-H5: every criterion of a closed block has a test or a manual entry, and
+# the versioned matrix is the one that the script writes.
+matrix=$(shasum docs/traceability.md 2>/dev/null || true)
+dart run tool/traceability.dart || fail 'traceability'
+[[ "$matrix" == "$(shasum docs/traceability.md)" ]] ||
+  fail 'docs/traceability.md was out of date. It is regenerated now: commit it.'
 
 step 'Commit messages'
 # G-P4: the commits that are not on the default branch yet follow the commit
