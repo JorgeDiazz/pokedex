@@ -4,7 +4,12 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart'
-    show ApplyInterceptor, BatchedStatements, QueryExecutor, QueryInterceptor;
+    show
+        ApplyInterceptor,
+        BatchedStatements,
+        QueryExecutor,
+        QueryInterceptor,
+        TransactionExecutor;
 import 'package:drift/native.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:http/http.dart' as http;
@@ -167,23 +172,36 @@ class _Writes extends QueryInterceptor {
   /// fails with.
   void Function()? before;
 
+  /// Runs when a write is done: after each statement that inserts and
+  /// after the commit of a transaction.
+  void Function()? after;
+
   @override
   Future<int> runInsert(
     QueryExecutor executor,
     String statement,
     List<Object?> args,
-  ) {
+  ) async {
     before?.call();
-    return executor.runInsert(statement, args);
+    final row = await executor.runInsert(statement, args);
+    after?.call();
+    return row;
   }
 
   @override
   Future<void> runBatched(
     QueryExecutor executor,
     BatchedStatements statements,
-  ) {
+  ) async {
     before?.call();
-    return executor.runBatched(statements);
+    await executor.runBatched(statements);
+    after?.call();
+  }
+
+  @override
+  Future<void> commitTransaction(TransactionExecutor inner) async {
+    await inner.send();
+    after?.call();
   }
 }
 
@@ -407,8 +425,15 @@ void main() {
 
       test('writes the entries of an absent page before it '
           'completes', () async {
-        await repository.ensurePage(0);
+        final log = <String>[];
+        writes.after = () => log.add('written');
 
+        await repository.ensurePage(0);
+        log.add('completed');
+        await pumpEventQueue();
+
+        expect(log.first, equals('written'));
+        expect(log.last, equals('completed'));
         expect(await database.pageSavedAt(0), equals(now));
         expect((await listing()).entries, hasLength(20));
       });
@@ -671,8 +696,14 @@ void main() {
 
     group('ensurePokemon', () {
       test('writes an absent detail before it completes', () async {
-        await repository.ensurePokemon(25);
+        final log = <String>[];
+        writes.after = () => log.add('written');
 
+        await repository.ensurePokemon(25);
+        log.add('completed');
+        await pumpEventQueue();
+
+        expect(log, equals(['written', 'completed']));
         expect(await database.detailSavedAt(25), equals(now));
         expect(api.requests, equals(['pokemon/25']));
       });
@@ -1272,7 +1303,7 @@ void main() {
         test('reports the request of $what once its answer is '
             'written', () async {
           final log = <String>[];
-          writes.before = () => log.add('write');
+          writes.after = () => log.add('written');
           final subscription = repository.networkAttempts.listen(
             (_) => log.add('outcome'),
           );
@@ -1281,7 +1312,7 @@ void main() {
           await request(repository);
           await pumpEventQueue();
 
-          expect(log.first, equals('write'));
+          expect(log.first, equals('written'));
           expect(log.last, equals('outcome'));
           expect(log.where((event) => event == 'outcome'), hasLength(1));
         });
@@ -1291,7 +1322,7 @@ void main() {
           'once that is remembered', () async {
         api.failure = const NotFound();
         final log = <String>[];
-        writes.before = () => log.add('write');
+        writes.after = () => log.add('written');
         final subscription = repository.networkAttempts.listen(
           (_) => log.add('outcome'),
         );
@@ -1303,7 +1334,7 @@ void main() {
         );
         await pumpEventQueue();
 
-        expect(log, equals(['write', 'outcome']));
+        expect(log, equals(['written', 'outcome']));
       });
 
       test('AC-O1 emits that the network was reached for every request '
