@@ -58,10 +58,13 @@ pinned=$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' .fvmrc)
 
 # G-P3: generated code is versioned, so regenerating it must change nothing.
 # The snapshot is taken before anything else runs: `flutter pub get` already
-# regenerates the translations.
+# regenerates the translations. The test databases of drift count too: they
+# are written from the exported schemas, and they are what the schema test
+# compares the tables with (G-D4).
 generated() {
   find lib packages -type f \
-    \( -name '*.g.dart' -o -name '*.steps.dart' -o -path 'lib/l10n/gen/*' \) \
+    \( -name '*.g.dart' -o -name '*.steps.dart' -o -path 'lib/l10n/gen/*' \
+    -o -path 'packages/*/test/drift/*/generated/*' \) \
     -print0 | sort -z | xargs -0 shasum
 }
 
@@ -117,6 +120,17 @@ dart run bloc_tools:bloc lint "$lint_target"
 
 step 'Generated code is up to date'
 dart run build_runner build --workspace
+# G-D4: an exported schema that was edited by hand, or that the test
+# databases were not generated from, changes them here.
+for schemas in packages/*/drift_schemas/*/; do
+  [[ -d "$schemas" ]] || continue
+  database=$(basename "$schemas")
+  (
+    cd "${schemas%drift_schemas/*}"
+    dart run drift_dev schema generate --data-classes --companions \
+      "drift_schemas/$database" "test/drift/$database/generated"
+  )
+done
 flutter gen-l10n
 [[ "$before" == "$(generated)" ]] ||
   fail 'generated code was out of date. It is regenerated now: commit it.'
