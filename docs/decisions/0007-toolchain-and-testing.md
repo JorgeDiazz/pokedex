@@ -27,7 +27,7 @@ Dependencias previstas:
 - **App:** `material_ui`, `bloc` para los Cubits, `flutter_bloc` para las pantallas, `go_router`, `drift_flutter` y `connectivity_plus`. Las dos últimas son plugins y solo se usan en `lib/app/`.
 - **Desarrollo:** `build_runner`, `json_serializable`, `drift_dev`, `go_router_builder`, `bloc_test`, `alchemist`, `integration_test`.
 
-El andamiaje añadió las que esta lista no nombraba: `flutter_localizations` e `intl`, que `gen-l10n` exige en la app; y, de desarrollo, `very_good_analysis`, `bloc_lint` y `mutation_test`, ya elegidas en las tablas, `bloc_tools`, que trae el comando `bloc lint`, y `yaml`, con el que el test de arquitectura lee los `pubspec.yaml`.
+El andamiaje añadió las que esta lista no nombraba: `flutter_localizations` e `intl`, que `gen-l10n` exige en la app; y, de desarrollo, `very_good_analysis`, `bloc_lint` y `mutation_test`, ya elegidas en las tablas, `bloc_tools`, que trae el comando `bloc lint`, y `yaml`, con el que el test de arquitectura lee los `pubspec.yaml`. El bloque de datos añadió `fake_async`, de desarrollo y solo en `pokedex_data`: sus tests cuentan los 10 segundos del tiempo máximo y comprueban que una cancelación actúa sin que pase el tiempo, sin esperar de verdad. Ya venía resuelta como dependencia de `flutter_test`.
 
 Por qué se mantiene `http` y no se pasa a un cliente con interceptores: el cliente de la API es una sola clase detrás de un contrato, así que cambiarlo no toca nada más. Es la única elección de esta tabla que resulta barata de migrar.
 
