@@ -15,7 +15,10 @@
 //
 // An entry of the checklist is evidence even before somebody does the check:
 // some checks can only be done later. The matrix always shows those entries
-// as pending manual verification, next to the test if there is one.
+// as pending manual verification, next to the test if there is one. Before a
+// version is tagged, the strict mode fails while any of them is pending:
+//
+//     dart run tool/traceability.dart --strict
 
 import 'dart:io';
 
@@ -134,6 +137,8 @@ Set<String> _namedBy(String functions, String source) {
 /// the root, and [groups] the IDs that its groups mention. [manual] are the
 /// criteria of the manual checklist, with whether each was checked. [rules]
 /// are the other IDs that a test may name.
+///
+/// With [strict], a manual check that nobody has done yet is a failure.
 Trace trace({
   required List<String> criteria,
   required List<String> rules,
@@ -141,6 +146,7 @@ Trace trace({
   required Map<String, Set<String>> tests,
   required Map<String, bool> manual,
   Map<String, Set<String>> groups = const {},
+  bool strict = false,
 }) {
   final files = {...tests.keys, ...groups.keys}.toList()..sort();
   final known = {...criteria, ...rules};
@@ -196,6 +202,12 @@ Trace trace({
   }
   final checked = criteria.where((id) => manual[id] ?? false).length;
   final awaiting = criteria.where((id) => manual[id] == false).toList();
+  if (strict) {
+    failures.addAll([
+      for (final id in awaiting)
+        '$id awaits its manual check in docs/manual-checklist.md',
+    ]);
+  }
   return (
     failures: failures,
     summary:
@@ -233,7 +245,7 @@ String _row(List<String> cells) =>
 
 /// Crosses the specification, the plan and the tests of the repository at
 /// [root].
-Trace traceRepository(Directory root) {
+Trace traceRepository(Directory root, {bool strict = false}) {
   String read(String path) => File('${root.path}/$path').readAsStringSync();
   final sources = _testSources(root, loadYaml(read('pubspec.yaml')) as YamlMap);
   return trace(
@@ -243,8 +255,23 @@ Trace traceRepository(Directory root) {
     manual: manualIn(read('docs/manual-checklist.md')),
     tests: sources.map((file, source) => MapEntry(file, citedIn(source))),
     groups: sources.map((file, source) => MapEntry(file, groupedIn(source))),
+    strict: strict,
   );
 }
+
+/// Whether [arguments] ask for the strict mode.
+///
+/// Any other option is an error: a typo before a release must not pass for
+/// a check that was run.
+bool isStrict(List<String> arguments) => switch (arguments) {
+  [] => false,
+  ['--strict'] => true,
+  _ => throw ArgumentError.value(
+    arguments.join(' '),
+    'arguments',
+    'usage: dart run tool/traceability.dart [--strict]',
+  ),
+};
 
 /// The source of each test file, by its path from [root].
 ///
@@ -264,8 +291,11 @@ Map<String, String> _testSources(Directory root, YamlMap pubspec) {
   };
 }
 
-void main() {
-  final result = traceRepository(Directory.current);
+void main(List<String> arguments) {
+  final result = traceRepository(
+    Directory.current,
+    strict: isStrict(arguments),
+  );
   File('docs/traceability.md').writeAsStringSync(result.matrix);
   stdout.writeln(result.summary);
   for (final failure in result.failures) {

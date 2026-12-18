@@ -54,7 +54,8 @@ El mapa está en la [decisión 0001](decisions/0001-architecture.md) y las regla
 - **Cubits.** Con `bloc_test`: constructor y estado inicial, y por cada método el caso que sale bien y el que falla, con la secuencia completa de estados y las llamadas que recibió el doble.
 - **Golden.** Con `alchemist`. Llevan la etiqueta `golden`. Se versiona solo la variante de CI, en `goldens/ci/`, que dibuja el texto como bloques; la de plataforma se genera en local para mirarla y no se versiona. Se generan y se comparan solo en macOS (G-T3). Una imagen agrupa todos los estados de una pantalla en un tamaño y un tema. Para actualizarlos, en el paquete del test: `flutter test --update-goldens --tags golden`.
 - **Cobertura.** 100 % en `pokedex_domain` y `pokedex_data`, 90 % en la app y `app_ui`, y ningún archivo por debajo de 80 % (G-T6). Lo que no cuenta está listado en `tool/coverage_gate.dart`.
-- **Manual.** Lo que ningún test puede comprobar va en [manual-checklist.md](manual-checklist.md), con la forma de comprobarlo. Mientras nadie haga la comprobación, la [matriz de trazabilidad](traceability.md) muestra el criterio como pendiente de verificación manual. La matriz se genera; no se edita.
+- **Manual.** Lo que ningún test puede comprobar va en [manual-checklist.md](manual-checklist.md), con la forma de comprobarlo. Un bloque puede cerrarse con filas pendientes, porque algunas solo se pueden comprobar más adelante. Mientras nadie haga la comprobación, la [matriz de trazabilidad](traceability.md) muestra el criterio como pendiente de verificación manual, tenga test o no. La matriz se genera; no se edita.
+- **Antes de etiquetar una versión.** `dart run tool/traceability.dart --strict` falla mientras quede una comprobación manual pendiente. Una versión no se etiqueta con ese comando en rojo.
 - **Criterios compartidos.** Un criterio que cubren dos bloques necesita su test o su fila manual cuando se cierra el último de los dos, no el primero (AC-H5).
 
 ## Interfaz
@@ -114,7 +115,7 @@ Lo que el repositorio trae para los agentes está en la [decisión 0008](decisio
 | Servidor MCP | `.mcp.json` | El oficial de Dart y Flutter: análisis, tests y pub.dev |
 | Revisión en CI | `.github/workflows/agent-review.yml` | Un agente comenta cada pull request. No bloquea |
 
-- **Las comprobaciones viven en `tool/`.** Los hooks y las skills solo las llaman (G-H2). Los hooks leen su entrada con `jq`.
+- **Las comprobaciones viven en `tool/`.** Los hooks y las skills solo las llaman (G-H2). Los hooks leen su entrada con `jq`, y sus tests fallan si no está instalado.
 - **El harness prohíbe; no concede.** `.claude/settings.json` no lleva reglas `permissions.allow`. Qué puede ejecutar un agente sin preguntar lo decide cada persona en su propia configuración.
 - **Sin coautoría.** `attribution.commit` vacío en `.claude/settings.json`.
 - **Para validar la app en ejecución**, las herramientas que Jorge usa siempre: `marionette_mcp` en el emulador de Android y en el simulador de iOS, y `mcp_flutter`, fijado en su versión estable v3.1.0, en Web. No están en `.mcp.json`: cada quien las registra en su equipo.
