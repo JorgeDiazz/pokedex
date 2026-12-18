@@ -44,12 +44,12 @@ flutter run                               # Android o iOS
 flutter run -d chrome                     # Web
 ```
 
-Hace falta Flutter 3.50.3, fijado en `.fvmrc`, y `jq`, que usan los hooks y sus tests. Con FVM, `fvm exec tool/check.sh`. Para un test suelto mientras trabajas, usa `run_tests` del servidor MCP de Dart (`.mcp.json`). Antes de cada commit `feat:` o `fix:` y antes de subir la rama, `tool/check.sh` completo.
+Hace falta Flutter 3.50.3, fijado en `.fvmrc`, y `jq`, que usan los hooks y sus tests. Con FVM, `fvm exec tool/check.sh`. Para un test suelto mientras trabajas, usa `run_tests` del servidor MCP de Dart (`.mcp.json`). Antes de subir la rama, `tool/check.sh` completo: solo la punta tiene que pasarlo entero.
 
 ## Cuándo está terminado un bloque
 
 - `tool/check.sh` pasa en la punta de la rama, en local y en CI.
-- Cada criterio del bloque tiene un test que lo nombra y que vive donde el plan dice que viven los tests del bloque, o una fila en `docs/manual-checklist.md` si de verdad no se puede automatizar.
+- Cada criterio del bloque tiene un test que lo nombra y que vive donde el plan dice que viven los tests del bloque, o una fila para ese bloque en `docs/manual-checklist.md` si de verdad no se puede automatizar.
 - El agente `reviewer` lo revisó sin haberlo escrito, y lo que encontró está corregido.
 - El pull request cita los criterios que cubre.
 - El tiempo real está en el plan, y lo decidido, en la bitácora y en `ai/notes.md`.
@@ -60,7 +60,7 @@ Los pasos exactos están en la skill `close-block`. Para un criterio nuevo, `add
 
 1. **Commits.** Título `tipo(ámbito): descripción`, en inglés, imperativo y minúsculas, de 72 caracteres como máximo. El cuerpo es solo una lista con `* ` y un verbo en pasado (`Added`, `Fixed`, `Changed`, `Removed`, `Updated`), con los IDs entre paréntesis. Sin coautoría ni firma de herramientas.
 2. **Ramas.** `tipo/descripcion_corta`, en snake_case y con tres palabras como máximo. Nadie sube a `main`: todo entra por pull request.
-3. **Test primero, en su propio commit.** En dominio, datos, Cubits y scripts, el test que falla va antes, en un commit `test:` que queda en rojo. Después va el commit `feat:` o `fix:` que lo hace pasar. La rama siempre termina en verde. El título del commit se escribe con `-m`: un control del equipo lo lee para exigir ese orden. Si rechaza tu commit, falta el del test.
+3. **Test primero, en su propio commit.** En dominio, datos, Cubits y scripts, el test que falla va antes, en un commit `test:` que queda en rojo. Después va el commit `feat:` o `fix:` que lo hace pasar. El par se comprueba con los tests: rojos en el `test:`, verdes en el siguiente. El título del commit se escribe con `-m`: un control del equipo lo lee para exigir ese orden. Si rechaza tu commit, falta el del test.
 4. **Tests con nombre cierto.** La descripción del test empieza por el ID que ejercita y no cita criterios que no ejercita.
 5. **Capas.** Pantallas y Cubits conocen solo `pokedex_domain` y `app_ui`. Un Cubit importa `package:bloc`, nunca Flutter.
 6. **Interfaz.** Material sale de `package:material_ui`. Ningún texto visible, color, tamaño, espaciado, radio ni duración se escribe en un widget: salen de las traducciones y de los tokens de `app_ui`.
