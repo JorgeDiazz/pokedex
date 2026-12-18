@@ -842,7 +842,7 @@ void main() {
           'another Pokémon, which is not saved either', () async {
         await repository.ensurePokemon(25);
         wait(const Duration(hours: 24));
-        api.answeredId = 1;
+        api.answeredId = 26;
 
         await repository.ensurePokemon(25);
         await pumpEventQueue();
@@ -852,7 +852,7 @@ void main() {
           await repository.watchPokemon(25).first,
           equals(api.pokemon(25).toDetail()),
         );
-        expect(await database.detailSavedAt(1), isNull);
+        expect(await database.detailSavedAt(26), isNull);
       });
 
       test('AC-N1 makes no request and completes normally when the signal '
