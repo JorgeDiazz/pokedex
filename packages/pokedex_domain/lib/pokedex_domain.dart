@@ -2,4 +2,7 @@
 library;
 
 export 'src/error_reporter.dart';
+export 'src/pokedex_entry.dart';
 export 'src/pokedex_failure.dart';
+export 'src/pokemon_detail.dart';
+export 'src/pokemon_type.dart';
