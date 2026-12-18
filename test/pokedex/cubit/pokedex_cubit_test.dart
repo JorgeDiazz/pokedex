@@ -171,6 +171,13 @@ void main() {
     /// Makes the requests of a page answer at once again.
     void answerPages() => repository.onEnsurePage = (_) async {};
 
+    /// Makes the next request of a page fail with [error], and the ones
+    /// after it answer at once.
+    void failPagesOnce(Object error) => repository.onEnsurePage = (_) {
+      answerPages();
+      return Future.error(error);
+    };
+
     group('constructor', () {
       test('AC-S1 starts loading, with nothing asked for', () {
         final cubit = buildCubit();
@@ -469,6 +476,20 @@ void main() {
       );
 
       blocTest<PokedexCubit, PokedexState>(
+        'AC-L11 asks for no more pages after a last page that is full',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          await cubit.loadNextPage();
+          repository.listings.add(_saved(40, hasNextPage: false));
+          await cubit.loadNextPage();
+        },
+        skip: _opening + 2,
+        expect: () => [_shown(40, pageCount: 2, hasReachedEnd: true)],
+        verify: (_) => expect(repository.requests, equals([0, 1])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
         'AC-L11 entries saved beyond the pages asked for are not the end',
         build: buildCubit,
         act: (cubit) => open(cubit, _saved(45, hasNextPage: false)),
@@ -757,6 +778,40 @@ void main() {
       );
 
       blocTest<PokedexCubit, PokedexState>(
+        'AC-L7 goes back to one page asked for when it retries the empty '
+        'state',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(40));
+          await cubit.loadNextPage();
+          repository.listings.add(_saved(0, hasNextPage: false, totalCount: 0));
+          await cubit.retry();
+        },
+        skip: _opening + 2,
+        expect: () => const [
+          PokedexState(
+            status: PokedexStatus.empty,
+            pageCount: 2,
+            hasReachedEnd: true,
+            totalCount: 0,
+          ),
+          PokedexState(
+            pageCount: 1,
+            isLoadingPage: true,
+            hasReachedEnd: true,
+            totalCount: 0,
+          ),
+          PokedexState(
+            status: PokedexStatus.empty,
+            pageCount: 1,
+            hasReachedEnd: true,
+            totalCount: 0,
+          ),
+        ],
+        verify: (_) => expect(repository.requests, equals([0, 1, _refresh])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
         '0005 asks for nothing before the listing is opened',
         build: buildCubit,
         act: (cubit) => cubit.retry(),
@@ -956,7 +1011,7 @@ void main() {
           final page = holdPages();
           final loaded = cubit.loadNextPage();
           monitor.statuses.add(ConnectionStatus.online);
-          failPages(const NoConnection());
+          failPagesOnce(const NoConnection());
           page.completeError(const NoConnection());
           await loaded;
         },
@@ -1036,6 +1091,30 @@ void main() {
       );
 
       blocTest<PokedexCubit, PokedexState>(
+        'AC-L10 shows the failure of a later page that fails for lack of '
+        'connection, when the connection came back before it was asked for',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
+          await open(cubit, _saved(40));
+          final page = holdPages();
+          final loaded = cubit.loadNextPage();
+          monitor.statuses.add(ConnectionStatus.online);
+          answerPages();
+          page.complete();
+          await loaded;
+          failPagesOnce(const NoConnection());
+          await cubit.loadNextPage();
+        },
+        skip: _opening + 2,
+        expect: () => [
+          _shown(40, pageCount: 3, isLoadingPage: true),
+          _shown(40, pageCount: 3, pageFailure: const NoConnection()),
+        ],
+        verify: (_) => expect(repository.requests, equals([0, 1, 0, 1, 2])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
         'AC-L7 repeats the retry of the empty state as it is, whatever the '
         'age of the first page',
         build: buildCubit,
@@ -1098,7 +1177,10 @@ void main() {
           repository.onRefresh = () => answer.future;
           final refreshed = cubit.refresh();
           monitor.statuses.add(ConnectionStatus.online);
-          repository.onRefresh = () => Future.error(const NoConnection());
+          repository.onRefresh = () {
+            repository.onRefresh = () async {};
+            return Future.error(const NoConnection());
+          };
           answer.completeError(const NoConnection());
           await refreshed;
         },
@@ -1272,6 +1354,22 @@ void main() {
           repository.onRefresh = () => Completer<void>().future;
           unawaited(cubit.refresh());
           await cubit.refresh();
+        },
+        verify: (_) => expect(repository.refreshCount, equals(1)),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L14 a refresh asked for while another runs adds no refresh',
+        build: buildCubit,
+        act: (cubit) async {
+          await openTwoPages(cubit);
+          final answer = Completer<void>();
+          repository.onRefresh = () => answer.future;
+          final refreshed = cubit.refresh();
+          await cubit.refresh();
+          repository.onRefresh = () async {};
+          answer.complete();
+          await refreshed;
         },
         verify: (_) => expect(repository.refreshCount, equals(1)),
       );
@@ -1478,6 +1576,57 @@ void main() {
           expect(cubit.state, equals(_shown(20, pageCount: 1)));
         },
       );
+
+      test(
+        '0005 does not run a refresh that waited once it is closed',
+        () async {
+          final cubit = buildCubit();
+          await open(cubit, _saved(20));
+          final page = holdPages();
+          final loaded = cubit.loadNextPage();
+          await cubit.refresh();
+
+          await cubit.close();
+          page.complete();
+
+          await expectLater(loaded, completes);
+          expect(repository.requests, equals([0, 1]));
+        },
+      );
+
+      test(
+        '0005 does not ask again for what fails once it is closed',
+        () async {
+          monitor.current = ConnectionStatus.offline;
+          final cubit = buildCubit();
+          await open(cubit, _saved(20));
+          final page = holdPages();
+          final loaded = cubit.loadNextPage();
+          monitor.statuses.add(ConnectionStatus.online);
+
+          await cubit.close();
+          answerPages();
+          page.completeError(const NoConnection());
+
+          await expectLater(loaded, completes);
+          expect(repository.requests, equals([0, 1]));
+        },
+      );
+
+      test('0005 does not ensure the pages again once it is closed', () async {
+        monitor.current = ConnectionStatus.offline;
+        final cubit = buildCubit();
+        await open(cubit, _saved(20));
+        final page = holdPages();
+        final loaded = cubit.loadNextPage();
+        monitor.statuses.add(ConnectionStatus.online);
+
+        await cubit.close();
+        page.complete();
+
+        await expectLater(loaded, completes);
+        expect(repository.requests, equals([0, 1]));
+      });
 
       test('0005 emits nothing when a refresh ends after it closed', () async {
         final answer = Completer<void>();
