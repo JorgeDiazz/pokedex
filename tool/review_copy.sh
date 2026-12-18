@@ -2,8 +2,8 @@
 # Makes a throwaway copy of the repository to seed violations in (AC-H4):
 # break something there on purpose and see that tool/check.sh goes red. The
 # copy is a clone in a temporary directory with the same commit, branch and
-# remote references, so every check behaves as it does here, and it cannot
-# push. Nothing done in the copy reaches this repository. Prints its path.
+# remote references, so every check behaves as it does here, and it refuses
+# to push. Nothing done in the copy reaches this repository. Prints its path.
 #
 #   copy=$(tool/review_copy.sh)
 #   (cd "$copy" && tool/check.sh)   # green before seeding anything
@@ -31,5 +31,12 @@ default=$(git -C "$source" symbolic-ref --quiet --short \
 git fetch --quiet "$source" '+refs/remotes/origin/*:refs/remotes/origin/*'
 git remote set-head origin "${default#origin/}"
 git remote set-url --push origin disabled
+
+# A push by path or by URL does not go through the remote, so a hook refuses
+# every push. It stops a push by mistake: --no-verify still skips it.
+printf '%s\n' '#!/bin/sh' 'echo "This copy never pushes." >&2' 'exit 1' \
+  >.git/hooks/pre-push
+chmod +x .git/hooks/pre-push
+git config core.hooksPath "$copy/.git/hooks"
 
 echo "$copy"
