@@ -456,6 +456,39 @@ void main() {
       );
 
       blocTest<PokedexCubit, PokedexState>(
+        'AC-L11 asks for no page while the last one has not arrived, when '
+        'its request ends before the stream delivers it',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          await cubit.loadNextPage();
+          await cubit.loadNextPage();
+        },
+        skip: _opening,
+        expect: () => [
+          _shown(20, pageCount: 2, isLoadingPage: true),
+          _shown(20, pageCount: 2),
+        ],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-L11 asks for no page past the end, when the request of the last '
+        'page ends before the stream delivers it',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(20));
+          await cubit.loadNextPage();
+          await cubit.loadNextPage();
+          repository.listings.add(_saved(30, hasNextPage: false));
+          await cubit.loadNextPage();
+        },
+        skip: _opening + 2,
+        expect: () => [_shown(30, pageCount: 2, hasReachedEnd: true)],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
         'AC-O1 shows every page saved before as it is asked for',
         build: buildCubit,
         act: (cubit) async {
