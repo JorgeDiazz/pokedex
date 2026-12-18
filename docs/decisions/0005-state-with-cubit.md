@@ -13,7 +13,7 @@ La prueba exige Cubit de `flutter_bloc` (B-4) y pregunta por el flujo "UI, estad
 
 Hay tres Cubits. Los tres importan `package:bloc`, no `flutter_bloc`; las pantallas son las que usan `flutter_bloc` para escucharlos (G-A4).
 
-**Listado: una clase única.** Lleva el estado de la carga inicial, los ítems, cuántos ítems se han pedido en esta sesión, si hay una página en curso, si se llegó al final, el fallo de la última página pedida y si se está actualizando. Se elige porque los ítems ya cargados deben sobrevivir al fallo de una página posterior (AC-L10).
+**Listado: una clase única.** Lleva el estado de la carga inicial, los ítems, cuántas páginas se han pedido en esta sesión, si hay una página en curso, si se llegó al final, el fallo de la última página pedida y si se está actualizando. Se elige porque los ítems ya cargados deben sobrevivir al fallo de una página posterior (AC-L10).
 
 **Detalle: clases selladas.** Cargando, cargado, no encontrado, sin conexión y fallo. Cada estado es excluyente y tiene datos propios, y la pantalla los resuelve con un `switch` exhaustivo.
 
@@ -25,32 +25,54 @@ El repositorio separa leer de sincronizar ([0003](0003-cache-policy.md)):
 
 | Operación | Qué hace |
 |---|---|
-| Observar el listado | Stream con lo guardado en la base, en el orden de la API, y con si hay página siguiente. Emite cada vez que la base cambia |
-| Asegurar una página | Vigente: no hace nada. Vencida: devuelve de inmediato y revalida por detrás. Ausente: la pide y espera; si falla, lanza un fallo tipado. Devuelve cuántos ítems tiene la página y si hay siguiente |
+| Observar el listado | Stream con lo guardado en la base, en el orden de la API, con si hay página siguiente, el total que reporta la API y cuántos detalles hay guardados. Emite cada vez que la base cambia |
+| Asegurar una página | Vigente: no hace nada. Vencida: termina de inmediato y revalida por detrás. Ausente: la pide y espera; si falla, lanza un fallo tipado. No devuelve nada: la página llega por el stream |
 | Observar un detalle | Stream con el detalle guardado, o nada si no existe |
-| Asegurar un detalle | La misma política que una página. Acepta una señal de cancelación |
-| Obtener una imagen | Devuelve los bytes guardados, o la descarga, la guarda y la devuelve ([0004](0004-offline-on-web.md)) |
-| Actualizar | Vuelve a pedir la primera página y marca las demás como vencidas (AC-L14) |
-| Resultados de red | Stream que avisa si cada intento de red llegó o falló por falta de conexión. Es por donde se conoce el fallo de una revalidación por detrás |
+| Asegurar un detalle | La misma política que una página. No devuelve nada. Acepta una señal de cancelación |
+| Obtener una imagen | Devuelve los bytes guardados, o la descarga, la guarda y la devuelve ([0004](0004-offline-on-web.md)). Una imagen que no existe se recuerda 24 horas |
+| Actualizar | Vuelve a pedir la primera página y marca las demás como vencidas (AC-L14). No devuelve nada |
+| Resultados de red | Stream que avisa si cada petición llegó o falló por falta de conexión. Es por donde se conoce el fallo de una revalidación por detrás. No repite lo ya emitido: se escucha antes de asegurar nada |
 
-En Web, una petición que falla sin respuesta se clasifica como sin conexión, porque el navegador no da el motivo (AC-N2).
+Una petición que termina sin una respuesta completa antes del tiempo máximo se clasifica como sin conexión, en todas las plataformas: en Web el navegador no da el motivo (AC-N2).
 
 ### Paginación
 
 El Cubit del listado tiene **una sola suscripción**, al stream del listado.
 
-1. Al abrir, asegura la primera página. El estado sale de "cargando" cuando esa llamada terminó y el stream ya entregó sus filas. "Vacío" sale del resultado de la llamada, cero ítems, y no de que todavía no hayan llegado filas.
-2. Lo que ve la pantalla son los ítems del stream, recortados a los que ya se pidieron en esta sesión. Así una página guardada aparece en cuanto se llega a ella, sin petición si está vigente.
+El Cubit lleva una sola cuenta: cuántas páginas ha pedido en esta sesión. Todo lo demás lo lee del último listado que entregó el stream, con una regla que vive en el dominio y se escribe una sola vez. Las páginas tienen 20 ítems (AC-L1), y ese tamaño es una constante del dominio.
+
+1. Al abrir, asegura la primera página. El estado sale de "cargando" cuando esa llamada terminó y el stream ya entregó un listado que tiene ítems o que se sabe vacío; las dos cosas pueden ocurrir en cualquier orden. "Vacío" sale del stream: la primera página está guardada y no tiene ítems. Que todavía no hayan llegado filas no es vacío.
+2. Lo que ve la pantalla son los ítems de las primeras páginas del stream, tantas como se han pedido en esta sesión: con `n` páginas pedidas, los primeros `n` por 20 ítems. Así una página guardada aparece en cuanto se llega a ella, sin petición si está vigente, y una última página que cambia de tamaño al revalidarse se sigue bien, cosa que una suma de conteos no lograría.
 3. Pedir la página siguiente no hace nada si ya se está esperando una página ausente (AC-L9). Cubit no tiene transformadores de eventos, así que este bloqueo es explícito y lleva su propio test.
 4. Una página vencida no bloquea: asegurarla devuelve de inmediato y su revalidación reemplaza solo sus filas en la base, que llegan por el stream (AC-O6).
 5. Si asegurar una página ausente falla, se registra el fallo de página y los ítems quedan (AC-L10). Si el fallo es por falta de conexión, el pie pide conexión (AC-O8). Tras un fallo no hay otro intento automático, tampoco el de llenar la pantalla (AC-L12): solo el botón de reintentar o el regreso de la red.
-6. Actualizar (AC-L14) vuelve a pedir la primera página, deja en una página lo pedido en esta sesión y lleva el listado al inicio. El fin de la lista sale de "hay página siguiente", que viaja en el stream (AC-L11).
+6. Actualizar (AC-L14) vuelve a pedir la primera página, deja en una página lo pedido en esta sesión y lleva el listado al inicio.
+7. Se llegó al fin de la lista cuando la última página guardada no tiene siguiente y las páginas pedidas en esta sesión cubren todo lo guardado (AC-L11). Si quedan ítems guardados más allá, son páginas por pedir.
 
 **Al volver la red.** Los Cubits del listado y del detalle escuchan el monitor de conexión del dominio. Cuando pasa de "sin red" a "con red", cada uno vuelve a asegurar lo que muestra: el listado, las páginas ya pedidas en esta sesión, en orden; el detalle, su id. Lo vigente no genera peticiones, lo vencido se revalida y lo que había fallado se reintenta (AC-O10). Así el aviso no se queda pegado tras una revalidación que falló por detrás. El monitor nunca impide una petición (G-D6).
 
 ### Alcance
 
-El Cubit del listado y el de conexión viven mientras viva la app, para conservar ítems y posición al navegar. Hay un Cubit de detalle por cada id abierto, creado con la ruta: se suscribe al stream de ese detalle, lo asegura, y al cerrarse cancela la suscripción y dispara la señal de cancelación de la petición en curso (AC-N1).
+El Cubit del listado y el de conexión viven mientras viva la app, para conservar ítems y posición al navegar. Hay un Cubit de detalle por cada id abierto, creado con la ruta: se suscribe al stream de ese detalle, lo asegura, y al cerrarse cancela la suscripción y dispara la señal de cancelación de la petición en curso (AC-N1). La señal es una por Cubit y sirve para todas sus llamadas: al abrir, al reintentar y al volver la red.
+
+**Qué se ve desde el primer instante** (AC-D7). El número, siempre: es el id de la ruta. El nombre y el sprite, cuando el Pokémon ya se conoce: porque se llegó desde su fila y la composición de `lib/app/` le entrega al detalle esa entrada del listado, o porque su detalle está guardado y es el primer evento del stream. En un enlace directo a un Pokémon nunca guardado, aparecen cuando llega el detalle.
+
+### Lo que fija el contrato
+
+El enunciado y esta decisión dejaban abiertos varios puntos. El contrato de `pokedex_domain` los fija, y su documentación es la referencia:
+
+1. **Páginas.** Se numeran desde cero y se aseguran en orden, sin saltar ninguna; el repositorio no lo comprueba. La ventana de una sesión, el fin de la lista y el vacío salen del listado del stream, nunca de lo que devuelve una llamada.
+2. **Orden de llegada.** Asegurar algo ausente escribe en la base antes de terminar. El stream puede emitirlo antes o después de que la llamada termine.
+3. **Listado.** Trae el total de la API, sin valor hasta que hay una página guardada, y cuántos detalles hay guardados, incluidos los abiertos por enlace directo. Una fila sin tipo es una fila sin abrir: un detalle sin tipos es una respuesta inesperada y no se guarda. "Hay página siguiente" vale sí cuando no hay nada guardado.
+4. **Imágenes.** Se piden por la dirección que traen las entidades; la del sprite la arma la capa de datos a partir del id. Una imagen que no existe lanza "no encontrado" y se recuerda 24 horas; después se vuelve a preguntar.
+5. **Cancelación.** Asegurar un detalle con la señal ya disparada no pide nada. Dispararla con la petición en curso la aborta: no se escribe nada, no se avisa nada y la llamada termina sin fallo. También aborta la revalidación por detrás. Una petición termina cuando su respuesta está completa: desde ahí se escribe y se avisa, diga lo que diga la señal.
+6. **Resultados de red.** Cubren páginas, detalles e imágenes. Una respuesta completa, con cualquier código, es "llegó". Un tiempo agotado o una cancelación no avisan nada.
+7. **Clasificación de fallos.** Sin respuesta completa antes del tiempo máximo: sin conexión, en todas las plataformas. Solo asegurar un detalle y obtener una imagen lanzan "no encontrado"; un 404 en una página es error del servidor, igual que cualquier otro código que no sea de éxito. Un cuerpo que no se entiende o un tipo desconocido: respuesta inesperada. Los fallos no llevan datos ni texto. El 404 de un detalle no se recuerda.
+8. **Actualizar.** Si falla, lanza el fallo y no cambia nada de lo guardado: ninguna página queda marcada como vencida.
+9. **Monitor de conexión.** Emite primero el estado actual y nunca repite un estado. El primer evento no es un regreso de la red.
+10. **Peticiones simultáneas.** El repositorio no las unifica: pedir una sola vez la misma página es cosa del Cubit (AC-L9).
+11. **Streams.** No emiten errores. Un fallo de red se conoce por la llamada que lo esperaba o por los resultados de red. Un error de la base de datos es un defecto y va al punto único de reporte (AC-N5).
+12. **Detalle.** Altura y peso llegan ya en metros y kilogramos. El detalle trae también la dirección de su sprite, para que uno guardado lo muestre desde el primer instante (AC-D7).
 
 ### Flujo
 
