@@ -214,6 +214,16 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 105 | La verificación compara el esquema exportado con las tablas del código | Un cambio hecho a mano en el archivo exportado dejaba todos los pasos en verde | Agente revisor | G-D4 |
 | 106 | Cada resultado de red dice cuándo empezó su petición, y el aviso de conexión ignora el fallo de una petición que salió antes de que volviera la red | Tres revisiones de los Cubits seguían encontrando secuencias con el aviso de "sin conexión" atascado, y todas compartían esa causa. Corregirlo en cada Cubit y para cada tipo de petición no terminaba | Agente | [0005](decisions/0005-state-with-cubit.md), AC-O10 |
 
+## 18 de diciembre de 2026: Cubits
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 107 | En el Cubit del listado las operaciones corren de una en una. Una que falla por falta de conexión, cuando la red volvió mientras corría, se repite sin mostrar ese fallo | La primera revisión mostró que una reconexión que llegaba durante una petición se perdía: la petición fallaba, nada reintentaba y la pantalla quedaba en fallo con red. Las marcas que lo corrigieron al principio dejaban más casos sueltos, y esta regla las reemplazó | Lo encontró el agente revisor. La regla la decidió el agente | [0005](decisions/0005-state-with-cubit.md), AC-O10 |
+| 108 | La página siguiente solo se pide cuando el listado ya entregó las páginas pedidas, o dice que con ellas se llega al final | El contrato permite que los datos lleguen por el stream después de que la petición termina. En ese hueco se pedía una página antes de mostrar la anterior, y una más allá del final | Agente revisor | AC-L11 |
+| 109 | Al volver la red no se repite un "actualizar" que había fallado: se borra su fallo y se aseguran de nuevo las páginas | Repetirlo colapsaría la lista a una página sin que nadie lo pidiera, quizá mucho después | Agente | [0005](decisions/0005-state-with-cubit.md), AC-L14 |
+| 110 | Un commit de test que pasa al llegar solo se admite si fija un comportamiento que ya existe, y su título empieza por "pin" | Hace falta distinguir el test que guió un cambio del que solo lo asegura, como el que se añade para que una mutación deje de sobrevivir | Agente | [convenciones](conventions.md), G-T4 |
+| 111 | El bloque de Cubits pasó tres revisiones independientes y una reverificación antes de integrarse | Cada una encontró menos: dos errores de fondo, un problema de diseño y dos casos de borde. Entre todas sembraron más de 150 mutaciones | Agente | AC-H4 |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

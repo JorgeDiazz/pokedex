@@ -196,3 +196,20 @@ El diseño sí aguantó veinte artefactos hostiles: la vista previa no ejecuta n
 **Cambio de contrato que salió de las revisiones de los Cubits**
 
 Cada resultado de red dice ahora cuándo empezó su petición. Está en la bitácora, fila 106.
+
+### Cubits, 18 de diciembre de 2026
+
+**Delegué**
+
+- Construir los tres Cubits, el del listado, el del detalle y el del aviso de conexión, a partir del contrato del dominio y en paralelo con el bloque de datos.
+- Tres revisiones independientes y una reverificación. A cada revisor le pedí las secuencias de eventos que dejaran la pantalla atascada, y que sembrara mutaciones para ver qué tests las detectaban.
+
+**Lo que encontró cada revisión**
+
+- La primera, dos errores que los tests no veían: una reconexión que llegaba durante una petición se perdía, y se pedía una página antes de mostrar la anterior o más allá del final. Dos tests comprobaban el comportamiento equivocado como si fuera el correcto.
+- La segunda, más secuencias con el aviso de "sin conexión" atascado. Todas tenían la misma causa, y en lugar de corregir cada una cambió el contrato: cada resultado de red dice cuándo empezó su petición.
+- La tercera, dos casos de borde del rediseño: un "cargar más" que se perdía durante la pasada que reasegura las páginas, y peticiones que seguían después de cerrar.
+
+**Decisiones del agente en este bloque**
+
+Las reglas del Cubit del listado, que las operaciones corran de una en una y cuándo se repite una, las decidió el agente tras la segunda revisión. Están en la bitácora, filas 107 a 111, y en la decisión 0005.
