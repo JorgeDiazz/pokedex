@@ -2,6 +2,8 @@
 
 App de Flutter para Android, iOS y Web que lista los Pokémon de [PokéAPI](https://pokeapi.co/), muestra su detalle y sigue funcionando sin conexión. Es la entrega de una prueba técnica.
 
+**Demo web:** <https://pokedex-87220.web.app>. Se publica sola con cada cambio de `main`.
+
 > **En construcción.** Hoy la app abre una pantalla provisional. El trabajo avanza por bloques, según el [plan](specs/03-plan.md), y este README se completa en el último.
 
 ## Cómo correr

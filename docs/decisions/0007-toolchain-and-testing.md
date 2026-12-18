@@ -83,6 +83,43 @@ Quien corra `tool/check.sh` en Linux o Windows ejecuta todo menos los golden, y 
 
 CI sigue sin llamar a otra cosa que `tool/check.sh` (G-P1). En un Mac, `tool/check.sh --no-goldens` corre lo mismo que Linux.
 
+**Hosting.** `firebase.json` publica `build/web` con tres reglas:
+
+- Toda ruta que no sea un archivo del build se responde con `index.html`, para que recargar una URL de detalle funcione (AC-E6).
+- Toda respuesta lleva las dos cabeceras de aislamiento de origen que pide la base de datos ([0003](0003-cache-policy.md)).
+- Toda respuesta se revalida en cada carga, salvo los archivos cuyo nombre lleva una huella de contenido, que se guardan un año como inmutables. La regla reconoce la huella en el nombre y no la carpeta: un archivo sin huella, como el motor gráfico, nunca queda inmutable.
+
+`tool/check_hosting.sh` comprueba las tres contra una URL: pide un enlace profundo y cada archivo que lista el manifiesto del build. Los dos flujos de despliegue lo corren contra lo que acaban de publicar, y sirve igual contra el emulador de Hosting.
+
+**Flujos.** Las acciones van fijadas por commit, con su versión en un comentario.
+
+| Flujo | Cuándo corre | Qué hace |
+|---|---|---|
+| `deploy-live.yml` | Cada cambio de `main` | Compila Web y publica en el sitio |
+| `deploy-preview.yml` | Cada pull request del repositorio | Compila Web, publica en un canal de vista previa y comenta su URL. El canal caduca a los 7 días del último despliegue. Omite los pull requests de forks, a los que GitHub no da identidad, y los de Dependabot, cuyo código nadie ha leído todavía |
+| `release.yml` | Cada etiqueta `v*` | Compila el APK de release y lo adjunta a la release de la etiqueta. Si la release no existe, la crea |
+
+El build de Web lleva siempre `--wasm`, `--no-web-resources-cdn` y `--web-content-hash` ([0004](0004-offline-on-web.md)). En los dos flujos de despliegue un trabajo compila y otro publica. La identidad de despliegue solo existe en el segundo, que no ejecuta nada de lo que el build descargó.
+
+**Identidad de despliegue.** GitHub prueba qué repositorio corre el flujo y Google le presta una cuenta de servicio mientras dura el trabajo. `tool/setup_deploy_identity.sh` lo crea todo y se puede correr más de una vez: el proveedor de identidad, que solo admite a este repositorio y lo reconoce por su número, que GitHub no reutiliza; la cuenta de servicio con sus roles; el permiso para que el repositorio la use; y dos variables del repositorio. Son variables y no secretos porque son identificadores:
+
+- `GCP_WORKLOAD_IDENTITY_PROVIDER`: el proveedor donde GitHub cambia su token.
+- `GCP_SERVICE_ACCOUNT`: la cuenta de servicio que despliega.
+
+Si falta alguna, los dos flujos de despliegue fallan en su primer paso con un mensaje que lo dice.
+
+La cuenta de servicio recibe lo mínimo para desplegar en Hosting con la CLI de Firebase:
+
+| Rol | Para qué | Quién lo pide |
+|---|---|---|
+| `roles/firebasehosting.admin` | Publicar en el sitio y en los canales de vista previa | [Roles de Firebase](https://firebase.google.com/docs/projects/iam/roles-predefined-product) |
+| `roles/serviceusage.apiKeysViewer` | Firebase lo exige a quien despliega con su CLI | La misma página, en la nota de los roles de Hosting |
+| `roles/serviceusage.serviceUsageConsumer` | Desde la versión 15.34.1, la CLI comprueba que la API de Hosting esté activa antes de cada despliegue | [Documentación de la acción](https://github.com/FirebaseExtended/action-hosting-deploy/blob/main/docs/service-account.md) |
+
+La acción lista tres roles más que este proyecto no necesita: `roles/firebaseauth.admin` añade las URL de vista previa a Firebase Authentication, que la app no usa; `roles/run.viewer` es para reescrituras hacia Cloud Run; y `roles/cloudfunctions.developer`, para despliegues que incluyen funciones. Sin el primero, la CLI deja un aviso en cada vista previa y sigue.
+
+**Dependabot.** Revisa cada semana los paquetes de pub y las acciones. Sus commits llevan los tipos `build` y `ci`.
+
 ## Verificado
 
 En un proyecto desechable y en el andamiaje, el 17 de diciembre de 2026:
@@ -102,11 +139,24 @@ En local, el 18 de diciembre de 2026, al pasar CI a Linux:
 - **`tool/check.sh --goldens` corre solo los golden** de los paquetes de Flutter, y falla cuando se cambia el color del tema.
 - **Los modos del script tienen tests** que lo corren en una copia del repositorio donde `flutter`, `dart`, `git` y `uname` solo anotan cómo se les llamó: así se prueba en un Mac lo que hará en Linux.
 
+En local y sin publicar nada, el 18 de diciembre de 2026, al montar la entrega:
+
+- **El build de Web con `--wasm`, `--no-web-resources-cdn` y `--web-content-hash` compila** con todas las dependencias del andamiaje. Produce la variante de WebAssembly y la de JavaScript. De sus 34 archivos, llevan huella en el nombre los de entrada y los recursos; no la llevan `index.html`, `flutter_bootstrap.js` ni el motor gráfico.
+- **El emulador de Firebase Hosting sirve lo configurado.** `/pokemon/25` responde 200 con `index.html`. Las dos cabeceras de aislamiento llegan en todas las rutas. `index.html`, `flutter_bootstrap.js` y el motor gráfico llegan con `Cache-Control: no-cache`, y los archivos con huella con `public, max-age=31536000, immutable`. Cuando dos reglas de cabeceras coinciden, gana la última.
+- **`tool/check_hosting.sh` detecta una configuración rota.** Pasa contra el emulador y falla contra otro que no envía una de las cabeceras y marca todo como inmutable.
+- **El APK de release compila con JDK 17** y sale firmado con la llave de depuración: su certificado es `CN=Android Debug`.
+- **Los flujos pasan `actionlint` 1.7.12** y un analizador de YAML. Las versiones de las acciones son las últimas publicadas a esa fecha.
+- **Los roles mínimos** salen de la documentación de Firebase y de la acción de despliegue, citadas en la tabla de roles. El código de la CLI anota para qué sirve cada uno de los tres que se omiten, y muestra que el de Authentication solo deja un aviso si falta.
+
 ## Por verificar durante la construcción
 
 - Que la prueba de punta a punta corra estable en CI: con chromedriver, en el simulador de iOS y en un emulador de Android. El emulador va en Linux porque los equipos de macOS de GitHub no suelen poder arrancarlo; se confirma al montarlo.
-- Que la organización de Google de la cuenta permita la federación de identidad.
 - Que `tool/check.sh` pase en un equipo de Linux de GitHub: es la primera vez que los tests corren fuera de macOS. Ese equipo ya trae bash, git, `jq` y `shasum`; el comando `bloc` y el SQLite de los tests de datos llegan con los paquetes del proyecto. Lo muestra la primera corrida.
+- Que la organización de Google de la cuenta permita la federación de identidad. Se sabe al correr `tool/setup_deploy_identity.sh`: si una política de la organización lo impide, falla al crear el proveedor.
+- Los tres flujos corriendo en GitHub, que no se pueden probar sin publicar. El primer pull request con la identidad creada estrena la vista previa, el primer cambio de `main` el sitio y la primera etiqueta el APK.
+- Que Firebase Hosting, ya desplegado, aplique las cabeceras como su emulador. `tool/check_hosting.sh` lo comprueba en cada despliegue.
+- Si la reescritura debe dejar fuera las rutas que parecen archivos. Hoy un archivo con huella que ya no existe se responde con `index.html` y con la caché de un año; visto en el emulador. Le puede pasar a una pestaña que sigue abierta durante un despliegue y pide un archivo de la versión anterior.
+- Cómo entran los pull requests de Dependabot: el cuerpo de sus commits lo escribe Dependabot, no sigue el estándar del proyecto (G-P4) y no se puede configurar.
 
 ## Qué sacrificamos
 
@@ -114,7 +164,7 @@ En local, el 18 de diciembre de 2026, al pasar CI a Linux:
 - Los golden corren en el motor de pruebas, no en Chrome: lo que se ve en Web lo cubren la prueba de punta a punta y la lista manual.
 - Los golden solo se comprueban en macOS, y solo cuando un pull request toca algo que puede cambiar una imagen.
 - CI ya no corre los demás tests en macOS: una diferencia entre sistemas que no sea de imagen la ve quien corre el script en su Mac, no CI.
-- El APK no sirve para publicar en una tienda.
+- El APK no sirve para publicar en una tienda. Cada corrida de CI genera su propia llave de depuración, así que para instalar una versión sobre otra hay que desinstalar antes la anterior.
 
 ## Qué nos haría cambiar
 
