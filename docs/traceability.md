@@ -195,6 +195,9 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - **7. Cubits**: pendiente
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_domain/test/src/network_attempt_test.dart](../packages/pokedex_domain/test/src/network_attempt_test.dart)
+
 ### AC-O11
 
 - **13. Web sin conexión**: pendiente

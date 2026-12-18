@@ -1,18 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:pokedex_domain/src/cancellation_signal.dart';
+import 'package:pokedex_domain/src/network_attempt.dart';
 import 'package:pokedex_domain/src/pokedex_failure.dart';
 import 'package:pokedex_domain/src/pokedex_listing.dart';
 import 'package:pokedex_domain/src/pokemon_detail.dart';
-
-/// What a request of the repository says about the connection.
-enum NetworkOutcome {
-  /// A complete response arrived, with any status: the network works.
-  reached,
-
-  /// The request failed as a [NoConnection].
-  noConnection,
-}
 
 /// Reads and synchronizes the data of the Pokédex (decisions 0003 and 0005).
 ///
@@ -36,7 +28,7 @@ enum NetworkOutcome {
 ///   with a fresh one, and a request revalidates it in the background. If
 ///   the request answers, the answer replaces what was saved, which is fresh
 ///   again, and the streams emit it. If it fails, what was saved stays, still
-///   stale, and the caller is not told: only [networkOutcomes] shows it, and
+///   stale, and the caller is not told: only [networkAttempts] shows it, and
 ///   only when the reason is the connection (AC-O6).
 /// * **Absent**. The call makes the request and completes once the answer is
 ///   written. If the request fails, the call throws the failure and nothing
@@ -48,7 +40,7 @@ enum NetworkOutcome {
 /// ## Requests and failures
 ///
 /// A request ends when its response is complete. From then on its answer is
-/// written and reported to [networkOutcomes], whatever happens to the call
+/// written and reported to [networkAttempts], whatever happens to the call
 /// that started it.
 ///
 /// A request that fails is always one of the five cases of [PokedexFailure],
@@ -63,7 +55,7 @@ enum NetworkOutcome {
 ///
 /// The streams of this contract emit no errors. A request that fails shows
 /// only in the future of the call that waited for it and in
-/// [networkOutcomes]. An error of the database is a bug: it goes to the
+/// [networkAttempts]. An error of the database is a bug: it goes to the
 /// error reporter (AC-N5) and is not an event that a listener handles.
 ///
 /// The repository never asks the system whether there is a connection: a
@@ -166,7 +158,7 @@ abstract interface class PokemonRepository {
   /// * If it is already cancelled, the call makes no request and completes
   ///   normally.
   /// * If it is cancelled while the request is in flight, the request is
-  ///   aborted, nothing is written, [networkOutcomes] emits nothing for it
+  ///   aborted, nothing is written, [networkAttempts] emits nothing for it
   ///   and the future completes normally, without a failure: the caller
   ///   knows that it cancelled.
   /// * Once the response is complete the request has ended: the detail is
@@ -212,7 +204,7 @@ abstract interface class PokemonRepository {
   Future<void> refresh();
 
   /// What each request of this repository says about the connection, as the
-  /// request ends.
+  /// request ends, and when that request began.
   ///
   /// It is a broadcast stream without replay: it takes any number of
   /// listeners and each one gets only what is emitted while it listens, so
@@ -230,7 +222,12 @@ abstract interface class PokemonRepository {
   /// nothing about the connection. A call that makes no request emits
   /// nothing either.
   ///
+  /// Every event carries [NetworkAttempt.startedAt], the moment its request
+  /// began: a request that left without a network can fail after the network
+  /// came back, and that failure says nothing about the connection of now
+  /// (AC-O10).
+  ///
   /// It is the only place where a background revalidation that failed shows
   /// (AC-O1). The stream emits no errors and does not close.
-  Stream<NetworkOutcome> get networkOutcomes;
+  Stream<NetworkAttempt> get networkAttempts;
 }

@@ -17,7 +17,7 @@ Hay tres Cubits. Los tres importan `package:bloc`, no `flutter_bloc`; las pantal
 
 **Detalle: clases selladas.** Cargando, cargado, no encontrado, sin conexión y fallo. Cada estado es excluyente y tiene datos propios, y la pantalla los resuelve con un `switch` exhaustivo.
 
-**Conexión: un valor.** Dice si hay que mostrar el aviso de AC-O1. Pasa a "sin conexión" cuando el monitor del sistema reporta que no hay red o cuando un intento de red falla por falta de conexión. Vuelve a "con conexión" cuando el monitor reporta red o cuando un intento de red llega.
+**Conexión: un valor.** Dice si hay que mostrar el aviso de AC-O1. Pasa a "sin conexión" cuando el monitor del sistema reporta que no hay red o cuando un intento de red falla por falta de conexión. Vuelve a "con conexión" cuando el monitor reporta red o cuando un intento de red llega. Un intento que falla por falta de conexión no cuenta si su petición empezó antes de que el monitor reportara red: es el fallo de una petición que salió sin conexión y no dice nada de la conexión de ahora. Por eso cada resultado de red dice cuándo empezó su petición, y así el aviso no se queda puesto por un fallo viejo (AC-O10).
 
 ### El contrato que consumen
 
@@ -31,7 +31,7 @@ El repositorio separa leer de sincronizar ([0003](0003-cache-policy.md)):
 | Asegurar un detalle | La misma política que una página. No devuelve nada. Acepta una señal de cancelación |
 | Obtener una imagen | Devuelve los bytes guardados, o la descarga, la guarda y la devuelve ([0004](0004-offline-on-web.md)). Una imagen que no existe se recuerda 24 horas |
 | Actualizar | Vuelve a pedir la primera página y marca las demás como vencidas (AC-L14). No devuelve nada |
-| Resultados de red | Stream que avisa si cada petición llegó o falló por falta de conexión. Es por donde se conoce el fallo de una revalidación por detrás. No repite lo ya emitido: se escucha antes de asegurar nada |
+| Resultados de red | Stream que avisa si cada petición llegó o falló por falta de conexión, y cuándo empezó. Es por donde se conoce el fallo de una revalidación por detrás. No repite lo ya emitido: se escucha antes de asegurar nada |
 
 Una petición que termina sin una respuesta completa antes del tiempo máximo se clasifica como sin conexión, en todas las plataformas: en Web el navegador no da el motivo (AC-N2).
 
@@ -66,7 +66,7 @@ El enunciado y esta decisión dejaban abiertos varios puntos. El contrato de `po
 3. **Listado.** Trae el total de la API, sin valor hasta que hay una página guardada, y cuántos detalles hay guardados, incluidos los abiertos por enlace directo. Una fila sin tipo es una fila sin abrir: un detalle sin tipos es una respuesta inesperada y no se guarda. "Hay página siguiente" vale sí cuando no hay nada guardado.
 4. **Imágenes.** Se piden por la dirección que traen las entidades; la del sprite la arma la capa de datos a partir del id. Una imagen que no existe lanza "no encontrado" y se recuerda 24 horas; después se vuelve a preguntar.
 5. **Cancelación.** Asegurar un detalle con la señal ya disparada no pide nada. Dispararla con la petición en curso la aborta: no se escribe nada, no se avisa nada y la llamada termina sin fallo. También aborta la revalidación por detrás. Una petición termina cuando su respuesta está completa: desde ahí se escribe y se avisa, diga lo que diga la señal.
-6. **Resultados de red.** Cubren páginas, detalles e imágenes. Una respuesta completa, con cualquier código, es "llegó". Un tiempo agotado o una cancelación no avisan nada.
+6. **Resultados de red.** Cubren páginas, detalles e imágenes. Una respuesta completa, con cualquier código, es "llegó". Un tiempo agotado o una cancelación no avisan nada. Cada resultado lleva el momento en que empezó su petición, según el reloj que recibe el repositorio; el aviso de conexión lo compara con ese mismo reloj.
 7. **Clasificación de fallos.** Sin respuesta completa antes del tiempo máximo: sin conexión, en todas las plataformas. Solo asegurar un detalle y obtener una imagen lanzan "no encontrado"; un 404 en una página es error del servidor, igual que cualquier otro código que no sea de éxito. Un cuerpo que no se entiende o un tipo desconocido: respuesta inesperada. Los fallos no llevan datos ni texto. El 404 de un detalle no se recuerda.
 8. **Actualizar.** Si falla, lanza el fallo y no cambia nada de lo guardado: ninguna página queda marcada como vencida.
 9. **Monitor de conexión.** Emite primero el estado actual y nunca repite un estado. El primer evento no es un regreso de la red.
