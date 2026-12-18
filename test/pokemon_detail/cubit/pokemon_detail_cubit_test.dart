@@ -24,6 +24,9 @@ class _FakePokemonRepository implements PokemonRepository {
   /// The ids whose detail was asked for, in the order of the calls.
   final ensuredIds = <int>[];
 
+  /// The cancellation signal that each request received.
+  final cancellations = <CancellationSignal?>[];
+
   /// What the request of a detail does. It answers at once until a test
   /// replaces it.
   Future<void> Function() onEnsurePokemon = () async {};
@@ -37,6 +40,7 @@ class _FakePokemonRepository implements PokemonRepository {
   @override
   Future<void> ensurePokemon(int id, {CancellationSignal? cancellation}) {
     ensuredIds.add(id);
+    cancellations.add(cancellation);
     return onEnsurePokemon();
   }
 
@@ -441,6 +445,36 @@ void main() {
         },
         verify: (_) => expect(repository.ensuredIds, equals([_id])),
       );
+    });
+
+    group('cancellation', () {
+      test('AC-N1 hands the same signal to every request, not cancelled '
+          'while the detail is open', () async {
+        failDetail(const NoConnection());
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+
+        monitor.statuses.add(ConnectionStatus.offline);
+        await cubit.open();
+        await cubit.retry();
+        monitor.statuses.add(ConnectionStatus.online);
+        await pumpEventQueue();
+
+        final signals = repository.cancellations;
+        expect(signals, hasLength(3));
+        expect(signals.toSet().single?.isCancelled, isFalse);
+      });
+
+      test('AC-N1 cancels the signal of the request on its way when it '
+          'closes', () async {
+        holdDetail();
+        final cubit = buildCubit();
+        unawaited(cubit.open());
+
+        await cubit.close();
+
+        expect(repository.cancellations.single?.isCancelled, isTrue);
+      });
     });
 
     group('errors', () {
