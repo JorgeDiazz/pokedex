@@ -1177,6 +1177,35 @@ void main() {
       );
 
       blocTest<PokedexCubit, PokedexState>(
+        'AC-O10 ensures the pages again, for a connection that came back '
+        'once more, before it asks for the next page that was kept',
+        build: buildCubit,
+        act: (cubit) async {
+          await open(cubit, _saved(40));
+          await cubit.loadNextPage();
+          final pass = holdPages();
+          monitor.statuses
+            ..add(ConnectionStatus.offline)
+            ..add(ConnectionStatus.online);
+          await cubit.loadNextPage();
+          monitor.statuses
+            ..add(ConnectionStatus.offline)
+            ..add(ConnectionStatus.online);
+          answerPages();
+          pass.complete();
+          await pumpEventQueue();
+        },
+        skip: _opening + 2,
+        expect: () => [
+          _shown(40, pageCount: 3, isLoadingPage: true),
+          _shown(40, pageCount: 3),
+        ],
+        verify: (_) {
+          expect(repository.requests, equals([0, 1, 0, 1, 0, 1, 2]));
+        },
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
         'AC-L11 asks for no page kept while the pages were ensured again '
         'when the list ended meanwhile',
         build: buildCubit,
