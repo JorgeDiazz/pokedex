@@ -1,13 +1,18 @@
 name: CI
 
+# The whole check, on every pull request and on every change of the default
+# branch (G-P1). It runs on Linux, where a runner is always at hand. The
+# golden tests need macOS and have their own workflow, goldens.yml (G-T3).
 on:
   pull_request:
   push:
     branches: [main]
 
+# A newer commit of a pull request replaces the run of the older one. On the
+# default branch every commit keeps its own result.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -15,14 +20,17 @@ permissions:
 jobs:
   check:
     name: tool/check.sh
-    # The golden images are generated on macOS 26 on Apple silicon (G-T3).
-    runs-on: macos-26
+    # The runner brings what the script needs besides Flutter: bash, git, jq
+    # and shasum. The bloc command and the SQLite of the database tests come
+    # with the packages of the project.
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # tool/check.sh reads the message of every commit of the branch.
           fetch-depth: 0
+          persist-credentials: false
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           # Flutter 3.50.3, pinned for the project in .fvmrc (G-P2).
