@@ -18,43 +18,43 @@ Cada bloque es una rama y un pull request (G-P7). Se cierra cuando:
 - Se anotó el tiempo real y lo aprendido: un error repetido pasa a ser regla, hook o lint (G-P6).
 - La [bitácora](../docs/journal.md) y `ai/notes.md` recogen lo decidido y lo corregido en el bloque (G-P9).
 
-Anotar el tiempo real es lo que marca el bloque como cerrado para la comprobación de trazabilidad (AC-H5).
+Anotar el tiempo real es lo que marca el bloque como cerrado para la comprobación de trazabilidad (AC-H5). La columna "Tests" de cada tabla dice dónde viven los tests del bloque: solo un test que vive ahí, o una fila de la lista de verificación manual, es evidencia de un criterio para ese bloque. Un test que nombra el criterio desde otro bloque no lo cierra.
 
 ## Jueves 17: cimientos
 
-| Bloque | Rama | Qué incluye | Criterios | Real |
-|---|---|---|---|---|
-| 0. Preparación | `docs/specification` | Especificación, verificaciones contra la API, entorno (Flutter 3.50.3, repositorio, proyecto de Firebase) diseño de pantallas y prototipos de la dirección visual. Es el primer pull request del repositorio | | |
-| 1. Andamiaje | `chore/scaffold` | Primero, resolver juntas todas las dependencias. Proyecto Flutter para Android, iOS y Web. Workspace con `pokedex_domain`, `pokedex_data` y `app_ui`. Lints, generación de código, `tool/check.sh` y el trabajo de CI en macOS que lo corre. Test de arquitectura. Arranque con el punto único de reporte de errores. Un golden trivial para comprobar que CI y el equipo local coinciden | AC-R1, AC-E3, AC-E5, AC-E11, AC-E13, AC-N5 | 1 h 35 min: 1 h 01 de construcción y 34 min de correcciones tras la revisión |
-| 2. Entrega continua | `ci/delivery` | Despliegue del demo en cada cambio de `main`, vista previa por pull request y APK por etiqueta. Hosting con reescritura de rutas y cabeceras de aislamiento desde el primer despliegue. La app vacía queda publicada desde el primer día | AC-E6, AC-E12 | |
-| 3. Harness de IA | `chore/ai_harness` | `AGENTS.md`, `CLAUDE.md`, convenciones, hooks, agente revisor, servidor MCP, script de trazabilidad con la lista de verificación manual, revisión automática de pull requests y `ai/notes.md`. Skills de añadir un criterio y de cerrar un bloque | AC-H1 a AC-H8 |1 h 43 min: 53 min de construcción y 50 min de correcciones, 22 de reordenar los commits a test primero y 28 tras la revisión |
-| 4. Verificaciones de riesgo | no se integra | Pruebas desechables de lo que aún no está comprobado: base de datos en Chrome con y sin conexión, build con `--wasm`, service worker, dos rutas que construyen una misma página, prueba de punta a punta en Chrome, iOS y Android, y señal de conexión en Chrome. El resultado se anota en las decisiones | | |
+| Bloque | Rama | Qué incluye | Criterios | Tests | Real |
+|---|---|---|---|---|---|
+| 0. Preparación | `docs/specification` | Especificación, verificaciones contra la API, entorno (Flutter 3.50.3, repositorio, proyecto de Firebase) diseño de pantallas y prototipos de la dirección visual. Es el primer pull request del repositorio | | | |
+| 1. Andamiaje | `chore/scaffold` | Primero, resolver juntas todas las dependencias. Proyecto Flutter para Android, iOS y Web. Workspace con `pokedex_domain`, `pokedex_data` y `app_ui`. Lints, generación de código, `tool/check.sh` y el trabajo de CI en macOS que lo corre. Test de arquitectura. Arranque con el punto único de reporte de errores. Un golden trivial para comprobar que CI y el equipo local coinciden | AC-R1, AC-E3, AC-E5, AC-E11, AC-E13, AC-N5 | `test/app/`, `test/l10n/`, `test/architecture/`, `test/main_test.dart`, `test/tool/` | 1 h 35 min: 1 h 01 de construcción y 34 min de correcciones tras la revisión |
+| 2. Entrega continua | `ci/delivery` | Despliegue del demo en cada cambio de `main`, vista previa por pull request y APK por etiqueta. Hosting con reescritura de rutas y cabeceras de aislamiento desde el primer despliegue. La app vacía queda publicada desde el primer día | AC-E6, AC-E12 | | |
+| 3. Harness de IA | `chore/ai_harness` | `AGENTS.md`, `CLAUDE.md`, convenciones, hooks, agente revisor, servidor MCP, script de trazabilidad con la lista de verificación manual, revisión automática de pull requests y `ai/notes.md`. Skills de añadir un criterio y de cerrar un bloque | AC-H1 a AC-H8 | `test/tool/`, `test/harness/` |1 h 43 min: 53 min de construcción y 50 min de correcciones, 22 de reordenar los commits a test primero y 28 tras la revisión |
+| 4. Verificaciones de riesgo | no se integra | Pruebas desechables de lo que aún no está comprobado: base de datos en Chrome con y sin conexión, build con `--wasm`, service worker, dos rutas que construyen una misma página, prueba de punta a punta en Chrome, iOS y Android, y señal de conexión en Chrome. El resultado se anota en las decisiones | | | |
 
 ## Viernes 18: datos y estado
 
-| Bloque | Rama | Qué incluye | Criterios | Real |
-|---|---|---|---|---|
-| 5. Dominio | `feat/domain` | Entidades, fallos tipados y contratos | AC-N2 |31 min: 17 de construcción y 14 de correcciones tras la revisión del contrato |
-| 6. Datos | `feat/data` | Cliente de PokéAPI con modelos generados, base de datos con esquema versionado y su test, repositorio, imágenes con tope. Al cerrar, las skills de añadir un modelo de API y de cambiar el esquema (AC-H2) | AC-L1, AC-L3, AC-L4, AC-O5 a AC-O7, AC-O9, AC-O12, AC-N1, AC-H2 | |
-| 7. Cubits | `feat/cubits` | Listado, detalle y conexión. Actualizar y regreso de la red | AC-L5 a AC-L12, AC-L14, AC-D1 a AC-D3, AC-O1 a AC-O3, AC-O8, AC-O10, AC-S1, AC-S2, AC-N4 | |
+| Bloque | Rama | Qué incluye | Criterios | Tests | Real |
+|---|---|---|---|---|---|
+| 5. Dominio | `feat/domain` | Entidades, fallos tipados y contratos | AC-N2 | `packages/pokedex_domain/test/` |31 min: 17 de construcción y 14 de correcciones tras la revisión del contrato |
+| 6. Datos | `feat/data` | Cliente de PokéAPI con modelos generados, base de datos con esquema versionado y su test, repositorio, imágenes con tope. Al cerrar, las skills de añadir un modelo de API y de cambiar el esquema (AC-H2) | AC-L1, AC-L3, AC-L4, AC-O5 a AC-O7, AC-O9, AC-O12, AC-N1, AC-H2 | `packages/pokedex_data/test/` | |
+| 7. Cubits | `feat/cubits` | Listado, detalle y conexión. Actualizar y regreso de la red | AC-L5 a AC-L12, AC-L14, AC-D1 a AC-D3, AC-O1 a AC-O3, AC-O8, AC-O10, AC-S1, AC-S2, AC-N4 | `test/pokedex/cubit/`, `test/pokemon_detail/cubit/` | |
 
 ## Sábado 19: interfaz
 
-| Bloque | Rama | Qué incluye | Criterios | Real |
-|---|---|---|---|---|
-| 8. Sistema de diseño | `feat/app_ui` | Tokens y pantallas del diseño exportados a `design/`. Tokens de color, tipografía, espaciado y movimiento. Colores de los 18 tipos con su test de contraste. Tema claro y oscuro, componentes compartidos, sus vistas previas y sus golden | AC-U1, AC-U4, AC-M4, AC-M5, AC-E7 | |
-| 9. Pantallas | `feat/screens` | Listado y detalle con todos sus estados y su motivo, filas marcadas, estadísticas en barras con radar alternativo, actualizar, entradas escalonadas, llegada del color, respuesta háptica, traducciones, accesibilidad, tests de widgets y vistas previas de cada estado | AC-L2, AC-L5 a AC-L15, AC-D1 a AC-D3, AC-D6, AC-D7, AC-O1, AC-O3, AC-O4, AC-O8, AC-I1, AC-I2, AC-R8, AC-R9, AC-U3, AC-M2, AC-M3, AC-M7, AC-E7 | |
-| 10. Navegación y dos paneles | `feat/navigation` | Rutas tipadas, layout de dos paneles con su portada, vuelo del sprite al abrir y al volver, teclado y puntero, título de la pestaña y ancla del primer ítem visible | AC-D4, AC-D5, AC-R2 a AC-R7, AC-M1 | |
-| 11. Golden de pantallas | `test/goldens` | Cada pantalla en tres tamaños, en claro y en oscuro. Al cerrar, la skill de actualizar los golden (AC-H2) | AC-E4, AC-H2 | |
+| Bloque | Rama | Qué incluye | Criterios | Tests | Real |
+|---|---|---|---|---|---|
+| 8. Sistema de diseño | `feat/app_ui` | Tokens y pantallas del diseño exportados a `design/`. Tokens de color, tipografía, espaciado y movimiento. Colores de los 18 tipos con su test de contraste. Tema claro y oscuro, componentes compartidos, sus vistas previas y sus golden | AC-U1, AC-U4, AC-M4, AC-M5, AC-E7 | `packages/app_ui/test/` | |
+| 9. Pantallas | `feat/screens` | Listado y detalle con todos sus estados y su motivo, filas marcadas, estadísticas en barras con radar alternativo, actualizar, entradas escalonadas, llegada del color, respuesta háptica, traducciones, accesibilidad, tests de widgets y vistas previas de cada estado | AC-L2, AC-L5 a AC-L15, AC-D1 a AC-D3, AC-D6, AC-D7, AC-O1, AC-O3, AC-O4, AC-O8, AC-I1, AC-I2, AC-R8, AC-R9, AC-U3, AC-M2, AC-M3, AC-M7, AC-E7 | `test/pokedex/view/`, `test/pokemon_detail/view/` | |
+| 10. Navegación y dos paneles | `feat/navigation` | Rutas tipadas, layout de dos paneles con su portada, vuelo del sprite al abrir y al volver, teclado y puntero, título de la pestaña y ancla del primer ítem visible | AC-D4, AC-D5, AC-R2 a AC-R7, AC-M1 | `test/app/` | |
+| 11. Golden de pantallas | `test/goldens` | Cada pantalla en tres tamaños, en claro y en oscuro. Al cerrar, la skill de actualizar los golden (AC-H2) | AC-E4, AC-H2 | `test/pokedex/view/`, `test/pokemon_detail/view/`, `test/app/view/` | |
 
 ## Domingo 20: plataforma y entrega
 
-| Bloque | Rama | Qué incluye | Criterios | Real |
-|---|---|---|---|---|
-| 12. Plataforma | `feat/platform` | Nombre, ícono y pantalla de arranque. Permiso de red en Android | AC-U2, AC-N3 | |
-| 13. Web sin conexión | `feat/web_offline` | Service worker propio y build sin CDN | AC-O4, AC-O11 | |
-| 14. Punta a punta y calidad | `test/e2e` | Flujo completo automatizado en Chrome, iOS y Android, medición de rendimiento del movimiento y mutation testing | AC-E8, AC-E10, AC-M6 | |
-| 15. Entrega | `docs/readme` | README con las nueve respuestas, lista de verificación manual en Android, iOS, Chrome, Safari y Firefox, video, notas de IA y etiqueta `v1.0.0` | AC-E1, AC-E2, AC-E9, AC-H7 | |
+| Bloque | Rama | Qué incluye | Criterios | Tests | Real |
+|---|---|---|---|---|---|
+| 12. Plataforma | `feat/platform` | Nombre, ícono y pantalla de arranque. Permiso de red en Android | AC-U2, AC-N3 | `test/platform/` | |
+| 13. Web sin conexión | `feat/web_offline` | Service worker propio y build sin CDN | AC-O4, AC-O11 | `test/web/` | |
+| 14. Punta a punta y calidad | `test/e2e` | Flujo completo automatizado en Chrome, iOS y Android, medición de rendimiento del movimiento y mutation testing | AC-E8, AC-E10, AC-M6 | `integration_test/` | |
+| 15. Entrega | `docs/readme` | README con las nueve respuestas, lista de verificación manual en Android, iOS, Chrome, Safari y Firefox, video, notas de IA y etiqueta `v1.0.0` | AC-E1, AC-E2, AC-E9, AC-H7 | | |
 
 Si un bloque se alarga, el siguiente empieza más tarde o pasa al día siguiente. No se quita.
 
