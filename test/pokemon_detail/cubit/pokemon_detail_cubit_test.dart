@@ -8,6 +8,13 @@ import 'package:pokedex_domain/pokedex_domain.dart';
 
 import '../../architecture/rules.dart';
 
+class _FakeConnectionMonitor implements ConnectionMonitor {
+  final statuses = StreamController<ConnectionStatus>(sync: true);
+
+  @override
+  Stream<ConnectionStatus> watchStatus() => statuses.stream;
+}
+
 class _FakePokemonRepository implements PokemonRepository {
   final details = StreamController<PokemonDetail?>(sync: true);
 
@@ -71,14 +78,20 @@ const _loading = PokemonDetailLoading(id: _id);
 
 void main() {
   group(PokemonDetailCubit, () {
+    late _FakeConnectionMonitor monitor;
     late _FakePokemonRepository repository;
 
     setUp(() {
+      monitor = _FakeConnectionMonitor();
       repository = _FakePokemonRepository();
     });
 
-    PokemonDetailCubit buildCubit({PokedexEntry? entry}) =>
-        PokemonDetailCubit(id: _id, repository: repository, entry: entry);
+    PokemonDetailCubit buildCubit({PokedexEntry? entry}) => PokemonDetailCubit(
+      id: _id,
+      repository: repository,
+      connectionMonitor: monitor,
+      entry: entry,
+    );
 
     /// Makes the requests of the detail wait for the completer that it
     /// returns.
@@ -91,6 +104,9 @@ void main() {
     /// Makes the requests of the detail fail with [error].
     void failDetail(Object error) =>
         repository.onEnsurePokemon = () => Future.error(error);
+
+    /// Makes the requests of the detail answer at once again.
+    void answerDetail() => repository.onEnsurePokemon = () async {};
 
     group('constructor', () {
       test('AC-D7 starts loading with only the number on a direct link', () {
@@ -179,6 +195,18 @@ void main() {
       );
 
       blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-O2 shows a detail that was saved before although the system '
+        'reports no network',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.statuses.add(ConnectionStatus.offline);
+          repository.details.add(_detail());
+          await cubit.open();
+        },
+        expect: () => [PokemonDetailLoaded(id: _id, detail: _detail())],
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
         'AC-D3 says that no Pokémon has that id',
         setUp: () => failDetail(const NotFound()),
         build: buildCubit,
@@ -243,6 +271,176 @@ void main() {
           PokemonDetailLoaded(id: _id, detail: _detail(weightKilograms: 6.5)),
         ],
       );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-N4 asks for the detail although the system reports no network',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.statuses.add(ConnectionStatus.offline);
+          await cubit.open();
+        },
+        verify: (_) => expect(repository.ensuredIds, equals([_id])),
+      );
+    });
+
+    group('retry', () {
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-D2 asks again, loading until the detail arrives',
+        build: buildCubit,
+        act: (cubit) async {
+          failDetail(const ServerError());
+          await cubit.open();
+          answerDetail();
+          await cubit.retry();
+          repository.details.add(_detail());
+        },
+        expect: () => [
+          const PokemonDetailFailure(id: _id, failure: ServerError()),
+          _loading,
+          PokemonDetailLoaded(id: _id, detail: _detail()),
+        ],
+        verify: (_) => expect(repository.ensuredIds, equals([_id, _id])),
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-O3 asks again from the state that needs a connection',
+        build: () => buildCubit(entry: _row),
+        act: (cubit) async {
+          failDetail(const NoConnection());
+          await cubit.open();
+          await cubit.retry();
+        },
+        expect: () => [
+          PokemonDetailOffline(id: _id, entry: _row),
+          PokemonDetailLoading(id: _id, entry: _row),
+          PokemonDetailOffline(id: _id, entry: _row),
+        ],
+        verify: (_) => expect(repository.ensuredIds, equals([_id, _id])),
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-D3 asks again for an id that was not found',
+        build: buildCubit,
+        act: (cubit) async {
+          failDetail(const NotFound());
+          await cubit.open();
+          await cubit.retry();
+        },
+        expect: () => const [
+          PokemonDetailNotFound(id: _id),
+          _loading,
+          PokemonDetailNotFound(id: _id),
+        ],
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        '0005 asks only once while the detail is on its way',
+        setUp: holdDetail,
+        build: buildCubit,
+        act: (cubit) async {
+          unawaited(cubit.open());
+          await cubit.retry();
+        },
+        verify: (_) => expect(repository.ensuredIds, equals([_id])),
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-O6 revalidates the detail that shows without leaving it',
+        build: buildCubit,
+        act: (cubit) async {
+          await cubit.open();
+          repository.details.add(_detail());
+          await cubit.retry();
+        },
+        expect: () => [PokemonDetailLoaded(id: _id, detail: _detail())],
+        verify: (_) => expect(repository.ensuredIds, equals([_id, _id])),
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-N4 asks again although the system reports no network (G-D6)',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.statuses.add(ConnectionStatus.offline);
+          failDetail(const NoConnection());
+          await cubit.open();
+          await cubit.retry();
+        },
+        verify: (_) => expect(repository.ensuredIds, equals([_id, _id])),
+      );
+    });
+
+    group('connection coming back', () {
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-O10 asks again for the detail that failed for lack of connection',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.statuses.add(ConnectionStatus.offline);
+          failDetail(const NoConnection());
+          await cubit.open();
+          answerDetail();
+          monitor.statuses.add(ConnectionStatus.online);
+          await pumpEventQueue();
+          repository.details.add(_detail());
+        },
+        expect: () => [
+          const PokemonDetailOffline(id: _id),
+          _loading,
+          PokemonDetailLoaded(id: _id, detail: _detail()),
+        ],
+        verify: (_) => expect(repository.ensuredIds, equals([_id, _id])),
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-O10 ensures again the detail that shows, without leaving it',
+        build: buildCubit,
+        act: (cubit) async {
+          await cubit.open();
+          repository.details.add(_detail());
+          monitor.statuses
+            ..add(ConnectionStatus.offline)
+            ..add(ConnectionStatus.online);
+        },
+        expect: () => [PokemonDetailLoaded(id: _id, detail: _detail())],
+        verify: (_) => expect(repository.ensuredIds, equals([_id, _id])),
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-O10 a first report of a network is not the connection coming '
+        'back',
+        build: buildCubit,
+        act: (cubit) async {
+          await cubit.open();
+          repository.details.add(_detail());
+          monitor.statuses.add(ConnectionStatus.online);
+        },
+        verify: (_) => expect(repository.ensuredIds, equals([_id])),
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-O10 asks for nothing when the connection is lost',
+        build: buildCubit,
+        act: (cubit) async {
+          await cubit.open();
+          repository.details.add(_detail());
+          monitor.statuses
+            ..add(ConnectionStatus.online)
+            ..add(ConnectionStatus.offline);
+        },
+        verify: (_) => expect(repository.ensuredIds, equals([_id])),
+      );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        '0005 asks for nothing while the detail is on its way',
+        setUp: holdDetail,
+        build: buildCubit,
+        act: (cubit) {
+          unawaited(cubit.open());
+          monitor.statuses
+            ..add(ConnectionStatus.offline)
+            ..add(ConnectionStatus.online);
+        },
+        verify: (_) => expect(repository.ensuredIds, equals([_id])),
+      );
     });
 
     group('errors', () {
@@ -269,16 +467,27 @@ void main() {
         },
         errors: () => [error],
       );
+
+      blocTest<PokemonDetailCubit, PokemonDetailState>(
+        'AC-N5 reports an error of the reports of the system',
+        build: buildCubit,
+        act: (cubit) async {
+          await cubit.open();
+          monitor.statuses.addError(error);
+        },
+        errors: () => [error],
+      );
     });
 
     group('close', () {
-      test('0005 stops listening to the detail', () async {
+      test('0005 stops listening to the detail and to the system', () async {
         final cubit = buildCubit();
         await cubit.open();
 
         await cubit.close();
 
         expect(repository.details.hasListener, isFalse);
+        expect(monitor.statuses.hasListener, isFalse);
       });
 
       test(
