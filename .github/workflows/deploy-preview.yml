@@ -1,86 +1,124 @@
 name: Deploy preview
 
-# Every pull request gets its own preview channel, and a comment with its URL
-# (AC-E12).
+# Publishes what "Build preview" built for a pull request to a preview channel
+# of its own, and comments the URL on it (AC-E12).
+#
+# GitHub takes this file, firebase.json and the scripts from the default
+# branch, never from the pull request: the default branch is the only one the
+# deploy identity admits (0007). The build arrives as an artifact and is
+# handled as data that anybody could have written. It is checked and
+# uploaded, and nothing in it is ever run.
 on:
-  pull_request:
+  workflow_run:
+    workflows: [Build preview]
+    types: [completed]
 
 concurrency:
-  group: deploy-preview-${{ github.event.pull_request.number }}
+  group: deploy-preview-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 permissions: {}
 
 jobs:
-  build:
-    name: Build web
-    # GitHub gives no identity token to pull requests from forks, so they
-    # have nothing to deploy with. The ones from Dependabot are left out too:
-    # nobody has read the code they bring before it would be published.
+  deploy:
+    name: Deploy to a preview channel
+    # Only a build that passed, of a pull request whose branch lives in this
+    # repository. The ones of Dependabot are left out: nobody has read the
+    # code they bring before it would be published.
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.actor != 'dependabot[bot]'
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.actor.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     permissions:
       contents: read
+      id-token: write
+      # Downloads the artifact of the build and comments on the pull request.
+      actions: read
+      pull-requests: write
     steps:
       - name: Require the deploy identity
         if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER == '' || vars.GCP_SERVICE_ACCOUNT == ''
         run: |
           echo "::error title=The deploy identity is missing::The repository variables GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT are not set. An owner of the project creates them by running tool/setup_deploy_identity.sh once."
           exit 1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          # Flutter 3.50.3, pinned for the project in .fvmrc (G-P2).
-          flutter-version-file: .fvmrc
-          cache: true
-      - run: flutter pub get --enforce-lockfile
-      # The same build as the live site: see deploy-live.yml.
-      - run: flutter build web --release --wasm --no-web-resources-cdn --web-content-hash
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: web
-          path: build/web
-          if-no-files-found: error
-          retention-days: 1
-
-  deploy:
-    name: Deploy to a preview channel
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    # The identity that publishes the site exists only in this job, which
-    # runs nothing the build downloaded: neither packages nor their hooks.
-    permissions:
-      contents: read
-      id-token: write
-      # The deploy action reports a check and comments the URL.
-      checks: write
-      pull-requests: write
-    steps:
-      # The checkout goes before the authentication, which leaves its
-      # short-lived credentials in the workspace.
+      # The default branch: firebase.json, .firebaserc and tool/.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: web
-          path: build/web
+          name: preview
+          path: ${{ runner.temp }}/preview
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Check what the build handed over
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          handed="$RUNNER_TEMP/preview"
+          number=$(cat "$handed/number")
+          if [[ ! "$number" =~ ^[0-9]+$ ]]; then
+            echo "::error::The build did not hand over the number of a pull request."
+            exit 1
+          fi
+          # The number has to be the one of the pull request that was built,
+          # or a build could publish over the preview of another one.
+          built=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number" --jq .head.sha)
+          if [[ "$built" != "$HEAD_SHA" ]]; then
+            echo "::error::Pull request $number is not at the commit that was built."
+            exit 1
+          fi
+          # Plain files only: a link could point at anything on this machine.
+          if [[ -n "$(find "$handed/web" ! -type f ! -type d)" ]]; then
+            echo "::error::The build holds something that is not a plain file."
+            exit 1
+          fi
+          mkdir build
+          mv "$handed/web" build/web
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+      # Keyless: GitHub proves that this is the default branch of the
+      # repository and Google lends the deploy service account for the length
+      # of the job (0007).
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
-      # Without a channel the action names one after the pull request, and
-      # the channel expires a week after its last deploy.
+      # The channel is named here, from a number that is only digits: what the
+      # pull request built cannot choose the live site. The channel expires a
+      # week after its last deploy.
       - id: deploy
         uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0.12.0
         with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          channelId: pr-${{ steps.build.outputs.number }}
+          # Dependabot does not see this version: deploy-live.yml has it too.
+          firebaseToolsVersion: 16.0.1
+      - name: Comment the URL on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ steps.build.outputs.number }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.details_url }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          marker='<!-- deploy-preview -->'
+          body=$(printf '%s\nPreview of %s: %s' \
+            "$marker" "${HEAD_SHA:0:7}" "$PREVIEW_URL")
+          comments="repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments"
+          # One comment per pull request, rewritten on every deploy.
+          # ponytail: looks at the first 100 comments; past that it adds one.
+          id=$(gh api "$comments?per_page=100" --jq "map(select(
+            .user.login == \"github-actions[bot]\" and
+            (.body | startswith(\"$marker\"))))[0].id // empty")
+          if [[ -n "$id" ]]; then
+            gh api --silent --method PATCH --raw-field body="$body" \
+              "repos/$GITHUB_REPOSITORY/issues/comments/$id"
+          else
+            gh api --silent --method POST --raw-field body="$body" "$comments"
+          fi
       - name: Check what the preview serves
         run: tool/check_hosting.sh "$PREVIEW_URL"
         env:

@@ -65,8 +65,9 @@ jobs:
         with:
           name: web
           path: build/web
-      # Keyless: GitHub proves which repository is running and Google lends
-      # the deploy service account for the length of the job (0007).
+      # Keyless: GitHub proves that this is the default branch of the
+      # repository and Google lends the deploy service account for the length
+      # of the job (0007).
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
@@ -76,5 +77,8 @@ jobs:
       - uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0.12.0
         with:
           channelId: live
+          # Dependabot does not see this version: deploy-preview.yml has it
+          # too.
+          firebaseToolsVersion: 16.0.1
       - name: Check what the live site serves
         run: tool/check_hosting.sh "https://$(jq --raw-output .projects.default .firebaserc).web.app"

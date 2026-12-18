@@ -1,0 +1,46 @@
+name: Build preview
+
+# Builds the web app of every pull request. It holds no identity and no
+# secret: it leaves the build as an artifact, and "Deploy preview" publishes
+# it from the files of the default branch (0007).
+on:
+  pull_request:
+
+concurrency:
+  group: build-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          # Flutter 3.50.3, pinned for the project in .fvmrc (G-P2).
+          flutter-version-file: .fvmrc
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      # The same build as the live site: see deploy-live.yml.
+      - run: flutter build web --release --wasm --no-web-resources-cdn --web-content-hash
+      - name: Put the number of the pull request next to the build
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir preview
+          mv build/web preview/web
+          echo "$NUMBER" > preview/number
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview
+          path: preview
+          if-no-files-found: error
+          retention-days: 1
