@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Says whether the files given are written by hand (G-P3, G-T3). Generated
-# code, golden images and the traceability matrix are not: for those it
-# prints the command that writes them and fails. The edit hook of the agents
-# calls it (AC-H3), and so can a person:
+# code, the schemas and test databases that drift_dev exports, golden images
+# and the traceability matrix are not: for those it prints the command that
+# writes them and fails. The edit hook of the agents calls it (AC-H3), and so
+# can a person:
 #
 #   tool/editable.sh lib/app/routes.g.dart
 #
@@ -63,6 +64,12 @@ for path in "$@"; do
         ;;
       *.steps.dart)
         refuse 'Change the tables and run in its package: dart run drift_dev make-migrations'
+        ;;
+      */drift_schemas/*.json)
+        refuse 'Change the tables and run in its package: dart run drift_dev make-migrations'
+        ;;
+      */test/drift/*/generated/*.dart)
+        refuse 'Run in its package: dart run drift_dev schema generate --data-classes --companions drift_schemas/pokedex test/drift/pokedex/generated'
         ;;
       */lib/l10n/gen/*)
         refuse 'Change lib/l10n/arb/ and run: flutter gen-l10n'
