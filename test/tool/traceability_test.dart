@@ -550,6 +550,90 @@ void main() {
     });
   });
 
+  group('the matrices of two branches', () {
+    late Directory temp;
+
+    setUp(() {
+      temp = Directory.systemTemp.createTempSync('traceability_test');
+      addTearDown(() => temp.deleteSync(recursive: true));
+    });
+
+    String matrix({
+      Map<String, Set<String>> tests = const {},
+      Map<String, bool> manual = const {'AC-D1': false},
+    }) => trace(
+      criteria: definedIn(_acceptance),
+      rules: const [],
+      blocks: blocksIn(_plan.replaceFirst('| 1 h 10 min |', '| |')),
+      tests: tests,
+      manual: manual,
+    ).matrix;
+
+    /// What git makes of the matrix of two branches that leave [base].
+    ProcessResult merge(String base, String ours, String theirs) {
+      String file(String name, String content) =>
+          (File('${temp.path}/$name')..writeAsStringSync(content)).path;
+      return Process.runSync('git', [
+        ...['merge-file', '--stdout', file('ours', ours)],
+        ...[file('base', base), file('theirs', theirs)],
+      ]);
+    }
+
+    test('AC-H5 merge when each adds a test for a different criterion', () {
+      const one = {
+        'test/list/first_test.dart': {'AC-L1'},
+      };
+      const other = {
+        'test/list/second_test.dart': {'AC-L2'},
+      };
+
+      final merged = merge(matrix(), matrix(tests: one), matrix(tests: other));
+
+      expect(merged.exitCode, equals(0), reason: '${merged.stdout}');
+      expect(merged.stdout, equals(matrix(tests: {...one, ...other})));
+    });
+
+    test('AC-H5 merge when each adds a test for the same criterion in a '
+        'different block', () {
+      const one = {
+        _listTest: {'AC-L2'},
+      };
+      const other = {
+        _detailTest: {'AC-L2'},
+      };
+
+      final merged = merge(matrix(), matrix(tests: one), matrix(tests: other));
+
+      expect(merged.exitCode, equals(0), reason: '${merged.stdout}');
+      expect(merged.stdout, equals(matrix(tests: {...one, ...other})));
+    });
+
+    test('AC-H5 merge when one adds a test and the other does a manual '
+        'check', () {
+      const one = {
+        _listTest: {'AC-L1', 'AC-L2'},
+      };
+      const done = {'AC-D1': true};
+
+      final merged = merge(matrix(), matrix(tests: one), matrix(manual: done));
+
+      expect(merged.exitCode, equals(0), reason: '${merged.stdout}');
+      expect(merged.stdout, equals(matrix(tests: one, manual: done)));
+    });
+
+    test('AC-H5 write nothing above the criteria that depends on them', () {
+      String head(String matrix) => matrix.split('\n### ').first;
+      const tests = {
+        _listTest: {'AC-L1', 'AC-L2'},
+      };
+
+      expect(
+        head(matrix(tests: tests, manual: const {'AC-L1': true})),
+        equals(head(matrix())),
+      );
+    });
+  });
+
   group('isStrict', () {
     test('AC-H5 is off without options and on with --strict', () {
       expect(isStrict([]), isFalse);
