@@ -20,25 +20,61 @@ class PokemonDetailCubit extends Cubit<PokemonDetailState> {
   /// when the composition has it: its name and its sprite show from the
   /// first instant. Without it, on a direct link, they show when the detail
   /// arrives (AC-D7).
-  new({required int id, required this._repository, PokedexEntry? entry})
-    : super(PokemonDetailLoading(id: id, entry: entry));
+  new({
+    required int id,
+    required this._repository,
+    required this._connectionMonitor,
+    PokedexEntry? entry,
+  }) : super(PokemonDetailLoading(id: id, entry: entry));
 
   final PokemonRepository _repository;
+  final ConnectionMonitor _connectionMonitor;
   final _subscriptions = <StreamSubscription<void>>[];
 
   /// Starts listening to the saved detail and asks for it.
   ///
   /// It is called once. A detail that is saved shows with the first event
   /// of the stream, before its request ends (AC-D7, AC-O2).
+  ///
+  /// From here on, every time the connection comes back the detail is
+  /// ensured again, as with [retry] (AC-O10). What the system reports never
+  /// keeps a request from being made (AC-N4).
   Future<void> open() async {
-    _subscriptions.add(
-      _repository.watchPokemon(state.id).listen((detail) {
-        if (detail == null) return;
-        emit(
-          PokemonDetailLoaded(id: state.id, detail: detail, entry: state.entry),
-        );
-      }, onError: addError),
-    );
+    _subscriptions
+      ..add(
+        _repository.watchPokemon(state.id).listen((detail) {
+          if (detail == null) return;
+          emit(
+            PokemonDetailLoaded(
+              id: state.id,
+              detail: detail,
+              entry: state.entry,
+            ),
+          );
+        }, onError: addError),
+      )
+      ..add(
+        // The first report is the current status, and no report repeats the
+        // one before: a later `online` is the connection coming back.
+        _connectionMonitor
+            .watchStatus()
+            .skip(1)
+            .where((status) => status == ConnectionStatus.online)
+            .listen((_) => unawaited(retry()), onError: addError),
+      );
+    await _ensure();
+  }
+
+  /// Asks for the detail again (AC-D2, AC-D3, AC-O3).
+  ///
+  /// The state goes back to loading, unless the detail already shows: then
+  /// it stays, and the request only revalidates it when it is stale. It
+  /// does nothing while the detail is on its way.
+  Future<void> retry() async {
+    if (state is PokemonDetailLoading) return;
+    if (state is! PokemonDetailLoaded) {
+      emit(PokemonDetailLoading(id: state.id, entry: state.entry));
+    }
     await _ensure();
   }
 
