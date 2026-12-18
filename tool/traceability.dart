@@ -18,6 +18,11 @@
 // has a criterion without evidence. A block is closed when the plan has its
 // real time. In an open block, a criterion without evidence is pending.
 //
+// The matrix has one section per criterion and nothing that depends on more
+// than one: two branches that add tests for different criteria change
+// different sections, and git merges them into what this script would write.
+// The totals are only printed.
+//
 // An entry of the checklist is evidence even before somebody does the check:
 // some checks can only be done later. The matrix always shows those entries
 // as pending manual verification, next to the test if there is one. Before a
@@ -250,15 +255,14 @@ Trace trace({
         '$missing missing. Manual checks: $checked done, '
         '${awaiting.length} pending'
         '${awaiting.isEmpty ? '' : ': ${awaiting.join(', ')}'}',
-    matrix:
-        '''
+    matrix: '''
 # Matriz de trazabilidad
 
 Generada por `tool/traceability.dart`. No se edita a mano: `tool/check.sh` la regenera y falla si quedó desactualizada.
 
 Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los bloques del [plan](../specs/03-plan.md) que lo cubren. Para un bloque, la evidencia de un criterio es un test que lo nombra en su descripción (G-T2) y que vive donde el plan dice que viven los tests de ese bloque, o una fila en la [lista de verificación manual](manual-checklist.md). Un bloque se cierra cuando cada uno de sus criterios tiene una de las dos (AC-H5). Un test que nombra el criterio desde otro lugar se lista aparte y no es evidencia de sus bloques. Una fila manual cuenta desde que existe, pero mientras nadie haya hecho la comprobación el criterio sale como pendiente de verificación manual, tenga test o no.
 
-De $assignments asignaciones de un criterio a un bloque, $tested tienen test, $byHand solo comprobación manual, $pending están pendientes y a $missing les falta evidencia. ${_sentence(awaiting)}
+No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos ramas no podrían integrarse sin conflicto. Cada criterio tiene su sección, y una rama solo cambia las de los criterios que toca. Los totales los imprime `dart run tool/traceability.dart`.
 
 ${sections.join('\n')}''',
   );
@@ -282,15 +286,6 @@ String _missing(String id, Block block, List<String> naming) {
       ? need
       : '$need: named from another place by ${naming.join(', ')}';
 }
-
-/// How many criteria wait for their manual check, and which ones.
-String _sentence(List<String> awaiting) => switch (awaiting) {
-  [] => 'Ninguno espera su verificación manual.',
-  [final only] => '1 espera su verificación manual: $only.',
-  [...final first, final last] =>
-    '${awaiting.length} esperan su verificación manual: '
-        '${first.join(', ')} y $last.',
-};
 
 /// Crosses the specification, the plan and the tests of the repository at
 /// [root].
