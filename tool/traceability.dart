@@ -3,9 +3,12 @@
 // Crosses the criteria of `specs/01-acceptance.md` with the tests that name
 // them, with `docs/manual-checklist.md` and with the blocks of
 // `specs/03-plan.md`, and writes the matrix to `docs/traceability.md`.
-// `tool/check.sh` runs it after the tests:
+// Without options it writes the matrix:
 //
 //     dart run tool/traceability.dart
+//
+// `tool/check.sh` runs it after the tests with `--check`, which writes
+// nothing: it fails when the versioned matrix is not the one it would write.
 //
 // The evidence of a criterion is taken block by block. For a block, it is a
 // test that names the criterion and lives where the plan says that the tests
@@ -65,6 +68,9 @@ const checkedByHand = 'Verificado a mano';
 const testFunctions = ['test', 'testWidgets', 'goldenTest', 'blocTest'];
 
 const _checklist = 'docs/manual-checklist.md';
+const _outOfDate =
+    'docs/traceability.md is out of date. Regenerate it with "dart run '
+    'tool/traceability.dart", in the last commit of the branch';
 const _id = r'(?:AC|G)-[A-Z]+\d+';
 final _definition = RegExp('^\\| *($_id) *\\|', multiLine: true);
 final _manualRow = RegExp('^\\| *($_id) *\\|(.*)\$', multiLine: true);
@@ -426,19 +432,47 @@ Trace traceRepository(Directory root, {bool strict = false}) {
   );
 }
 
-/// Whether [arguments] ask for the strict mode.
+/// What [arguments] ask for: the strict mode, and to check the matrix
+/// instead of writing it.
 ///
 /// Any other option is an error: a typo before a release must not pass for
 /// a check that was run.
-bool isStrict(List<String> arguments) => switch (arguments) {
-  [] => false,
-  ['--strict'] => true,
-  _ => throw ArgumentError.value(
-    arguments.join(' '),
-    'arguments',
-    'usage: dart run tool/traceability.dart [--strict]',
-  ),
-};
+({bool strict, bool check}) optionsOf(List<String> arguments) {
+  const known = {'--strict', '--check'};
+  if (arguments.toSet().difference(known).isNotEmpty) {
+    throw ArgumentError.value(
+      arguments.join(' '),
+      'arguments',
+      'usage: dart run tool/traceability.dart [--strict] [--check]',
+    );
+  }
+  return (
+    strict: arguments.contains('--strict'),
+    check: arguments.contains('--check'),
+  );
+}
+
+/// Crosses the repository at [root] as [arguments] ask, reports on [output]
+/// and returns the exit code.
+///
+/// It writes the matrix, unless the arguments ask to check it: then it only
+/// compares the file with what it would write, so that a verification leaves
+/// the repository as it found it.
+int execute(Directory root, List<String> arguments, StringSink output) {
+  final options = optionsOf(arguments);
+  final result = traceRepository(root, strict: options.strict);
+  final matrix = File('${root.path}/docs/traceability.md');
+  final stale =
+      options.check &&
+      !(matrix.existsSync() && matrix.readAsStringSync() == result.matrix);
+  final failures = [...result.failures, if (stale) _outOfDate];
+  if (!options.check) matrix.writeAsStringSync(result.matrix);
+  output.writeln(result.summary);
+  for (final failure in failures) {
+    output.writeln('  FAIL $failure');
+  }
+  return failures.isEmpty ? 0 : 1;
+}
 
 /// The source of each test file, by its path from [root].
 ///
@@ -459,14 +493,5 @@ Map<String, String> _testSources(Directory root, YamlMap pubspec) {
 }
 
 void main(List<String> arguments) {
-  final result = traceRepository(
-    Directory.current,
-    strict: isStrict(arguments),
-  );
-  File('docs/traceability.md').writeAsStringSync(result.matrix);
-  stdout.writeln(result.summary);
-  for (final failure in result.failures) {
-    exitCode = 1;
-    stdout.writeln('  FAIL $failure');
-  }
+  exitCode = execute(Directory.current, arguments, stdout);
 }

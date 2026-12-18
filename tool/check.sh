@@ -13,6 +13,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 step() { printf '\n==> %s\n' "$1"; }
+# A step that failed without stopping the ones after it.
+later=''
 fail() { printf 'FAILED: %s\n' "$1" >&2; exit 1; }
 
 mode=${1:-}
@@ -139,12 +141,11 @@ step 'Coverage'
 dart run tool/coverage_gate.dart
 
 step 'Traceability'
-# AC-H5: every criterion of a closed block has a test or a manual entry, and
-# the versioned matrix is the one that the script writes.
-matrix=$(shasum docs/traceability.md 2>/dev/null || true)
-dart run tool/traceability.dart || fail 'traceability'
-[[ "$matrix" == "$(shasum docs/traceability.md)" ]] ||
-  fail 'docs/traceability.md was out of date. It is regenerated now: commit it.'
+# AC-H5: every closed block has evidence of each of its criteria, and the
+# versioned matrix is the one that the script would write. The step writes
+# nothing, and when it fails the steps after it still run: a matrix that is
+# regenerated in the last commit of a branch must not hide what follows.
+dart run tool/traceability.dart --check || later='traceability'
 
 step 'Agent instructions'
 # G-H1: AGENTS.md stays short, and CLAUDE.md only imports it, so that every
@@ -166,5 +167,7 @@ step 'Branch name'
 # branch from GITHUB_HEAD_REF.
 dart run tool/branch_name.dart "$(git branch --show-current)" \
   "${base#origin/}" || fail 'branch name'
+
+[[ -z "$later" ]] || fail "$later"
 
 printf '\nAll checks passed.\n'
