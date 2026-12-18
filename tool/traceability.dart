@@ -34,12 +34,18 @@ import 'dart:io';
 
 import 'package:yaml/yaml.dart';
 
-/// A block of the plan: the criteria it covers, the paths where its tests
+/// Where tests of a block live: a directory or a file, from the root of the
+/// repository. With `only`, just the tests declared with that function
+/// count, like `goldenTest` for a block that shares a directory with the
+/// widget tests of another.
+typedef Place = ({String path, String? only});
+
+/// A block of the plan: the criteria it covers, the places where its tests
 /// live and whether it is closed.
 typedef Block = ({
   String name,
   Set<String> criteria,
-  List<String> places,
+  List<Place> places,
   bool closed,
 });
 
@@ -50,12 +56,15 @@ typedef Trace = ({List<String> failures, String matrix, String summary});
 /// Any other value, like "Pendiente", is a check that nobody has done yet.
 const checkedByHand = 'Verificado a mano';
 
-const _tests = 'test|testWidgets|goldenTest|blocTest(?:<[^(]*>)?';
+/// The functions that declare a test.
+const testFunctions = ['test', 'testWidgets', 'goldenTest', 'blocTest'];
+
 const _id = r'(?:AC|G)-[A-Z]+\d+';
 final _definition = RegExp('^\\| *($_id) *\\|', multiLine: true);
 final _manualRow = RegExp('^\\| *($_id) *\\|(.*)\$', multiLine: true);
 final _blockRow = RegExp(r'^\| *\d+\. .*$', multiLine: true);
-final _place = RegExp('`([^`]+)`');
+final _place = RegExp(r'^`([^`]+)`(?: \(solo (\w+)\))?$');
+final _path = RegExp(r'^[\w.-]+(?:/[\w.-]+)*/?$');
 final _range = RegExp(r'\b(AC-[A-Z]+)(\d+) a \1(\d+)\b');
 final _cited = RegExp('\\b$_id\\b');
 final _commentLine = RegExp(r'^\s*//.*$', multiLine: true);
@@ -83,8 +92,11 @@ Map<String, bool> manualIn(String checklist) => {
 
 /// The blocks of [plan]: the table rows that start with a number.
 ///
-/// The column of tests holds, between backticks, the directories or files
-/// where the tests of the block live, from the root of the repository.
+/// The column of tests holds the places where the tests of the block live:
+/// directories or files between backticks, separated by commas. A place may
+/// be followed by `(solo goldenTest)`, or another test function, to count
+/// only the tests of that kind. Anything else in the column is an error: a
+/// time typed there would leave the block open without a word.
 List<Block> blocksIn(String plan) => [
   for (final match in _blockRow.allMatches(plan))
     if (match.group(0)!.split('|').map((cell) => cell.trim()).toList() case [
@@ -100,7 +112,7 @@ List<Block> blocksIn(String plan) => [
       (
         name: name,
         criteria: _criteriaOf(criteria),
-        places: [for (final place in _place.allMatches(tests)) place[1]!],
+        places: _placesOf(tests),
         closed: real.isNotEmpty,
       )
     else
@@ -110,6 +122,30 @@ List<Block> blocksIn(String plan) => [
         match.group(0),
       ),
 ];
+
+/// The places that the [cell] of the tests of a block names.
+List<Place> _placesOf(String cell) => [
+  if (cell.isNotEmpty)
+    for (final entry in cell.split(',').map((entry) => entry.trim()))
+      if (_place.firstMatch(entry) case final match?
+          when _path.hasMatch(match[1]!) &&
+              (match[2] == null || testFunctions.contains(match[2])))
+        (path: match[1]!, only: match[2])
+      else
+        throw FormatException(
+          'the tests of a block are paths from the root between backticks, '
+          'separated by commas, each one alone or followed by "(solo '
+          'goldenTest)" or another of ${testFunctions.join(', ')}',
+          entry,
+        ),
+];
+
+/// Whether [file] is in [place]: the same file, or under that directory.
+/// Whole segments count: `test/ma` is not the place of `test/main_test.dart`.
+bool _holds(Place place, String file) {
+  final path = place.path.replaceFirst(RegExp(r'/$'), '');
+  return file == path || file.startsWith('$path/');
+}
 
 /// The criteria that [cell] names. A range like `AC-H1 a AC-H8` counts as
 /// every criterion in between.
@@ -129,7 +165,11 @@ Set<String> _criteriaOf(String cell) {
 ///
 /// Only the description of a test counts as evidence: not the name of its
 /// group, not its body and not a comment.
-Set<String> citedIn(String source) => _namedBy(_tests, source);
+Set<String> citedIn(String source) => _namedBy(testFunctions.join('|'), source);
+
+/// The IDs that the tests of [source] declared with [function] name.
+Set<String> citedBy(String function, String source) =>
+    _namedBy(function, source);
 
 /// The IDs that the names of the groups of [source] mention.
 ///
@@ -145,7 +185,8 @@ Set<String> groupedIn(String source) => _namedBy('group', source);
 Set<String> _namedBy(String functions, String source) {
   final code = source.replaceAll(_commentLine, '');
   final ids = <String>{};
-  for (final call in RegExp('\\b(?:$functions)\\(').allMatches(code)) {
+  final calls = RegExp('\\b(?:$functions)(?:<[^(]*>)?\\(');
+  for (final call in calls.allMatches(code)) {
     for (
       var literal = _literal.matchAsPrefix(code, call.end);
       literal != null;
@@ -164,6 +205,10 @@ Set<String> _namedBy(String functions, String source) {
 /// criteria of the manual checklist, with whether each was checked. [rules]
 /// are the other IDs that a test may name.
 ///
+/// [byFunction] has, for a test function, the IDs that the tests declared
+/// with it name in each file: it is what a place for one kind of test reads.
+/// With [exists], the places of a closed block have to be in the repository.
+///
 /// With [strict], a manual check that nobody has done yet is a failure.
 Trace trace({
   required List<String> criteria,
@@ -172,6 +217,8 @@ Trace trace({
   required Map<String, Set<String>> tests,
   required Map<String, bool> manual,
   Map<String, Set<String>> groups = const {},
+  Map<String, Map<String, Set<String>>> byFunction = const {},
+  bool Function(String path)? exists,
   bool strict = false,
 }) {
   final files = {...tests.keys, ...groups.keys}.toList()..sort();
@@ -187,6 +234,10 @@ Trace trace({
     for (final block in blocks)
       for (final id in block.criteria.difference(known))
         unknown('the block "${block.name}" of the plan', id),
+    if (exists != null)
+      for (final block in blocks.where((block) => block.closed))
+        for (final place in block.places)
+          if (!exists(place.path)) _absent(block, place),
   ];
   final sections = <String>[];
   var assignments = 0;
@@ -207,7 +258,14 @@ Trace trace({
     final evidence = <String>{};
     final entries = <String>[];
     for (final block in covering) {
-      final own = naming.where((file) => block.places.any(file.startsWith));
+      final own = naming.where(
+        (file) => block.places.any(
+          (place) =>
+              _holds(place, file) &&
+              (place.only == null ||
+                  (byFunction[place.only]?[file]?.contains(id) ?? false)),
+        ),
+      );
       final String state;
       if (own.isNotEmpty) {
         state = ['con test', ...checks].join(' y ');
@@ -279,13 +337,20 @@ String _missing(String id, Block block, List<String> naming) {
   final need = block.places.isEmpty
       ? '$id needs an entry in docs/manual-checklist.md: its closed block '
             '"${block.name}" declares no place for tests'
-      : '$id needs a test under ${block.places.join(' or ')}, the place of '
-            'its closed block "${block.name}", or an entry in '
+      : '$id needs a test under ${block.places.map(_show).join(' or ')}, '
+            'the place of its closed block "${block.name}", or an entry in '
             'docs/manual-checklist.md';
   return naming.isEmpty
       ? need
       : '$need: named from another place by ${naming.join(', ')}';
 }
+
+String _absent(Block block, Place place) =>
+    'the closed block "${block.name}" of the plan names ${place.path}, '
+    'which does not exist';
+
+String _show(Place place) =>
+    place.only == null ? place.path : '${place.path} (only ${place.only})';
 
 /// Crosses the specification, the plan and the tests of the repository at
 /// [root].
@@ -299,6 +364,15 @@ Trace traceRepository(Directory root, {bool strict = false}) {
     manual: manualIn(read('docs/manual-checklist.md')),
     tests: sources.map((file, source) => MapEntry(file, citedIn(source))),
     groups: sources.map((file, source) => MapEntry(file, groupedIn(source))),
+    byFunction: {
+      for (final function in testFunctions)
+        function: sources.map(
+          (file, source) => MapEntry(file, citedBy(function, source)),
+        ),
+    },
+    exists: (path) =>
+        FileSystemEntity.typeSync('${root.path}/$path') !=
+        FileSystemEntityType.notFound,
     strict: strict,
   );
 }
