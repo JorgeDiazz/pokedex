@@ -34,10 +34,10 @@ Opción 3.
 |---|---|---|
 | Verificación única | `tool/check.sh` | Formato, análisis, lints, código generado desactualizado, tests, cobertura, trazabilidad, largo de `AGENTS.md`, mensajes de commit y nombre de la rama. Con `--quick` corre solo formato y análisis |
 | Test de arquitectura | `test/architecture/` | Imports y dependencias prohibidos (G-A1 a G-A7, G-U3, G-U4) |
-| Trazabilidad | `tool/traceability.dart` | Tests que nombran un criterio inexistente, y criterios sin test ni entrada en la lista manual (`docs/manual-checklist.md`) cuando ya se cerró el último bloque que los cubre. Hasta entonces salen como pendientes, y una entrada manual que nadie ha comprobado sale como pendiente de verificación manual. Un bloque está cerrado cuando el plan tiene su tiempo real. También falla si la lista manual o el plan nombran un criterio que no existe, o si un criterio no está en ningún bloque. Genera `docs/traceability.md`, y `tool/check.sh` falla si la versión guardada quedó desactualizada |
+| Trazabilidad | `tool/traceability.dart` | Tests que nombran un criterio inexistente, y criterios sin test ni entrada en la lista manual (`docs/manual-checklist.md`) cuando ya se cerró el último bloque que los cubre. Hasta entonces salen como pendientes, y una entrada manual que nadie ha comprobado sale como pendiente de verificación manual. Un bloque está cerrado cuando el plan tiene su tiempo real. También falla si la lista manual o el plan nombran un criterio que no existe, o si un criterio no está en ningún bloque. Genera `docs/traceability.md`, y `tool/check.sh` falla si la versión guardada quedó desactualizada. Con `--strict` falla además mientras quede una comprobación manual pendiente: un bloque puede cerrarse así, una versión no |
 | Hooks | `.claude/settings.json` y `.claude/hooks/` | Formatea cada archivo Dart editado. Impide editar a mano código generado, imágenes golden y la matriz de trazabilidad, y dice qué comando los regenera. Al cerrar un turno corre la verificación rápida y, si falla, se la devuelve al agente una sola vez |
-| Agente revisor | `.claude/agents/reviewer.md` | Compara cada bloque con criterios y reglas. No escribió el código que revisa y no lo modifica: siembra violaciones en un clon que crea `tool/review_copy.sh`, para ver si las verificaciones las detectan |
-| Revisión en CI | Flujo de GitHub | Un agente comenta cada pull request (AC-H8). Se omite si falta el secreto y nunca bloquea la integración |
+| Agente revisor | `.claude/agents/reviewer.md` | Compara cada bloque con criterios y reglas. No escribió el código que revisa y no lo modifica: siembra violaciones en un clon que crea `tool/review_copy.sh`, para ver si las verificaciones las detectan. El clon rechaza cualquier push |
+| Revisión en CI | Flujo de GitHub | Un agente comenta cada pull request (AC-H8). Se omite si falta el secreto y nunca bloquea la integración. Lee texto que el pull request controla, así que solo puede leer el repositorio y correr tres comandos de `gh pr`; el propio flujo dice lo que aun así queda posible |
 | Mutation testing | `tool/` | Tests que pasan aunque el código esté mal |
 
 ### Lo que enseñó el primer día
@@ -93,7 +93,7 @@ Al construir el harness, el 18 de diciembre de 2026, contra la documentación y 
 
 ## Por verificar
 
-- La revisión automática en CI no ha corrido todavía: hace falta un pull request y el secreto.
+- La revisión automática en CI solo ha corrido sin secreto: en el pull request #5 se omitió con su aviso y terminó en verde. Falta verla comentar, y comprobar ahí las restricciones del agente, que se probaron en una sesión local con las mismas reglas.
 
 ## Qué sacrificamos
 

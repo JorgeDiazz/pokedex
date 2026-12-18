@@ -42,7 +42,7 @@ flutter run                               # Android o iOS
 flutter run -d chrome                     # Web
 ```
 
-Hace falta Flutter 3.50.3, fijado en `.fvmrc`. Con FVM, `fvm exec tool/check.sh`. Para un test suelto mientras trabajas, usa `run_tests` del servidor MCP de Dart (`.mcp.json`). Antes de cada commit `feat:` o `fix:` y antes de subir la rama, `tool/check.sh` completo.
+Hace falta Flutter 3.50.3, fijado en `.fvmrc`, y `jq`, que usan los hooks y sus tests. Con FVM, `fvm exec tool/check.sh`. Para un test suelto mientras trabajas, usa `run_tests` del servidor MCP de Dart (`.mcp.json`). Antes de cada commit `feat:` o `fix:` y antes de subir la rama, `tool/check.sh` completo.
 
 ## Cuándo está terminado un bloque
 

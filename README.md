@@ -23,7 +23,7 @@ tool/check.sh           # formato, análisis, lints, código generado, tests, co
 tool/check.sh --quick   # solo formato y análisis
 ```
 
-Es el mismo comando que corre CI. Con FVM: `fvm exec tool/check.sh`. Los golden tests se comparan solo en macOS; en Linux y Windows se ejecuta todo lo demás.
+Es el mismo comando que corre CI. Con FVM: `fvm exec tool/check.sh`. Necesita `jq`, que leen los hooks de los agentes y sus tests. Los golden tests se comparan solo en macOS; en Linux y Windows se ejecuta todo lo demás.
 
 ## Documentación
 

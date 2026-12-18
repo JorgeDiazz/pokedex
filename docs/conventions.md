@@ -96,7 +96,7 @@ feat(data): read the id of a Pokémon from its URL
 
 ## Ramas y pull requests
 
-- **Nombre.** `tipo/descripcion_corta`: un tipo de commit y una descripción en snake_case de tres palabras como máximo, mejor una o dos. `chore/ai_harness`, `feat/web_offline`. `tool/check.sh` lo revisa (G-P10).
+- **Nombre.** `tipo/descripcion_corta`: un tipo de commit y una descripción en snake_case de tres palabras como máximo, mejor una o dos. `chore/ai_harness`, `feat/web_offline`. `tool/check.sh` lo revisa (G-P10), también en CI, donde toma el nombre de la rama del pull request. Las ramas de Dependabot están exentas.
 - **Una rama por bloque** del [plan](../specs/03-plan.md) y un pull request por rama. Si el bloque anterior no se ha integrado, la rama se apoya en la suya y el pull request lo dice.
 - **Pull request.** El título va en formato de commit, porque es el título del commit que lo integra, seguido de su número (G-P11). La descripción cita los criterios que cubre (AC-E13).
 - **Integración.** Nadie sube directo a `main`. Se integra sin aplastar los commits (G-P7). Una rama integrada no se borra mientras otro pull request se apoye en ella.
