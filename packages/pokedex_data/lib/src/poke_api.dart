@@ -42,6 +42,14 @@ final class RequestCancelled implements Exception {
 class PokeApiClient {
   /// Creates a client that sends its requests through `httpClient`.
   ///
+  /// `httpClient` must send every request to the network: the local database
+  /// is the only cache (decision 0003). PokéAPI lets a browser keep its
+  /// answers for 24 hours, so on the Web the app gives a client that
+  /// bypasses the HTTP cache of the browser. With the default one, a request
+  /// could be answered without leaving the device: a refresh would bring
+  /// nothing new, and would report that the network was reached while there
+  /// is none.
+  ///
   /// `decodeJson` turns the text of a response into JSON. A detail weighs up
   /// to 500 KB, so the app passes a function that decodes it away from the
   /// thread of the interface. Without one, it is decoded right here.
