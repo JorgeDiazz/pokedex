@@ -1,0 +1,98 @@
+name: Agent review
+
+# An agent comments each pull request (AC-H8). It is a second reader, not a
+# gate: what verifies the code is tool/check.sh in ci.yml, without any agent
+# (G-H3). This job never fails a pull request, and it does nothing until the
+# repository has the secret of the agent.
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+concurrency:
+  group: agent-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    name: Agent review
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # To comment. The agent cannot push: the contents are read-only.
+      pull-requests: write
+    env:
+      # GitHub gives no secrets to the pull requests of a fork or of
+      # Dependabot, so the review is skipped there too.
+      HAS_CREDENTIAL: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - name: Skip without the secret
+        if: env.HAS_CREDENTIAL != 'true'
+        run: echo "::notice::No agent review. It starts when the repository has the secret CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.HAS_CREDENTIAL == 'true'
+
+      - name: Review
+        id: review
+        if: env.HAS_CREDENTIAL == 'true'
+        # A review that fails or hangs must not turn the pull request red.
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # The token of the job, so the Claude GitHub App is not needed.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          # The hooks of the repository run tool/check.sh, which needs
+          # Flutter and would execute the code of the pull request next to
+          # the secrets. Here the agent only reads.
+          settings: '{"disableAllHooks": true}'
+          claude_args: |
+            --max-turns 40
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --disallowedTools "Edit,Write,NotebookEdit"
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            You review this pull request for the maintainers. You did not
+            write it. Its branch is checked out in the working directory.
+            You read and you comment, nothing else: do not edit files, do
+            not push, do not approve and do not request changes.
+
+            1. Read specs/01-acceptance.md, specs/02-guardrails.md and
+               docs/conventions.md. The description of the pull request says
+               which criteria it covers.
+            2. Read the whole diff with `gh pr diff` and the commit messages
+               with `gh pr view --json commits`.
+            3. Apply the "Lista de comprobación" of
+               .claude/agents/reviewer.md to everything that reading can
+               check. That file comes from the base branch; when the pull
+               request adds or changes it, its version is under .claude-pr/.
+               The project cannot run here, so skip the part that seeds
+               violations and say that you skipped it.
+            4. Look for: a criterion that the description claims and no code
+               or test covers; a test that names a criterion that it does
+               not exercise; code that breaks a rule of the guardrails; a
+               change that contradicts the specification without updating
+               it; personal data, keys or tokens.
+
+            Report only what you can point to with a file and a line, and do
+            not comment on what tool/check.sh already enforces, like the
+            format.
+
+            Use `mcp__github_inline_comment__create_inline_comment` for a
+            finding on a specific line. Finish with one summary posted with
+            `gh pr comment`: the verdict in one sentence, the findings from
+            the most to the least serious, and what you could not check.
+            When you find nothing, say so in that one comment.
+
+      - name: Report a review that did not finish
+        if: steps.review.outcome == 'failure'
+        run: echo "::warning::The agent review did not finish. It does not block the pull request. See the Review step."
