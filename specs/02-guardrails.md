@@ -37,6 +37,11 @@ Si un cambio contradice una regla o un [criterio de aceptación](01-acceptance.m
 | G-U3 | El corte de layout se define en un solo lugar y las pantallas lo leen de ahí | AC-R2, AC-R3 | Test de arquitectura: el número 840 aparece en un solo archivo |
 | G-U4 | Colores, tamaños de texto, espaciados y radios salen de los tokens de `app_ui` | 0001 | Test de arquitectura que busca colores y tamaños de texto literales fuera de `app_ui` |
 | G-U5 | Material se importa de `package:material_ui`. El import `package:flutter/material.dart` está obsoleto desde Flutter 3.47 y no se usa | [0007](../docs/decisions/0007-toolchain-and-testing.md) | El análisis trata los usos obsoletos como error |
+| G-U6 | Ninguna fila del listado usa desenfoque, máscaras, opacidad animada ni recortes animados | [0010](../docs/decisions/0010-motion.md) | Test de arquitectura que busca esos widgets en `view/`. Revisión de código |
+| G-U7 | Las duraciones y las curvas salen de los tokens de movimiento de `app_ui` | 0010, AC-M4 | Test de arquitectura que busca duraciones literales fuera de `app_ui` |
+| G-U8 | Una sola función de `app_ui` decide si el movimiento va reducido. Ninguna pantalla lee esas banderas del sistema por su cuenta | 0010, AC-M5 | Test de arquitectura sobre el uso de esas banderas |
+| G-U9 | No se usan la marca Pokémon, la Poké Ball, el aspecto de consola ni los íconos de tipo de los juegos | [0009](../docs/decisions/0009-visual-design.md) | Revisión de código |
+| G-U10 | En teléfono, un control con varias opciones ocupa el ancho disponible y reparte ese ancho entre ellas. Ningún control se dibuja más pequeño que su área táctil | AC-R8, [0009](../docs/decisions/0009-visual-design.md) | Test de guías de accesibilidad de Flutter en cada pantalla, estado y orientación. Test que recorre el tema y rechaza tamaños de texto por debajo del mínimo |
 
 ## Pruebas
 
@@ -49,6 +54,7 @@ Si un cambio contradice una regla o un [criterio de aceptación](01-acceptance.m
 | G-T5 | Los tests de widgets se escriben en el mismo bloque que la pantalla que prueban. Los golden se generan cuando la pantalla ya existe | 0007 | Revisión al cerrar cada bloque |
 | G-T6 | La cobertura no baja de 100 % en `pokedex_domain` y `pokedex_data` ni de 90 % en la app y `app_ui`, y ningún archivo queda por debajo de 80 % | AC-E11 | `tool/check.sh` falla por debajo del mínimo |
 | G-T7 | La prueba de punta a punta usa una API falsa incluida en el repositorio, nunca la real | AC-E10 | Revisión de código. La prueba pasa sin conexión |
+| G-T8 | Los golden y los tests de widgets corren con las animaciones apagadas, para capturar cada pantalla en reposo | 0010 | Configuración común de los tests |
 
 ## Proceso
 
@@ -57,12 +63,14 @@ Si un cambio contradice una regla o un [criterio de aceptación](01-acceptance.m
 | G-P1 | `tool/check.sh` corre formato, análisis, `bloc_lint`, código generado al día, tests de cada paquete, cobertura, trazabilidad y formato de los commits que aún no están en `main`. Con `--quick` corre solo formato y análisis. CI corre en macOS y ejecuta ese mismo archivo | AC-E3 | El flujo de CI solo llama a `tool/check.sh` |
 | G-P2 | Flutter queda fijado en 3.50.3 para el proyecto y para CI | 0007 | Archivo de versión del proyecto y configuración de CI |
 | G-P3 | El código generado se versiona y nunca se edita a mano | 0007, AC-R1 | `tool/check.sh` lo regenera y falla si aparece alguna diferencia. Un hook impide editarlo (AC-H3) |
-| G-P4 | Commits pequeños, en inglés, con Conventional Commits y sin líneas de coautoría. El cuerpo cita los criterios que toca | AC-E5, P-8 | `tool/check.sh` revisa los mensajes antes de subir, y CI otra vez. La configuración del proyecto desactiva la línea de coautoría que añade el agente |
+| G-P4 | Commits pequeños y en inglés. Título según Conventional Commits: `tipo(ámbito): descripción`, en imperativo y minúsculas, de 72 caracteres como máximo y sin punto final. Cuerpo: solo una lista con `*`, cada línea con un verbo en pasado (`Added`, `Fixed`, `Changed`, `Removed`, `Updated`, `Refactored`, `Migrated`, `Deprecated`) y los criterios que cubre entre paréntesis. Sin líneas de coautoría ni de atribución a herramientas | AC-E5, P-8, estándar de Jorge | `tool/check.sh` revisa cada mensaje antes de subir, y CI otra vez. La configuración del proyecto desactiva la línea de coautoría que añade el agente |
 | G-P5 | No se versionan carpetas `.planning/` ni transcripciones de sesiones de IA. Lo que se publica sobre el uso de IA son notas curadas en `ai/notes.md` | Privacidad | `.gitignore` |
 | G-P6 | Un error que un agente repite se convierte en una línea de `AGENTS.md`, en una regla de este archivo, en un hook o en un lint | Aprendizaje | Revisión al cerrar cada bloque de trabajo |
 | G-P7 | `main` recibe cambios solo por pull request con CI en verde, y los integra Jorge. Se integran sin aplastar los commits, para conservar el historial de test y código | AC-E13 | Un control en el equipo de desarrollo impide al agente subir a `main`. Revisión del historial |
 | G-P8 | El tiempo no es motivo para quitar o rebajar un criterio. Si algo no se construye, la razón escrita es técnica o de alcance | Decisión de Jorge | Revisión de la sección "Fuera de alcance" |
 | G-P9 | Toda decisión y todo cambio de rumbo queda escrito el mismo día: la decisión en `docs/decisions/` y el cambio, con su razón y quién lo decidió, en la [bitácora](../docs/journal.md) | Decisión de Jorge | Revisión al cerrar cada bloque de trabajo |
+| G-P10 | Las ramas se llaman `tipo/descripcion_corta`: el mismo tipo del commit, y una descripción en `snake_case` de tres palabras como máximo | P-8, estándar de Jorge | `tool/check.sh` revisa el nombre de la rama actual |
+| G-P11 | El commit que integra un pull request lleva como título el del pull request, en el mismo formato, seguido de su número | P-8 | Revisión del historial de `main` |
 
 ## Harness de IA
 

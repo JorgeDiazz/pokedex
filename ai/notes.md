@@ -31,6 +31,7 @@ El detalle está en la [decisión 0008](../docs/decisions/0008-ai-harness.md).
 - Que el tiempo no fuera motivo para recortar.
 - Que el harness de IA fuera un entregable con su propio bloque.
 - Documentar cada decisión el mismo día.
+- La dirección visual, eligiendo entre tres prototipos interactivos después de descartar un primer diseño demasiado sobrio.
 
 **Corregí**
 
@@ -42,6 +43,18 @@ El detalle está en la [decisión 0008](../docs/decisions/0008-ai-harness.md).
 | Recomendó escribir los modelos a mano por ser solo tres | Generación de código desde el inicio | Decisión 0007 |
 | Armó un presupuesto de ocho horas con lista de recortes | Plan de cuatro días sin recortes | Regla G-P8 |
 | Dejó el harness como una línea dentro del andamiaje | Bloque, decisión y criterios propios | Decisión 0008 |
+| Escribió los cuerpos de los commits como párrafos y nombró ramas con guiones | Le hice usar mi estándar de commits y ramas, y exigirlo en la verificación | Reglas G-P4, G-P10 y G-P11 |
+| Dibujó en el prototipo botones de 28 px con un área táctil invisible alrededor | Pedí tamaños reales de 48 px y que se midieran en teléfono | Criterio AC-R8 y regla G-U10 |
+| Puso una leyenda fija para la escala del radar que no se entendía | Pedí un botón de información que la explique al tocarlo | Criterio AC-D6 |
+| Diseñó una interfaz correcta pero sin impacto | Pedí que llamara la atención desde el primer minuto, con movimiento | Decisiones 0009 y 0010 |
+
+**Cómo se rehízo el diseño**
+
+Siete agentes revisaron el primer diseño en paralelo, cada uno con una especialidad: experiencia de uso, dirección de arte, movimiento, accesibilidad, viabilidad de efectos, recursos de diseño e inspiración visual. Con sus informes, tres agentes construyeron un prototipo interactivo cada uno, con datos reales y movimiento. Elegí usándolos, no leyendo descripciones.
+
+**Cómo se revisó el andamiaje**
+
+El primer bloque de código lo construyó un agente y lo revisó otro que no lo había escrito. El revisor sembró unas treinta violaciones en una copia para ver si las comprobaciones las detectaban. La mayoría sí; tres no: traducciones desactualizadas pasaban, la cobertura no veía un archivo sin tests y el reporte de errores quedaba mudo en release. También encontró un dato personal mío en el proyecto de iOS. Todo se corrigió antes de abrir el pull request.
 
 **Lo que encontró la revisión independiente**
 

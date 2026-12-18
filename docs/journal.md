@@ -94,6 +94,44 @@ Lo que comprobó la verificación de dependencias y rutas, hecha en un proyecto 
 | 52 | La variante de plataforma de los golden solo se escribe al actualizarlos | No se versiona, así que en un clon limpio la comparación fallaba | Agente | 0007, G-T3 |
 | 53 | El test de arquitectura clasifica cada dependencia de la app: compartida, o solo para `lib/app/` | Una lista de plugins prohibidos se queda vieja en cuanto alguien añade uno. Así, añadir una dependencia obliga a decidir dónde se puede importar | Agente, por confirmar con Jorge | G-A3 |
 
+## 17 de diciembre de 2026: nueva dirección visual
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 54 | Dirección visual Cartel: un afiche por Pokémon, con campo de color de sus tipos, número gigante y tipografía de exhibición | Es la que más llama la atención en los primeros segundos y la más barata de pintar en Flutter | Jorge, tras usar tres prototipos interactivos | [0009](decisions/0009-visual-design.md) |
+| 55 | Se descartan Aurora y Álbum como base, y se toma una pieza de cada una: el radar de estadísticas, y el vuelo de regreso con el contador de abiertos | Aurora impacta menos al contener el brillo; Álbum se lee menos sobria y su rejilla complica el giro | Jorge, con la recomendación del agente | 0009 |
+| 56 | Las estadísticas van en barras por defecto, con un radar como segunda vista. La escala del radar se explica desde un botón de información | Jorge probó el radar en el prototipo: lo quiso como alternativa, no como vista principal. Una leyenda fija no se entendía, así que pidió un botón que la explicara al tocarlo | Jorge | AC-D6, [0009](decisions/0009-visual-design.md) |
+| 57 | El listado es neutro y las filas se colorean al abrir su detalle | El listado no conoce los tipos sin pedir cada detalle. La marca además dice qué se puede abrir sin conexión | Agente revisor de experiencia de uso | AC-L15 |
+| 58 | Movimiento propio con lo que trae Flutter, sin paquetes de animación, bajo reglas escritas | Los paquetes habituales están sin mantener o piden archivos aparte, y el framework ya trae resortes | Agentes de movimiento y de viabilidad, contra el código de Flutter 3.50.3 | [0010](decisions/0010-motion.md) |
+| 59 | Sin desenfoque ni opacidad por fila, y el color ambiente sale del tipo, no de la imagen | Es lo que mantiene fluida la app en Android de gama baja y en Web | Agente de viabilidad | 0010, G-U6 |
+| 60 | Cuatro fallos de accesibilidad del primer diseño pasan a ser criterios: texto al 200 %, botón de actualizar en móvil, foco en dos paneles y anuncios a lectores de pantalla | Los midió el agente de accesibilidad sobre el lienzo | Agente de accesibilidad | AC-R8, AC-L14, AC-R5, AC-R9 |
+
+## 17 de diciembre de 2026: tamaños táctiles
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 63 | Todo control mide y se ve de al menos 48 por 48 px, y ningún texto baja de 12 px. En teléfono, un control con varias opciones ocupa el ancho completo | En el prototipo, los botones de barras y radar medían 28 px de alto con un área invisible alrededor, y varios rótulos estaban a 11 px o menos. Jorge lo notó al usarlo | Jorge | AC-R8, G-U10 |
+
+## 17 de diciembre de 2026: formato de commits y ramas
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 61 | Los commits y las ramas siguen el estándar que Jorge usa en todos sus proyectos: título según Conventional Commits, cuerpo en lista con verbos en pasado, ramas en `snake_case` | Los títulos ya cumplían; los cuerpos eran párrafos y tres ramas del plan usaban guiones. El agente no había consultado ese estándar antes del primer commit | Jorge lo pidió; el agente lo corrigió | G-P4, G-P10, G-P11 |
+| 62 | La rama del andamiaje se reescribe antes de integrarla, y `tool/check.sh` rechaza un mensaje que no cumpla | Un estándar que no se comprueba se pierde con el primer descuido | Agente | [0007](decisions/0007-toolchain-and-testing.md) |
+
+## 17 de diciembre de 2026: correcciones del andamiaje
+
+Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una copia. Esto cambió antes de abrir el pull request:
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 64 | El punto único de errores escribe en la consola en todos los modos de compilación, y la app corre dentro de una zona protegida | El registro que usaba no hace nada en release ni en Web, y en Web los errores asíncronos no llegaban al manejador de la plataforma | Revisión independiente | AC-N5 |
+| 65 | La cobertura falla si un archivo de `lib/` no aparece en el reporte, y descubre los paquetes desde el workspace | Un archivo que ningún test carga era invisible y pasaba con 100 % | Revisión independiente | G-T6, [0007](decisions/0007-toolchain-and-testing.md) |
+| 66 | La verificación guarda el estado del código generado antes de correr cualquier otro comando | Instalar dependencias regeneraba las traducciones y ocultaba que estaban desactualizadas | Revisión independiente | G-P3 |
+| 67 | Se eliminó un test que solo ejercitaba su propio doble, y cada test cita solo los criterios que ejercita | Un test que no puede fallar y una cita falsa engañarían a la trazabilidad | Revisión independiente | G-T2, AC-H5 |
+| 68 | URLs sin `#` en Web | Lo pedía la decisión de navegación y faltaba en el andamiaje | Revisión independiente | [0006](decisions/0006-navigation-and-layout.md) |
+| 69 | Un identificador personal de Apple, que el proyecto de iOS traía por defecto, se quitó de toda la historia de la rama antes de integrarla | El repositorio es público | Revisión independiente | Historial de la rama |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

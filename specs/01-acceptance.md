@@ -24,7 +24,8 @@ Datos de referencia verificados contra la API el 17 de diciembre de 2026: 1.351 
 | AC-L11 | Cuando la API indica que no hay más páginas, no se piden más y el pie indica el fin de la lista | B-1.3 | Importante |
 | AC-L12 | Si la primera página no llena el alto de la pantalla, se siguen pidiendo páginas hasta llenarlo o hasta el fin de la lista | B-5.1 | Importante |
 | AC-L13 | Si una imagen no existe o falla, el ítem muestra una imagen de relleno y el resto del ítem sigue funcionando | E-4 | Importante |
-| AC-L14 | **Actualizar.** Deslizar hacia abajo en móvil, o el botón de actualizar en Web y escritorio, vuelve a pedir la primera página y marca como vencidas las demás páginas guardadas. El listado vuelve al inicio con una página a la vista; las demás se revalidan al llegar a ellas | P-4 | Importante |
+| AC-L14 | **Actualizar.** El botón de actualizar, presente en todas las plataformas, y el gesto de deslizar hacia abajo en móvil vuelven a pedir la primera página y marcan como vencidas las demás páginas guardadas. El listado vuelve al inicio con una página a la vista; las demás se revalidan al llegar a ellas | P-4 | Importante |
+| AC-L15 | Las filas cuyo detalle ya está guardado se marcan con el color de su tipo y con una señal que no depende del color, y el encabezado dice cuántos se han abierto. La marca sale de la base local, sin ninguna petición (AC-L4) | E-1, B-3 | Importante |
 
 ## Detalle
 
@@ -35,6 +36,8 @@ Datos de referencia verificados contra la API el 17 de diciembre de 2026: 1.351 
 | AC-D3 | Un id que no existe (la API responde 404) muestra un estado "no encontrado" con un enlace al listado, distinto del error genérico | E-4 | Importante |
 | AC-D4 | Cada detalle tiene su propia URL, `/pokemon/{id}`. Abrirla directamente o recargarla muestra ese detalle sin pasar antes por el listado | P-5 | Importante |
 | AC-D5 | En el navegador, atrás y adelante recorren los Pokémon visitados. En Android, atrás desde un detalle vuelve al listado; con dos paneles, quita la selección | P-5 | Importante |
+| AC-D6 | Las seis estadísticas se muestran en barras, con cada valor escrito y con su total. Un interruptor las cambia a un radar de seis ejes. Un botón de información explica la escala del radar y, mientras está abierto, la marca sobre sus líneas; se cierra al tocar fuera o con Esc | E-1 | Importante |
+| AC-D7 | El arte oficial ocupa cerca de la mitad del detalle. El número y el nombre se muestran desde el primer instante, aunque el resto esté cargando | E-1 | Importante |
 
 ## Sin conexión y caché
 
@@ -66,12 +69,13 @@ Datos de referencia verificados contra la API el 17 de diciembre de 2026: 1.351 
 |---|---|---|---|
 | AC-R1 | La app corre en Android, iOS y Chrome con `flutter run`, sin banderas ni variables de entorno. El código generado está versionado, así que no hay pasos de generación antes de correr | B-5, D-2 | Obligatorio |
 | AC-R2 | Con menos de 840 px de ancho, el listado ocupa toda la pantalla y el detalle se abre como pantalla aparte | B-5.1 | Obligatorio |
-| AC-R3 | Con 840 px de ancho o más, el listado queda a la izquierda y el detalle seleccionado a la derecha, en la misma pantalla. Sin selección, el panel derecho invita a elegir un Pokémon | B-5.1 | Obligatorio |
+| AC-R3 | Con 840 px de ancho o más, el listado queda a la izquierda y el detalle seleccionado a la derecha, en la misma pantalla. Sin selección, el panel derecho es una portada que invita a elegir un Pokémon y muestra los atajos de teclado | B-5.1 | Obligatorio |
 | AC-R4 | Girar el dispositivo o cambiar el ancho de la ventana no produce desbordes, conserva los ítems cargados y el Pokémon seleccionado, y deja a la vista el mismo primer ítem que se estaba viendo | B-5.2 | Obligatorio |
-| AC-R5 | En Web y escritorio se puede recorrer el listado y abrir un detalle solo con el teclado (Tab y Enter), con el foco siempre visible | P-5 | Importante |
+| AC-R5 | En Web y escritorio se puede recorrer el listado y abrir un detalle solo con el teclado (Tab y Enter), con el foco siempre visible. Enter lleva el foco al detalle y Esc lo devuelve al listado | P-5 | Importante |
 | AC-R6 | En Web y escritorio los ítems reaccionan al pasar el puntero, el cursor cambia sobre lo que se puede pulsar y la barra de desplazamiento es visible | P-5 | Importante |
 | AC-R7 | El título de la pestaña del navegador refleja la pantalla: "Pokédex" o el nombre del Pokémon | P-5 | Importante |
-| AC-R8 | Los elementos pulsables miden al menos 48 px, cada ítem expone nombre y número a los lectores de pantalla, el contraste del texto cumple el nivel AA y la interfaz no se desborda con el texto del sistema al 200 % | E-1 | Importante |
+| AC-R8 | Los elementos pulsables miden al menos 48 por 48 px en todos los tamaños y orientaciones, y se ven de ese tamaño: no hay botones pequeños con un área invisible alrededor. Ningún texto baja de 12 px, ni de 11 en el modo compacto horizontal. Cada ítem expone nombre y número a los lectores de pantalla, el contraste del texto cumple el nivel AA y la interfaz no se desborda con el texto del sistema al 200 %: a partir de 150 % el número pasa encima del nombre y, si el nombre no cabe, se usa un solo panel | E-1 | Importante |
+| AC-R9 | Los estados de error, vacío y sin conexión, y el regreso de la conexión, se anuncian a los lectores de pantalla | E-1 | Importante |
 
 ## Apariencia
 
@@ -79,6 +83,22 @@ Datos de referencia verificados contra la API el 17 de diciembre de 2026: 1.351 
 |---|---|---|---|
 | AC-U1 | La app tiene tema claro y tema oscuro y sigue el del sistema | E-1 | Importante |
 | AC-U2 | La app tiene nombre e ícono propios en Android, iOS y Web, incluidos el ícono de la pestaña y el manifiesto web, y una pantalla de arranque coherente con el tema | E-1, B-5 | Importante |
+| AC-U3 | Cada estado de error, vacío, sin conexión y no encontrado tiene un motivo visual propio, además del texto que dice qué pasó y qué hacer | E-1 | Importante |
+| AC-U4 | El único color de la interfaz es el del tipo. El texto sobre un color de tipo usa el color de texto de ese tipo y cumple contraste de 4,5 a 1 en los 18 tipos, en claro y en oscuro | E-1 | Importante |
+
+## Movimiento
+
+Detalle en la [decisión 0010](../docs/decisions/0010-motion.md).
+
+| ID | Criterio | Origen | Prioridad |
+|---|---|---|---|
+| AC-M1 | Abrir un detalle conserva la continuidad: el sprite de la fila vuela hasta el lugar del arte y el arte oficial aparece encima. En una columna, al volver vuela de regreso | E-1 | Importante |
+| AC-M2 | Al cargar un detalle, el color de sus tipos inunda el campo desde el punto tocado, y las estadísticas se dibujan mientras sus números cuentan hasta el valor | E-1 | Importante |
+| AC-M3 | Las filas del primer pantallazo entran escalonadas. Las que aparecen al desplazar o al paginar no hacen esperar: lo que ya estaba a la vista no se vuelve a animar | E-1 | Importante |
+| AC-M4 | Toda duración y toda curva salen de los tokens de movimiento. Ninguna secuencia dura más de 900 ms ni se repite, salvo los indicadores de carga. Toda animación se puede interrumpir y ninguna retrasa la respuesta a un toque | E-1 | Importante |
+| AC-M5 | Con el movimiento reducido del sistema, en Android, iOS y Web, cada momento se reemplaza por un fundido de 150 ms o aparece en reposo: sin vuelo, inundación, escalonado ni resortes | E-1 | Importante |
+| AC-M6 | En modo profile, al recorrer tres páginas, abrir y cerrar un detalle cinco veces y cambiar la selección diez veces, construir y pintar tardan 8 ms o menos en el percentil 90 y no se pierde ningún cuadro durante el vuelo. Medido en un Android de gama baja y en Chrome | E-1 | Importante |
+| AC-M7 | En móvil hay respuesta háptica al tocar una fila, al armar el gesto de actualizar y cuando un reintento falla | E-1 | Importante |
 
 ## Idioma
 
@@ -124,7 +144,7 @@ Lo que el repositorio trae para que un agente trabaje bien en él y para que su 
 | AC-H1 | `AGENTS.md` en la raíz, corto y escrito a mano, dice qué es el proyecto, dónde está la especificación, qué comandos usar y cuándo algo está terminado. `CLAUDE.md` lo importa. Cualquier agente arranca con el mismo contexto | Propio | Importante |
 | AC-H2 | El repositorio trae skills para las tareas que se repiten: añadir un criterio con su test, añadir un modelo de API, cambiar el esquema de la base, actualizar los golden y cerrar un bloque de trabajo | Propio | Importante |
 | AC-H3 | Hooks del repositorio: tras editar un archivo Dart se formatea; los archivos generados y las imágenes golden no se pueden editar a mano; al cerrar un turno corre la verificación rápida, que es formato y análisis, y si falla el agente la recibe una vez para corregirla | Propio | Importante |
-| AC-H4 | Un agente revisor definido en el repositorio revisa cada bloque contra los criterios y las reglas, sin haber escrito el código | Propio | Importante |
+| AC-H4 | Un agente revisor definido en el repositorio revisa cada bloque contra los criterios y las reglas, sin haber escrito el código. Además de leer, siembra violaciones en una copia para comprobar que cada verificación falla cuando debe | Propio | Importante |
 | AC-H5 | Un script cruza los criterios de este archivo con los tests que los nombran. Falla si un test nombra un criterio que no existe, o si un criterio de un bloque ya cerrado no tiene test ni figura en la lista de verificación manual. Los criterios de bloques abiertos salen como pendientes. Genera la matriz de trazabilidad | Propio | Importante |
 | AC-H6 | El servidor MCP oficial de Dart y Flutter está configurado en el repositorio | Propio | Importante |
 | AC-H7 | `ai/notes.md` cuenta qué se delegó a agentes, qué se decidió a mano y qué se les corrigió. No se publican transcripciones | Propio | Importante |
