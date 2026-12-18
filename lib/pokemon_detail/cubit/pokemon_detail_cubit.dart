@@ -12,6 +12,10 @@ part 'pokemon_detail_state.dart';
 /// soon as the stream of the repository delivers it, and a failure only
 /// while there is no detail to show: what is saved stays when a later
 /// request fails (AC-O6).
+///
+/// It owns one cancellation signal, hands it to every request and cancels
+/// it when it closes, so that leaving the detail abandons the request that
+/// is on its way (AC-N1).
 class PokemonDetailCubit extends Cubit<PokemonDetailState> {
   /// Creates the Cubit of the detail of the Pokémon [id]. It does nothing
   /// until [open].
@@ -29,6 +33,7 @@ class PokemonDetailCubit extends Cubit<PokemonDetailState> {
 
   final PokemonRepository _repository;
   final ConnectionMonitor _connectionMonitor;
+  final _cancellation = CancellationSignal();
   final _subscriptions = <StreamSubscription<void>>[];
 
   /// Starts listening to the saved detail and asks for it.
@@ -85,7 +90,7 @@ class PokemonDetailCubit extends Cubit<PokemonDetailState> {
   /// the screen is never left waiting.
   Future<void> _ensure() async {
     try {
-      await _repository.ensurePokemon(state.id);
+      await _repository.ensurePokemon(state.id, cancellation: _cancellation);
     } on PokedexFailure catch (failure) {
       _fail(failure);
     } on Object catch (error, stackTrace) {
@@ -107,6 +112,7 @@ class PokemonDetailCubit extends Cubit<PokemonDetailState> {
 
   @override
   Future<void> close() async {
+    _cancellation.cancel();
     await Future.wait([
       for (final subscription in _subscriptions) subscription.cancel(),
     ]);
