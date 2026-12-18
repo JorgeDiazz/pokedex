@@ -177,7 +177,9 @@ void main() {
       Map<String, bool> manual = const {},
       String plan = _plan,
       List<String> rules = const ['G-A1'],
+      bool strict = false,
     }) => trace(
+      strict: strict,
       criteria: definedIn(_acceptance),
       rules: rules,
       blocks: blocksIn(plan),
@@ -361,6 +363,32 @@ void main() {
       );
     });
 
+    test('AC-H5 the strict mode fails while a manual check is pending', () {
+      final failures = run(
+        tests: covered,
+        manual: {'AC-L1': false, 'AC-L2': true, 'AC-D1': false},
+        strict: true,
+      ).failures;
+
+      expect(
+        failures,
+        equals([
+          'AC-L1 awaits its manual check in docs/manual-checklist.md',
+          'AC-D1 awaits its manual check in docs/manual-checklist.md',
+        ]),
+      );
+    });
+
+    test('AC-H5 the strict mode passes once every manual check is done', () {
+      final failures = run(
+        tests: covered,
+        manual: {'AC-L1': true, 'AC-D1': true},
+        strict: true,
+      ).failures;
+
+      expect(failures, isEmpty);
+    });
+
     test('AC-H5 lists the manual checks that are pending above the table', () {
       final matrix = run(
         tests: covered,
@@ -438,6 +466,18 @@ void main() {
     });
   });
 
+  group('isStrict', () {
+    test('AC-H5 is off without options and on with --strict', () {
+      expect(isStrict([]), isFalse);
+      expect(isStrict(['--strict']), isTrue);
+    });
+
+    test('AC-H5 rejects an option that it does not know', () {
+      expect(() => isStrict(['--stict']), throwsArgumentError);
+      expect(() => isStrict(['--strict', 'more']), throwsArgumentError);
+    });
+  });
+
   group('traceRepository', () {
     late Directory root;
 
@@ -472,6 +512,10 @@ void main() {
       final result = traceRepository(root);
 
       expect(result.failures, isEmpty);
+      expect(
+        traceRepository(root, strict: true).failures,
+        equals(['AC-D1 awaits its manual check in docs/manual-checklist.md']),
+      );
       expect(
         result.summary,
         equals(
