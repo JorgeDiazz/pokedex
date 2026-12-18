@@ -19,6 +19,11 @@ copy=$(mktemp -d)/copy
 git clone --quiet "$source" "$copy"
 cd "$copy"
 
+# Cloning a detached HEAD that sits on the tip of a branch checks out that
+# branch. The copy stays detached like its source, which is what CI has.
+[[ -n "$(git -C "$source" branch --show-current)" ]] ||
+  git checkout --quiet --detach
+
 # A clone takes the branches of its source for remote ones. The checks need
 # the real remote: they compare the branch with origin's default branch.
 default=$(git -C "$source" symbolic-ref --quiet --short \
