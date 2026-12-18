@@ -5,11 +5,21 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Runs the hook script [name] the way Claude Code does: with the event as
 /// JSON on its standard input.
+///
+/// With [path], the script only finds the programs of that directory, and
+/// it starts in [workingDirectory].
 Future<({int exitCode, String stderr})> _run(
   String name,
-  Map<String, Object?> event,
-) async {
-  final process = await Process.start('.claude/hooks/$name.sh', []);
+  Map<String, Object?> event, {
+  String? path,
+  String? workingDirectory,
+}) async {
+  final process = await Process.start(
+    File('.claude/hooks/$name.sh').absolute.path,
+    [],
+    environment: {'PATH': ?path},
+    workingDirectory: workingDirectory,
+  );
   process.stdin.write(jsonEncode(event));
   await process.stdin.close();
   final [_, stderr] = await Future.wait([
@@ -179,6 +189,7 @@ void main() {
           'tool/check.sh',
           '#!/usr/bin/env bash\n'
               'echo "\$@" > "\$(dirname "\$0")/../ran"\n'
+              'echo "==> Format"\n'
               'echo "Changed lib/a.dart"\n'
               'exit $exitCode\n',
         );
@@ -209,8 +220,45 @@ void main() {
         final result = await _run('stop_check', stop(continuing: false));
 
         expect(result.exitCode, equals(2));
-        expect(result.stderr, contains('tool/check.sh --quick failed'));
+        expect(
+          result.stderr,
+          contains('tool/check.sh --quick failed at "Format"'),
+        );
         expect(result.stderr, contains('Changed lib/a.dart'));
+      });
+
+      test('AC-H3 says that a red test commit is the accepted case', () async {
+        fakeRepository(exitCode: 1);
+
+        final result = await _run('stop_check', stop(continuing: false));
+
+        expect(result.stderr, isNot(contains('Fix it before you stop')));
+        expect(
+          result.stderr,
+          contains(
+            'a "test:" commit that is red on purpose and waits for the '
+            'commit that makes it pass',
+          ),
+        );
+      });
+
+      test('AC-H3 lets the agent stop when jq is not installed', () async {
+        fakeRepository(exitCode: 1);
+        final bin = Directory('${temp.path}/bin')..createSync();
+        for (final tool in ['bash', 'cat', 'dirname', 'git', 'grep', 'tail']) {
+          final found = Process.runSync('which', [tool]).stdout as String;
+          Link('${bin.path}/$tool').createSync(found.trim());
+        }
+
+        final result = await _run(
+          'stop_check',
+          stop(continuing: true),
+          path: bin.path,
+          workingDirectory: temp.path,
+        );
+
+        expect(result.exitCode, equals(0));
+        expect(ran().existsSync(), isFalse);
       });
 
       test('AC-H3 lets the agent stop on the second pass', () async {
