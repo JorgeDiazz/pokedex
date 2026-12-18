@@ -182,6 +182,75 @@ void main() {
           ConnectionStatus.online,
         ],
       );
+
+      blocTest<ConnectionCubit, ConnectionStatus>(
+        'AC-O1 shows the notice for a failure whose request began after the '
+        'network came back',
+        build: buildCubit,
+        act: (_) {
+          monitor.statuses.add(ConnectionStatus.offline);
+          wait();
+          monitor.statuses.add(ConnectionStatus.online);
+          wait();
+          report(NetworkOutcome.noConnection);
+        },
+        expect: () => const [
+          ConnectionStatus.offline,
+          ConnectionStatus.online,
+          ConnectionStatus.offline,
+        ],
+      );
+
+      blocTest<ConnectionCubit, ConnectionStatus>(
+        'AC-O1 counts a failure whose request began at the moment the '
+        'network came back',
+        build: buildCubit,
+        act: (_) {
+          monitor.statuses.add(ConnectionStatus.offline);
+          wait();
+          monitor.statuses.add(ConnectionStatus.online);
+          report(NetworkOutcome.noConnection);
+        },
+        expect: () => const [
+          ConnectionStatus.offline,
+          ConnectionStatus.online,
+          ConnectionStatus.offline,
+        ],
+      );
+
+      blocTest<ConnectionCubit, ConnectionStatus>(
+        'AC-O1 counts a failure that began before the first report of a '
+        'network, which is not the network coming back',
+        build: buildCubit,
+        act: (_) {
+          final began = now;
+          wait();
+          monitor.statuses.add(ConnectionStatus.online);
+          wait();
+          report(NetworkOutcome.noConnection, startedAt: began);
+        },
+        expect: () => const [ConnectionStatus.offline],
+      );
+
+      blocTest<ConnectionCubit, ConnectionStatus>(
+        'AC-N4 a response counts whenever its request began',
+        build: buildCubit,
+        act: (_) {
+          monitor.statuses.add(ConnectionStatus.offline);
+          final began = now;
+          wait();
+          monitor.statuses.add(ConnectionStatus.online);
+          wait();
+          report(NetworkOutcome.noConnection);
+          report(NetworkOutcome.reached, startedAt: began);
+        },
+        expect: () => const [
+          ConnectionStatus.offline,
+          ConnectionStatus.online,
+          ConnectionStatus.offline,
+          ConnectionStatus.online,
+        ],
+      );
     });
 
     group('errors', () {
