@@ -65,9 +65,12 @@ class PokedexCubit extends Cubit<PokedexState> {
             .watchStatus()
             .skip(1)
             .where((status) => status == ConnectionStatus.online)
-            .listen((_) => unawaited(_ensureFrom(0)), onError: addError),
+            .listen(
+              (_) => unawaited(_ask(() => _ensurePages(from: 0))),
+              onError: addError,
+            ),
       );
-    await _ensureFrom(0, pageCount: 1);
+    await _ask(() => _ensurePages(from: 0), pageCount: 1);
   }
 
   /// Asks for the page after the last one asked for (AC-L8).
@@ -88,12 +91,22 @@ class PokedexCubit extends Cubit<PokedexState> {
         state.entries.length < state.pageCount * pokedexPageSize) {
       return;
     }
-    await _ensureFrom(state.pageCount, pageCount: state.pageCount + 1);
+    final next = state.pageCount;
+    await _ask(() => _ensurePages(from: next), pageCount: next + 1);
   }
 
   /// Asks again for the last page asked for, which is the one that failed
   /// (AC-L6, AC-L10).
-  Future<void> retry() => _ensureFrom(state.pageCount - 1);
+  ///
+  /// In the empty state it asks for the first page whatever its age, as a
+  /// refresh does, so that the button of that state always makes a request
+  /// (AC-L7). It does nothing before [open].
+  Future<void> retry() async {
+    if (state.pageCount == 0) return;
+    await (state.status == PokedexStatus.empty
+        ? _ask(_repository.refresh, pageCount: 1)
+        : _ask(() => _ensurePages(from: state.pageCount - 1)));
+  }
 
   /// Asks for the first page again, whatever its age, and goes back to one
   /// page asked for (AC-L14).
@@ -118,13 +131,13 @@ class PokedexCubit extends Cubit<PokedexState> {
     );
   }
 
-  /// Ensures the pages from [first] to the last one asked for, in order,
-  /// after taking the pages asked for to [pageCount] when it is given.
+  /// Runs [request], which asks for pages, and shows how it ended, after
+  /// taking the pages asked for to [pageCount] when it is given.
   ///
-  /// This is the only place that asks for a page, and it does nothing
-  /// while another request is on its way: the repository does not join two
+  /// Every request of a page goes through here, and it does nothing while
+  /// another request is on its way: the repository does not join two
   /// requests for the same page (AC-L9).
-  Future<void> _ensureFrom(int first, {int? pageCount}) async {
+  Future<void> _ask(Future<void> Function() request, {int? pageCount}) async {
     if (_isBusy) return;
     _show(
       state.copyWith(
@@ -133,13 +146,16 @@ class PokedexCubit extends Cubit<PokedexState> {
         pageFailure: () => null,
       ),
     );
-    final failure = await _failureOf(() async {
-      for (var page = first; page < state.pageCount; page++) {
-        await _repository.ensurePage(page);
-      }
-    });
+    final failure = await _failureOf(request);
     if (isClosed) return;
     _show(state.copyWith(isLoadingPage: false, pageFailure: () => failure));
+  }
+
+  /// Ensures the pages asked for, in order, from the page [from] on.
+  Future<void> _ensurePages({required int from}) async {
+    for (var page = from; page < state.pageCount; page++) {
+      await _repository.ensurePage(page);
+    }
   }
 
   /// Why [request] failed, or `null` when it did not.
