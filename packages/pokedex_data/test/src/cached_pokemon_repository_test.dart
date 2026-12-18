@@ -45,6 +45,10 @@ class _FakePokeApi implements PokeApiClient {
   /// How many bytes every image has.
   int imageSize = 4;
 
+  /// The id of the Pokémon that every detail is about, when it is not the
+  /// one that was asked for.
+  int? answeredId;
+
   /// What every request fails with, once it is no longer in flight.
   Exception? failure;
 
@@ -134,7 +138,7 @@ class _FakePokeApi implements PokeApiClient {
   }) async {
     if (cancellation?.isCancelled ?? false) throw const RequestCancelled();
     await _answer('pokemon/$id', cancellation);
-    return pokemon(id);
+    return pokemon(answeredId ?? id);
   }
 
   @override
@@ -769,6 +773,38 @@ void main() {
 
         expect(await database.detailSavedAt(25), isNull);
         expect(outcomes, equals([NetworkOutcome.reached]));
+      });
+
+      test('AC-N2 throws an $UnexpectedResponse for a detail that is about '
+          'another Pokémon, and saves it for neither', () async {
+        api.answeredId = 1;
+
+        await expectLater(
+          repository.ensurePokemon(25),
+          throwsA(const UnexpectedResponse()),
+        );
+        await pumpEventQueue();
+
+        expect(await database.detailSavedAt(25), isNull);
+        expect(await database.detailSavedAt(1), isNull);
+        expect(outcomes, equals([NetworkOutcome.reached]));
+      });
+
+      test('AC-O6 keeps a stale detail whose revalidation answers about '
+          'another Pokémon, which is not saved either', () async {
+        await repository.ensurePokemon(25);
+        wait(const Duration(hours: 24));
+        api.answeredId = 1;
+
+        await repository.ensurePokemon(25);
+        await pumpEventQueue();
+
+        expect(api.requests, hasLength(2));
+        expect(
+          await repository.watchPokemon(25).first,
+          equals(api.pokemon(25).toDetail()),
+        );
+        expect(await database.detailSavedAt(1), isNull);
       });
 
       test('AC-N1 makes no request and completes normally when the signal '
