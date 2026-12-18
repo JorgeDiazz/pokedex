@@ -4,7 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Stands in for `flutter`, `dart` and `git`: writes down where and how it
 /// was called, and answers what `tool/check.sh` reads from them. A golden
-/// run ends with the code in the file `golden_exit` of its package, if any.
+/// run ends with the code in the file `golden_exit` of its package, if any,
+/// and the traceability with the code in `traceability_exit`.
 const _program = r'''
 #!/bin/sh
 name=$(basename "$0")
@@ -17,6 +18,8 @@ echo "${PWD#"$SANDBOX"}/ $name $*" >>"$SANDBOX/calls"
 case "$name $*" in
   'flutter test'*' --tags golden'*)
     if [ -f golden_exit ]; then exit "$(cat golden_exit)"; fi ;;
+  'dart run tool/traceability.dart'*)
+    if [ -f traceability_exit ]; then exit "$(cat traceability_exit)"; fi ;;
 esac
 exit 0
 ''';
@@ -192,6 +195,53 @@ void main() {
         expect(result.exitCode, isNot(0));
         expect(result.stderr, contains('only on macOS'));
         expect(testRuns(), isEmpty);
+      });
+    });
+
+    group('the traceability step', () {
+      const step = '/ dart run tool/traceability.dart --check';
+
+      test('G-P1 compares the matrix, without writing it, on Linux', () {
+        expectPassed(check(on: 'Linux'));
+
+        expect(calls(), contains(step));
+      });
+
+      test('G-P1 compares the matrix on macOS with the golden tests', () {
+        expectPassed(check());
+
+        expect(calls(), contains(step));
+      });
+
+      test('G-P1 compares the matrix with --no-goldens', () {
+        expectPassed(check(option: '--no-goldens'));
+
+        expect(calls(), contains(step));
+      });
+
+      test('G-T3 does not run with --goldens', () {
+        expectPassed(check(option: '--goldens'));
+
+        expect(calls(), isNot(contains(contains('traceability'))));
+      });
+
+      test('G-P1 lets the steps after it run when it fails, and fails the '
+          'check at the end', () {
+        write('traceability_exit', '1');
+
+        final result = check(on: 'Linux');
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('FAILED: traceability'));
+        expect(
+          calls(),
+          containsAllInOrder([
+            step,
+            contains('tool/agent_instructions.dart'),
+            contains('tool/commit_messages.dart'),
+            contains('tool/branch_name.dart'),
+          ]),
+        );
       });
     });
 
