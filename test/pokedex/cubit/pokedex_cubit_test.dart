@@ -764,13 +764,16 @@ void main() {
         'AC-O10 ensures again every page asked for, in order',
         build: buildCubit,
         act: (cubit) async {
-          await open(cubit, _saved(40));
+          await open(cubit, _saved(60));
+          await cubit.loadNextPage();
           await cubit.loadNextPage();
           monitor.statuses
             ..add(ConnectionStatus.offline)
             ..add(ConnectionStatus.online);
         },
-        verify: (_) => expect(repository.ensuredPages, equals([0, 1, 0, 1])),
+        verify: (_) {
+          expect(repository.ensuredPages, equals([0, 1, 2, 0, 1, 2]));
+        },
       );
 
       blocTest<PokedexCubit, PokedexState>(
@@ -836,17 +839,124 @@ void main() {
       );
 
       blocTest<PokedexCubit, PokedexState>(
-        'AC-L9 asks for nothing while a page is on its way',
+        'AC-O10 ensures the pages again when the connection came back '
+        'while a page was on its way, and that page then failed',
         build: buildCubit,
         act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
           await open(cubit, _saved(20));
-          holdPages();
-          unawaited(cubit.loadNextPage());
-          monitor.statuses
-            ..add(ConnectionStatus.offline)
-            ..add(ConnectionStatus.online);
+          final page = holdPages();
+          final loaded = cubit.loadNextPage();
+          monitor.statuses.add(ConnectionStatus.online);
+          expect(repository.ensuredPages, equals([0, 1]));
+          answerPages();
+          page.completeError(const NoConnection());
+          await loaded;
+          repository.listings.add(_saved(40));
         },
-        verify: (_) => expect(repository.ensuredPages, equals([0, 1])),
+        skip: _opening,
+        expect: () => [
+          _shown(20, pageCount: 2, isLoadingPage: true),
+          _shown(20, pageCount: 2),
+          _shown(40, pageCount: 2),
+        ],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1, 0, 1])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-O10 ensures the pages again when the connection came back '
+        'while a page was on its way, and that page then arrived',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
+          await open(cubit, _saved(20));
+          final page = holdPages();
+          final loaded = cubit.loadNextPage();
+          monitor.statuses.add(ConnectionStatus.online);
+          answerPages();
+          page.complete();
+          await loaded;
+        },
+        skip: _opening,
+        expect: () => [
+          _shown(20, pageCount: 2, isLoadingPage: true),
+          _shown(20, pageCount: 2),
+        ],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1, 0, 1])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-O10 asks for the first page again when the connection came '
+        'back while it was on its way, and it then failed',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
+          final page = holdPages();
+          final opened = cubit.open();
+          monitor.statuses.add(ConnectionStatus.online);
+          answerPages();
+          page.completeError(const NoConnection());
+          await opened;
+          repository.listings.add(_saved(20));
+        },
+        expect: () => [_asked, _ensured, _shown(20, pageCount: 1)],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 0])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-O8 says that going on needs a connection when the pages asked '
+        'for again fail too',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
+          await open(cubit, _saved(20));
+          final page = holdPages();
+          final loaded = cubit.loadNextPage();
+          monitor.statuses.add(ConnectionStatus.online);
+          failPages(const NoConnection());
+          page.completeError(const NoConnection());
+          await loaded;
+        },
+        skip: _opening,
+        expect: () => [
+          _shown(20, pageCount: 2, isLoadingPage: true),
+          _shown(20, pageCount: 2, pageFailure: const NoConnection()),
+        ],
+        verify: (_) => expect(repository.ensuredPages, equals([0, 1, 0])),
+      );
+
+      blocTest<PokedexCubit, PokedexState>(
+        'AC-O10 ensures the pages again when the connection came back '
+        'while a refresh was on its way, and the refresh then failed',
+        build: buildCubit,
+        act: (cubit) async {
+          monitor.current = ConnectionStatus.offline;
+          await open(cubit, _saved(40));
+          await cubit.loadNextPage();
+          final answer = Completer<void>();
+          repository.onRefresh = () => answer.future;
+          final refreshed = cubit.refresh();
+          monitor.statuses.add(ConnectionStatus.online);
+          expect(repository.ensuredPages, equals([0, 1]));
+          answer.completeError(const NoConnection());
+          await refreshed;
+        },
+        skip: _opening + 2,
+        expect: () => [
+          _shown(40, pageCount: 2, isRefreshing: true),
+          _shown(40, pageCount: 2, refreshFailure: const NoConnection()),
+          _shown(
+            40,
+            pageCount: 2,
+            isLoadingPage: true,
+            refreshFailure: const NoConnection(),
+          ),
+          _shown(40, pageCount: 2, refreshFailure: const NoConnection()),
+        ],
+        verify: (_) {
+          expect(repository.refreshCount, equals(1));
+          expect(repository.ensuredPages, equals([0, 1, 0, 1]));
+        },
       );
     });
 
