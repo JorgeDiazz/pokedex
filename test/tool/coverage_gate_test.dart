@@ -15,12 +15,16 @@ String _record(String file, {required int hit, required int found}) => [
 
 void main() {
   group('checkCoverage', () {
-    List<String> check(List<String> records, {int minimum = 90}) =>
-        checkCoverage(
-          lcov: records.join('\n'),
-          packageDir: '/repo/packages/app_ui',
-          minimum: minimum,
-        ).failures;
+    List<String> check(
+      List<String> records, {
+      int minimum = 90,
+      List<String> sourceFiles = const [],
+    }) => checkCoverage(
+      lcov: records.join('\n'),
+      packageDir: '/repo/packages/app_ui',
+      minimum: minimum,
+      sourceFiles: sourceFiles,
+    ).failures;
 
     test('AC-E11 passes a package that reaches its minimum', () {
       final failures = check([_record('lib/a.dart', hit: 9, found: 10)]);
@@ -105,6 +109,33 @@ void main() {
       expect(failures, isEmpty);
     });
 
+    test('G-T6 fails a file under lib/ that no test loads', () {
+      final failures = check(
+        [_record('lib/a.dart', hit: 10, found: 10)],
+        sourceFiles: ['lib/a.dart', 'lib/src/b.dart'],
+      );
+
+      expect(
+        failures,
+        equals([
+          'lib/src/b.dart is not in the coverage report: no test loads it',
+        ]),
+      );
+    });
+
+    test('G-T6 does not ask for an excluded file in the report', () {
+      final failures = check(
+        [_record('lib/a.dart', hit: 10, found: 10)],
+        sourceFiles: [
+          'lib/a.dart',
+          'lib/app/routes.g.dart',
+          'lib/l10n/gen/app_localizations.dart',
+        ],
+      );
+
+      expect(failures, isEmpty);
+    });
+
     test('AC-E11 passes a package without executable lines', () {
       final failures = check([], minimum: 100);
 
@@ -120,57 +151,144 @@ void main() {
       addTearDown(() => root.deleteSync(recursive: true));
     });
 
-    void writeReport(String package, String lcov) {
-      File('${root.path}/$package/coverage/lcov.info')
+    void write(String path, String content) {
+      File('${root.path}/$path')
         ..createSync(recursive: true)
-        ..writeAsStringSync(lcov);
+        ..writeAsStringSync(content);
     }
 
-    Map<String, List<String>> failures() => {
-      for (final MapEntry(:key, :value) in checkWorkspace(root).entries)
+    /// Declares [packages] in the workspace, each with one tested file.
+    void writeWorkspace(List<String> packages, {int hit = 10}) {
+      write(
+        'pubspec.yaml',
+        'name: app\nworkspace:\n${packages.map((it) => '  - $it\n').join()}',
+      );
+      for (final package in ['.', ...packages]) {
+        write('$package/lib/a.dart', '');
+        write(
+          '$package/coverage/lcov.info',
+          _record('lib/a.dart', hit: hit, found: 10),
+        );
+      }
+    }
+
+    Map<String, List<String>> failures({
+      Set<String> declarationOnly = const {},
+    }) => {
+      for (final MapEntry(:key, :value) in checkWorkspace(
+        root,
+        declarationOnly: declarationOnly,
+      ).entries)
         if (value.failures.isNotEmpty) key: value.failures,
     };
 
-    test('AC-E11 passes when every package reaches its minimum', () {
-      for (final package in packageMinimums.keys) {
-        writeReport(package, _record('lib/a.dart', hit: 10, found: 10));
-      }
+    test('AC-E11 discovers the packages from the workspace declaration', () {
+      writeWorkspace(['packages/one', 'modules/two']);
 
-      expect(checkWorkspace(root), hasLength(packageMinimums.length));
+      expect(
+        checkWorkspace(root).keys,
+        equals(['app', 'packages/one', 'modules/two']),
+      );
       expect(failures(), isEmpty);
     });
 
-    test('AC-E11 holds each package to its own minimum', () {
-      for (final package in packageMinimums.keys) {
-        writeReport(package, _record('lib/a.dart', hit: 95, found: 100));
-      }
-      const under = 'the package is at 95.0 %, under its minimum of 100 %';
+    test(
+      'AC-E11 holds the domain and the data to 100 % and the rest to 90 %',
+      () {
+        writeWorkspace([
+          'packages/pokedex_data',
+          'packages/pokedex_domain',
+          'packages/new_package',
+        ], hit: 9);
+        const under = 'the package is at 90.0 %, under its minimum of 100 %';
+
+        expect(
+          failures(),
+          equals({
+            'packages/pokedex_data': [under],
+            'packages/pokedex_domain': [under],
+          }),
+        );
+      },
+    );
+
+    test('AC-E11 holds a package that nobody listed to 90 %', () {
+      writeWorkspace(['packages/new_package'], hit: 8);
 
       expect(
-        failures(),
-        equals({
-          'packages/pokedex_data': [under],
-          'packages/pokedex_domain': [under],
-        }),
+        failures()['packages/new_package'],
+        equals(['the package is at 80.0 %, under its minimum of 90 %']),
       );
     });
 
     test('AC-E11 reads the absolute paths of the app and of a package', () {
-      for (final package in packageMinimums.keys) {
-        final dir = package == '.' ? root.path : '${root.path}/$package';
-        writeReport(package, _record('$dir/lib/a.dart', hit: 0, found: 10));
-      }
+      writeWorkspace(['packages/one']);
+      write(
+        'coverage/lcov.info',
+        _record('${root.path}/lib/a.dart', hit: 0, found: 10),
+      );
+      write(
+        'packages/one/coverage/lcov.info',
+        _record('${root.path}/packages/one/lib/a.dart', hit: 0, found: 10),
+      );
 
-      expect(failures(), hasLength(packageMinimums.length));
+      expect(failures().keys, equals(['app', 'packages/one']));
     });
 
-    test('AC-E11 fails a package whose tests left no report', () {
-      for (final package in packageMinimums.keys.skip(1)) {
-        writeReport(package, _record('lib/a.dart', hit: 10, found: 10));
-      }
+    test('G-T6 fails a file of a package that is not in its report', () {
+      writeWorkspace(['packages/one']);
+      write('packages/one/lib/src/never_loaded.dart', '');
+      write('lib/app/never_loaded.dart', '');
+      const missing = 'is not in the coverage report: no test loads it';
 
-      expect(failures().keys, equals(['app']));
-      expect(failures()['app']?.single, contains('no coverage/lcov.info'));
+      expect(
+        failures(),
+        equals({
+          'app': ['lib/app/never_loaded.dart $missing'],
+          'packages/one': ['lib/src/never_loaded.dart $missing'],
+        }),
+      );
+    });
+
+    test('G-T6 accepts a declaration-only file that is not in the report', () {
+      writeWorkspace(['packages/one']);
+      write('packages/one/lib/one.dart', '');
+
+      expect(failures(declarationOnly: {'packages/one/lib/one.dart'}), isEmpty);
+    });
+
+    test('G-T6 fails a declaration-only file that does not exist', () {
+      writeWorkspace(['packages/one']);
+
+      expect(
+        failures(
+          declarationOnly: {'packages/one/lib/gone.dart', 'lib/gone.dart'},
+        ),
+        equals({
+          'app': ['lib/gone.dart is declaration-only but does not exist'],
+          'packages/one': [
+            'lib/gone.dart is declaration-only but does not exist',
+          ],
+        }),
+      );
+    });
+
+    test('AC-E11 fails a package with code and no report', () {
+      writeWorkspace(['packages/one']);
+      File('${root.path}/packages/one/coverage/lcov.info').deleteSync();
+
+      expect(failures().keys, equals(['packages/one']));
+      expect(
+        failures()['packages/one']?.single,
+        contains('no coverage/lcov.info'),
+      );
+    });
+
+    test('AC-E11 passes a package with only declarations and no report', () {
+      writeWorkspace(['packages/one']);
+      File('${root.path}/packages/one/coverage/lcov.info').deleteSync();
+
+      expect(failures(declarationOnly: {'packages/one/lib/a.dart'}), isEmpty);
     });
   });
 }
