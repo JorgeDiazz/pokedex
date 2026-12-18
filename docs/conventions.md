@@ -114,7 +114,7 @@ Lo que el repositorio trae para los agentes está en la [decisión 0008](decisio
 | Formato | `.claude/hooks/format_dart.sh`, que llama a `tool/format.sh` | Formatea cada archivo Dart recién editado |
 | Cierre de turno | `.claude/hooks/stop_check.sh`, que llama a `tool/check.sh --quick` | Si el formato o el análisis fallan, le devuelve el resultado al agente una vez. Si el agente vuelve a cerrar, lo deja. Nunca corre tests |
 | Revisor | `.claude/agents/reviewer.md` y `tool/review_copy.sh` | Revisa un bloque sin haberlo escrito y siembra violaciones en una copia |
-| Skills | `.claude/skills/` | `add-criterion` y `close-block` |
+| Skills | `.claude/skills/` | `add-criterion`, `close-block`, `add-api-model` y `change-db-schema` |
 | Servidor MCP | `.mcp.json` | El oficial de Dart y Flutter: análisis, tests y pub.dev |
 | Revisión en CI | `.github/workflows/agent-review.yml` | Un agente comenta cada pull request. No bloquea |
 
