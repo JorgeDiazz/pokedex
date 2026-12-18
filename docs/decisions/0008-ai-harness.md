@@ -23,8 +23,8 @@ Opción 3.
 | Instrucciones | `AGENTS.md`, y `CLAUDE.md` que lo importa | Qué es el proyecto, dónde está la especificación, comandos y definición de terminado. Corto y escrito a mano (G-H1) |
 | Especificación | `specs/` | Enunciado, criterios con ID, reglas y plan |
 | Decisiones y supuestos | `docs/decisions/`, `docs/assumptions.md` | Por qué se eligió cada cosa y qué la haría cambiar |
-| Convenciones | `docs/conventions.md` | Reglas de código, de tests y de interfaz, adaptadas de las que Jorge usa en sus proyectos Flutter |
-| Diseño | `design/` | Tokens y pantallas exportados del lienzo de diseño. Ninguna pantalla se implementa sin leer su especificación |
+| Convenciones | `docs/conventions.md` | Reglas de código, de tests, de interfaz, de commits y de ramas, adaptadas de las que Jorge usa en sus proyectos Flutter |
+| Diseño | `design/` | Tokens de color, tipografía, espaciado y movimiento, y la especificación de cada pantalla, tomados del prototipo aprobado. Ninguna pantalla se implementa sin leer su especificación |
 | Skills | `.claude/skills/` | Pasos de las tareas que se repiten: añadir un criterio con su test, añadir un modelo de API, cambiar el esquema de la base, actualizar los golden y cerrar un bloque |
 | Herramientas oficiales | `.mcp.json` | Servidor MCP de Dart y Flutter: analizar, correr tests y consultar pub.dev |
 
@@ -36,9 +36,22 @@ Opción 3.
 | Test de arquitectura | `test/architecture/` | Imports y dependencias prohibidos (G-A1 a G-A7, G-U3, G-U4) |
 | Trazabilidad | `tool/traceability.dart` | Tests que nombran un criterio inexistente, y criterios de bloques ya cerrados sin test ni entrada en la lista manual (`docs/manual-checklist.md`). Los de bloques abiertos salen como pendientes. Un bloque está cerrado cuando el plan tiene su tiempo real. Genera `docs/traceability.md` |
 | Hooks | `.claude/settings.json` | Formatea cada archivo Dart editado. Impide editar a mano código generado e imágenes golden. Al cerrar un turno corre la verificación rápida y, si falla, se la devuelve al agente una sola vez |
-| Agente revisor | `.claude/agents/` | Compara cada bloque con criterios y reglas. Solo lee: no escribió el código que revisa |
+| Agente revisor | `.claude/agents/` | Compara cada bloque con criterios y reglas. No escribió el código que revisa y no lo modifica: en una copia aparte siembra violaciones para ver si las verificaciones las detectan |
 | Revisión en CI | Flujo de GitHub | Un agente comenta cada pull request (AC-H8). Se omite si falta el secreto y nunca bloquea la integración |
 | Mutation testing | `tool/` | Tests que pasan aunque el código esté mal |
+
+### Lo que enseñó el primer día
+
+Cada punto salió de un error real y ya está convertido en regla o en comprobación (G-P6):
+
+| Qué pasó | En qué quedó |
+|---|---|
+| Un revisor que solo leyó no vio que tres comprobaciones no fallaban nunca. Otro que sembró violaciones sí | El agente revisor siembra violaciones (AC-H4) |
+| Los mensajes de commit no seguían el estándar de Jorge | `tool/check.sh` rechaza un mensaje o un nombre de rama fuera de formato (G-P4, G-P10) |
+| Tests que nombraban criterios que no ejercitaban | El revisor lo comprueba, porque la trazabilidad los contaría como cobertura (AC-H5) |
+| Un dato personal entró en un commit del proyecto de iOS | Va en la lista de comprobación de cierre de bloque |
+| Un prototipo con botones de 28 px pasó la primera revisión | Los tamaños táctiles se miden, no se miran (G-U10) |
+| La primera especificación y el primer diseño necesitaron una segunda revisión cada uno | Toda reescritura grande se vuelve a revisar con un agente que no la escribió |
 
 ### Registro
 
@@ -68,6 +81,8 @@ Contra la documentación de Claude Code, el 17 de diciembre de 2026:
 - La revisión automática en CI no corre en pull requests que vienen de un fork, porque GitHub no les entrega secretos.
 
 ## Por verificar durante la construcción
+
+- Que los hooks de plugins instalados en el equipo de desarrollo no choquen con los del repositorio. Uno de ellos bloquea `flutter test` por terminal.
 
 - Qué reglas y skills oficiales de Flutter y de VGV conviene referenciar en lugar de reescribir.
 - Que el hook de cierre de turno no vuelva lento el trabajo: si la verificación rápida pasa de unos segundos, se reduce su alcance.

@@ -24,10 +24,10 @@ Anotar el tiempo real es lo que marca el bloque como cerrado para la comprobaci�
 
 | Bloque | Rama | Qué incluye | Criterios | Real |
 |---|---|---|---|---|
-| 0. Preparación | `docs/specification` | Especificación, verificaciones contra la API, entorno (Flutter 3.50.3, repositorio, proyecto de Firebase) y diseño de pantallas. Es el primer pull request del repositorio | | |
-| 1. Andamiaje | `chore/scaffold` | Primero, resolver juntas todas las dependencias. Proyecto Flutter para Android, iOS y Web. Workspace con `pokedex_domain`, `pokedex_data` y `app_ui`. Lints, generación de código, `tool/check.sh` y el trabajo de CI en macOS que lo corre. Test de arquitectura. Arranque con el punto único de reporte de errores. Un golden trivial para comprobar que CI y el equipo local coinciden | AC-R1, AC-E3, AC-E5, AC-E11, AC-E13, AC-N5 | |
+| 0. Preparación | `docs/specification` | Especificación, verificaciones contra la API, entorno (Flutter 3.50.3, repositorio, proyecto de Firebase) diseño de pantallas y prototipos de la dirección visual. Es el primer pull request del repositorio | | |
+| 1. Andamiaje | `chore/scaffold` | Primero, resolver juntas todas las dependencias. Proyecto Flutter para Android, iOS y Web. Workspace con `pokedex_domain`, `pokedex_data` y `app_ui`. Lints, generación de código, `tool/check.sh` y el trabajo de CI en macOS que lo corre. Test de arquitectura. Arranque con el punto único de reporte de errores. Un golden trivial para comprobar que CI y el equipo local coinciden | AC-R1, AC-E3, AC-E5, AC-E11, AC-E13, AC-N5 | 1 h 35 min: 1 h 01 de construcción y 34 min de correcciones tras la revisión |
 | 2. Entrega continua | `ci/delivery` | Despliegue del demo en cada cambio de `main`, vista previa por pull request y APK por etiqueta. Hosting con reescritura de rutas y cabeceras de aislamiento desde el primer despliegue. La app vacía queda publicada desde el primer día | AC-E6, AC-E12 | |
-| 3. Harness de IA | `chore/ai-harness` | `AGENTS.md`, `CLAUDE.md`, convenciones, hooks, agente revisor, servidor MCP, script de trazabilidad con la lista de verificación manual, revisión automática de pull requests y `ai/notes.md`. Skills de añadir un criterio y de cerrar un bloque | AC-H1 a AC-H8 | |
+| 3. Harness de IA | `chore/ai_harness` | `AGENTS.md`, `CLAUDE.md`, convenciones, hooks, agente revisor, servidor MCP, script de trazabilidad con la lista de verificación manual, revisión automática de pull requests y `ai/notes.md`. Skills de añadir un criterio y de cerrar un bloque | AC-H1 a AC-H8 | |
 | 4. Verificaciones de riesgo | no se integra | Pruebas desechables de lo que aún no está comprobado: base de datos en Chrome con y sin conexión, build con `--wasm`, service worker, dos rutas que construyen una misma página, prueba de punta a punta en Chrome, iOS y Android, y señal de conexión en Chrome. El resultado se anota en las decisiones | | |
 
 ## Viernes 18: datos y estado
@@ -42,9 +42,9 @@ Anotar el tiempo real es lo que marca el bloque como cerrado para la comprobaci�
 
 | Bloque | Rama | Qué incluye | Criterios | Real |
 |---|---|---|---|---|
-| 8. Sistema de diseño | `feat/app-ui` | Tokens y pantallas del lienzo de diseño exportados a `design/`. Tokens, tema claro y oscuro, componentes compartidos, sus vistas previas y sus golden | AC-U1, AC-E7 | |
-| 9. Pantallas | `feat/screens` | Listado y detalle con todos sus estados, actualizar, traducciones, accesibilidad, tests de widgets y vistas previas de cada estado | AC-L2, AC-L5 a AC-L14, AC-D1 a AC-D3, AC-O1, AC-O3, AC-O4, AC-O8, AC-I1, AC-I2, AC-R8, AC-E7 | |
-| 10. Navegación y dos paneles | `feat/navigation` | Rutas tipadas, layout de dos paneles, teclado y puntero, título de la pestaña y ancla del primer ítem visible | AC-D4, AC-D5, AC-R2 a AC-R7 | |
+| 8. Sistema de diseño | `feat/app_ui` | Tokens y pantallas del diseño exportados a `design/`. Tokens de color, tipografía, espaciado y movimiento. Colores de los 18 tipos con su test de contraste. Tema claro y oscuro, componentes compartidos, sus vistas previas y sus golden | AC-U1, AC-U4, AC-M4, AC-M5, AC-E7 | |
+| 9. Pantallas | `feat/screens` | Listado y detalle con todos sus estados y su motivo, filas marcadas, estadísticas en barras con radar alternativo, actualizar, entradas escalonadas, llegada del color, respuesta háptica, traducciones, accesibilidad, tests de widgets y vistas previas de cada estado | AC-L2, AC-L5 a AC-L15, AC-D1 a AC-D3, AC-D6, AC-D7, AC-O1, AC-O3, AC-O4, AC-O8, AC-I1, AC-I2, AC-R8, AC-R9, AC-U3, AC-M2, AC-M3, AC-M7, AC-E7 | |
+| 10. Navegación y dos paneles | `feat/navigation` | Rutas tipadas, layout de dos paneles con su portada, vuelo del sprite al abrir y al volver, teclado y puntero, título de la pestaña y ancla del primer ítem visible | AC-D4, AC-D5, AC-R2 a AC-R7, AC-M1 | |
 | 11. Golden de pantallas | `test/goldens` | Cada pantalla en tres tamaños, en claro y en oscuro. Al cerrar, la skill de actualizar los golden (AC-H2) | AC-E4 | |
 
 ## Domingo 20: plataforma y entrega
@@ -52,8 +52,8 @@ Anotar el tiempo real es lo que marca el bloque como cerrado para la comprobaci�
 | Bloque | Rama | Qué incluye | Criterios | Real |
 |---|---|---|---|---|
 | 12. Plataforma | `feat/platform` | Nombre, ícono y pantalla de arranque. Permiso de red en Android | AC-U2, AC-N3 | |
-| 13. Web sin conexión | `feat/web-offline` | Service worker propio y build sin CDN | AC-O4, AC-O11 | |
-| 14. Punta a punta y calidad | `test/e2e` | Flujo completo automatizado en Chrome, iOS y Android, y mutation testing | AC-E8, AC-E10 | |
+| 13. Web sin conexión | `feat/web_offline` | Service worker propio y build sin CDN | AC-O4, AC-O11 | |
+| 14. Punta a punta y calidad | `test/e2e` | Flujo completo automatizado en Chrome, iOS y Android, medición de rendimiento del movimiento y mutation testing | AC-E8, AC-E10, AC-M6 | |
 | 15. Entrega | `docs/readme` | README con las nueve respuestas, lista de verificación manual en Android, iOS, Chrome, Safari y Firefox, video, notas de IA y etiqueta `v1.0.0` | AC-E1, AC-E2, AC-E9, AC-H7 | |
 
 Si un bloque se alarga, el siguiente empieza más tarde o pasa al día siguiente. No se quita.

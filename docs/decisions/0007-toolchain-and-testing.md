@@ -66,8 +66,8 @@ Quien corra `tool/check.sh` en Linux o Windows ejecuta todo menos los golden. El
 
 | Tema | Elección |
 |---|---|
-| Ramas | Una rama corta por bloque del [plan](../../specs/03-plan.md) y un pull request por rama. Se integran sin aplastar commits (G-P7) |
-| Commits | Conventional Commits en inglés, sin coautoría, con los criterios en el cuerpo. `tool/check.sh` y CI comprueban el formato (G-P4) |
+| Ramas | Una rama corta por bloque del [plan](../../specs/03-plan.md) y un pull request por rama. Se llaman `tipo/descripcion_corta`, en `snake_case` y con tres palabras como máximo (G-P10). Se integran sin aplastar commits (G-P7) |
+| Commits | El estándar que Jorge usa en todos sus proyectos: título según Conventional Commits y cuerpo en lista con verbos en pasado, en inglés, sin coautoría, con los criterios entre paréntesis (G-P4). El commit que integra un pull request lleva el título del pull request (G-P11). `tool/check.sh` y CI lo comprueban |
 | CI | GitHub Actions. En macOS, un trabajo corre `tool/check.sh` y otro la prueba de punta a punta en Chrome y en un simulador de iOS. En Linux, un tercero la corre en un emulador de Android |
 | Demo web | Firebase Hosting, proyecto `pokedex-87220`. Cada cambio en `main` se despliega; cada pull request publica una vista previa con su URL |
 | Acceso de CI a Firebase | Sin llave guardada, con federación de identidad entre GitHub y Google, que es lo que recomienda la acción oficial. Si no se puede, una llave de cuenta de servicio como secreto |
