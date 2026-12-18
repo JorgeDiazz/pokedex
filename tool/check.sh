@@ -108,8 +108,9 @@ git rev-parse --verify --quiet "$base" >/dev/null ||
 dart run tool/commit_messages.dart "$base" || fail 'commit messages'
 
 step 'Branch name'
-# G-P10: `type/short_description`. The default branch is exempt, and so is
-# the detached HEAD that CI checks out for a pull request.
+# G-P10: `type/short_description`. The default branch is exempt. For a pull
+# request CI checks out a detached HEAD: the script takes the name of its
+# branch from GITHUB_HEAD_REF.
 dart run tool/branch_name.dart "$(git branch --show-current)" \
   "${base#origin/}" || fail 'branch name'
 
