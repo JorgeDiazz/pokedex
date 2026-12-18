@@ -64,23 +64,34 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          # The pull requests that GitHub itself lists for the run that built.
+          PULL_REQUESTS: ${{ toJSON(github.event.workflow_run.pull_requests) }}
         run: |
           handed="$RUNNER_TEMP/preview"
+          # Plain files only: a link could point at anything on this machine.
+          if [[ -n "$(find "$handed" ! -type f ! -type d)" ]]; then
+            echo "::error::The build holds something that is not a plain file."
+            exit 1
+          fi
           number=$(cat "$handed/number")
-          if [[ ! "$number" =~ ^[0-9]+$ ]]; then
+          # The number the way GitHub writes it: "005" is pull request 5 under
+          # another name, and every name would be one more channel.
+          if [[ ! "$number" =~ ^[1-9][0-9]*$ ]]; then
             echo "::error::The build did not hand over the number of a pull request."
             exit 1
           fi
-          # The number has to be the one of the pull request that was built,
-          # or a build could publish over the preview of another one.
+          # It has to be one of the pull requests that GitHub lists for the
+          # run, or a build could publish over the preview of another one.
+          # Without a list, or with an empty one, nothing is accepted.
+          if ! jq --exit-status --argjson number "$number" \
+            'any(.[]; .number == $number)' <<<"$PULL_REQUESTS" >/dev/null; then
+            echo "::error::The build did not run for pull request $number."
+            exit 1
+          fi
+          # And that pull request has to be still at the commit that was built.
           built=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number" --jq .head.sha)
           if [[ "$built" != "$HEAD_SHA" ]]; then
             echo "::error::Pull request $number is not at the commit that was built."
-            exit 1
-          fi
-          # Plain files only: a link could point at anything on this machine.
-          if [[ -n "$(find "$handed/web" ! -type f ! -type d)" ]]; then
-            echo "::error::The build holds something that is not a plain file."
             exit 1
           fi
           mkdir build
