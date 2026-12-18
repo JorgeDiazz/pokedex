@@ -34,7 +34,7 @@ Anotar el tiempo real es lo que marca el bloque como cerrado para la comprobaci�
 
 | Bloque | Rama | Qué incluye | Criterios | Real |
 |---|---|---|---|---|
-| 5. Dominio | `feat/domain` | Entidades, fallos tipados y contratos | AC-N2 | |
+| 5. Dominio | `feat/domain` | Entidades, fallos tipados y contratos | AC-N2 |31 min: 17 de construcción y 14 de correcciones tras la revisión del contrato |
 | 6. Datos | `feat/data` | Cliente de PokéAPI con modelos generados, base de datos con esquema versionado y su test, repositorio, imágenes con tope. Al cerrar, las skills de añadir un modelo de API y de cambiar el esquema (AC-H2) | AC-L1, AC-L3, AC-L4, AC-O5 a AC-O7, AC-O9, AC-O12, AC-N1, AC-H2 | |
 | 7. Cubits | `feat/cubits` | Listado, detalle y conexión. Actualizar y regreso de la red | AC-L5 a AC-L12, AC-L14, AC-D1 a AC-D3, AC-O1 a AC-O3, AC-O8, AC-O10, AC-S1, AC-S2, AC-N4 | |
 
