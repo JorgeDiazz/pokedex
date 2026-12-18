@@ -85,7 +85,7 @@ De 84 criterios, 12 tienen test y 2 están verificados a mano. 6 esperan su veri
 | AC-E12 | 2. Entrega continua | Pendiente | |
 | AC-E13 | 1. Andamiaje | Verificado a mano | |
 | AC-H1 | 3. Harness de IA | Con test y pendiente de verificación manual | [test/tool/agent_instructions_test.dart](../test/tool/agent_instructions_test.dart) |
-| AC-H2 | 3. Harness de IA | Pendiente de verificación manual | |
+| AC-H2 | 3. Harness de IA<br>6. Datos<br>11. Golden de pantallas | Pendiente de verificación manual | |
 | AC-H3 | 3. Harness de IA | Con test | [test/harness/hooks_test.dart](../test/harness/hooks_test.dart)<br>[test/tool/editable_test.dart](../test/tool/editable_test.dart) |
 | AC-H4 | 3. Harness de IA | Con test y pendiente de verificación manual | [test/tool/review_copy_test.dart](../test/tool/review_copy_test.dart) |
 | AC-H5 | 3. Harness de IA | Con test | [test/tool/traceability_test.dart](../test/tool/traceability_test.dart) |
