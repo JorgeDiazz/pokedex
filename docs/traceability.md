@@ -4,7 +4,7 @@ Generada por `tool/traceability.dart`. No se edita a mano: `tool/check.sh` la re
 
 Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los tests que lo nombran en su descripción (G-T2), con la [lista de verificación manual](manual-checklist.md) y con los bloques del [plan](../specs/03-plan.md). Un criterio necesita un test o una fila en la lista manual cuando se cierra el último bloque que lo cubre; hasta entonces sale como pendiente (AC-H5). Una fila de la lista manual cuenta como evidencia desde que existe, porque algunas comprobaciones solo se pueden hacer más adelante, pero mientras nadie la haya hecho el criterio sale como pendiente de verificación manual, tenga test o no.
 
-De 84 criterios, 12 tienen test y 2 están verificados a mano. 6 esperan su verificación manual: AC-H1, AC-H2, AC-H4, AC-H6, AC-H7 y AC-H8. 66 siguen pendientes, porque les queda algún bloque abierto, y a 0 les falta evidencia.
+De 84 criterios, 12 tienen test y 4 están verificados a mano. 4 esperan su verificación manual: AC-H2, AC-H4, AC-H6 y AC-H8. 66 siguen pendientes, porque les queda algún bloque abierto, y a 0 les falta evidencia.
 
 | Criterio | Bloque | Estado | Tests |
 |---|---|---|---|
@@ -84,11 +84,11 @@ De 84 criterios, 12 tienen test y 2 están verificados a mano. 6 esperan su veri
 | AC-E11 | 1. Andamiaje | Con test | [test/tool/coverage_gate_test.dart](../test/tool/coverage_gate_test.dart) |
 | AC-E12 | 2. Entrega continua | Pendiente | |
 | AC-E13 | 1. Andamiaje | Verificado a mano | |
-| AC-H1 | 3. Harness de IA | Con test y pendiente de verificación manual | [test/tool/agent_instructions_test.dart](../test/tool/agent_instructions_test.dart) |
+| AC-H1 | 3. Harness de IA | Con test y verificado a mano | [test/tool/agent_instructions_test.dart](../test/tool/agent_instructions_test.dart) |
 | AC-H2 | 3. Harness de IA<br>6. Datos<br>11. Golden de pantallas | Pendiente de verificación manual | |
 | AC-H3 | 3. Harness de IA | Con test | [test/harness/hooks_test.dart](../test/harness/hooks_test.dart)<br>[test/tool/editable_test.dart](../test/tool/editable_test.dart) |
 | AC-H4 | 3. Harness de IA | Con test y pendiente de verificación manual | [test/tool/review_copy_test.dart](../test/tool/review_copy_test.dart) |
 | AC-H5 | 3. Harness de IA | Con test | [test/tool/traceability_test.dart](../test/tool/traceability_test.dart) |
 | AC-H6 | 3. Harness de IA | Pendiente de verificación manual | |
-| AC-H7 | 3. Harness de IA<br>15. Entrega | Pendiente de verificación manual | |
+| AC-H7 | 3. Harness de IA<br>15. Entrega | Verificado a mano | |
 | AC-H8 | 3. Harness de IA | Pendiente de verificación manual | |
