@@ -84,26 +84,12 @@ dart run tool/coverage_gate.dart
 # ----------------------------------------------------------------------------
 
 step 'Commit messages'
-# G-P4: the commits that are not on the default branch yet follow
-# Conventional Commits and carry no co-author line.
+# G-P4: the commits that are not on the default branch yet follow the commit
+# standard: a typed title and a body of bullets, without trailers.
 base=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD ||
   echo origin/main)
 git rev-parse --verify --quiet "$base" >/dev/null ||
   fail "cannot find $base. Fetch it; CI needs the full history."
-types='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
-conventional="^($types)(\([a-z0-9_./-]+\))?!?: [^ ].*"
-bad=0
-for commit in $(git rev-list --no-merges "$base..HEAD"); do
-  subject=$(git log -1 --format=%s "$commit")
-  if ! [[ "$subject" =~ $conventional ]]; then
-    echo "${commit:0:7} is not a Conventional Commit: $subject"
-    bad=1
-  fi
-  if grep -qi '^co-authored-by:' <<<"$(git log -1 --format=%B "$commit")"; then
-    echo "${commit:0:7} has a co-author line: $subject"
-    bad=1
-  fi
-done
-[[ $bad == 0 ]] || fail 'commit messages'
+dart run tool/commit_messages.dart "$base" || fail 'commit messages'
 
 printf '\nAll checks passed.\n'
