@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
@@ -64,4 +66,17 @@ void installErrorReporting(ErrorReporter reporter) {
     return true;
   };
   Bloc.observer = ErrorReportingBlocObserver(reporter);
+}
+
+/// Runs [body] with every uncaught error sent to [reporter].
+///
+/// Besides what [installErrorReporting] covers, [body] runs in a zone that
+/// catches the asynchronous errors that nothing awaits. On web that zone is
+/// the only way to receive them: the browser does not hand them to the
+/// platform dispatcher, it only writes them to its own console.
+void runWithErrorReporting(ErrorReporter reporter, void Function() body) {
+  runZonedGuarded(() {
+    installErrorReporting(reporter);
+    body();
+  }, (error, stackTrace) => reporter.report(error, stackTrace, source: 'zone'));
 }

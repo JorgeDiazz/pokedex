@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -170,6 +172,58 @@ void main() {
         expect(written(), hasLength(1));
         expect(written().single, contains('(bloc._FailingCubit)'));
       });
+    });
+  });
+
+  group('runWithErrorReporting', () {
+    void throwLater() =>
+        scheduleMicrotask(() => Error.throwWithStackTrace(error, stackTrace));
+
+    setUp(() {
+      final flutterOnError = FlutterError.onError;
+      final platformOnError = PlatformDispatcher.instance.onError;
+      final blocObserver = Bloc.observer;
+      addTearDown(() {
+        FlutterError.onError = flutterOnError;
+        PlatformDispatcher.instance.onError = platformOnError;
+        Bloc.observer = blocObserver;
+      });
+    });
+
+    test('AC-N5 an error that nothing awaits reaches the reporter', () async {
+      final reporter = _RecordingErrorReporter();
+
+      runWithErrorReporting(reporter, throwLater);
+      await pumpEventQueue();
+
+      expect(
+        reporter.reports,
+        equals([(error: error, stackTrace: stackTrace, source: 'zone')]),
+      );
+    });
+
+    test(
+      'AC-N5 an error that nothing awaits is written to the console',
+      () async {
+        final console = _recordConsole();
+
+        runWithErrorReporting(const ConsoleErrorReporter(), throwLater);
+        await pumpEventQueue();
+
+        expect(
+          console,
+          equals(['Uncaught error (zone): Bad state: boom\n$stackTrace']),
+        );
+      },
+    );
+
+    test('AC-N5 installs the reporter of the other sources too', () {
+      final reporter = _RecordingErrorReporter();
+
+      runWithErrorReporting(reporter, () {});
+      PlatformDispatcher.instance.onError?.call(error, stackTrace);
+
+      expect(reporter.reports.single.source, equals('platform'));
     });
   });
 }

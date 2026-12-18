@@ -8,7 +8,8 @@ import 'package:pokedex_domain/pokedex_domain.dart';
 ///
 /// On web the URLs are paths, without `#` (decision 0006).
 void bootstrap({ErrorReporter reporter = const ConsoleErrorReporter()}) {
-  installErrorReporting(reporter);
-  usePathUrlStrategy();
-  runApp(const App());
+  runWithErrorReporting(reporter, () {
+    usePathUrlStrategy();
+    runApp(const App());
+  });
 }
