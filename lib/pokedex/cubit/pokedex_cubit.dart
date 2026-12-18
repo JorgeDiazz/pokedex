@@ -307,9 +307,12 @@ class PokedexCubit extends Cubit<PokedexState> {
 
   @override
   Future<void> close() async {
+    // The Cubit closes before anything is awaited, so that a request that
+    // ends while the subscriptions are cancelled finds it closed.
+    final closed = super.close();
     await Future.wait([
       for (final subscription in _subscriptions) subscription.cancel(),
     ]);
-    await super.close();
+    await closed;
   }
 }
