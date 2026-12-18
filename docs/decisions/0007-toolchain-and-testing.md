@@ -104,14 +104,22 @@ El build de Web lleva siempre `--wasm`, `--no-web-resources-cdn` y `--web-conten
 
 **Quién ejecuta qué.** El código de los paquetes corre al compilar, así que ningún trabajo que compila tiene con qué publicar. En cada flujo un trabajo compila con permiso de solo lectura y otro publica sin ejecutar nada de lo que el build descargó. Ese segundo es el único con la identidad de despliegue o, en `release.yml`, con permiso de escritura en el repositorio.
 
-**Por qué la vista previa va en dos flujos.** Un pull request corre con su propia copia de los flujos. Si la identidad de despliegue lo admitiera, a una rama le bastaría editar un archivo para publicar en el sitio. Por eso la identidad solo admite a `main`, y la vista previa se parte en dos:
+**Por qué la vista previa va en dos flujos.** Un pull request corre con su propia copia de los flujos. Si la identidad de despliegue lo admitiera, a una rama le bastaría editar un archivo para publicar en el sitio. Por eso la identidad solo admite a los flujos de despliegue tal como están en `main`, y la vista previa se parte en dos:
 
 - `build-preview.yml` corre con los archivos del pull request y no puede publicar nada.
-- `deploy-preview.yml` corre después, y GitHub lo toma siempre de `main`, igual que `firebase.json` y los scripts. Trata el build como datos que pudo escribir cualquiera: no ejecuta nada de él, exige que el número sea solo dígitos y sea el del pull request cuyo commit se compiló, y rechaza lo que no sea un archivo corriente. El nombre del canal lo arma él con ese número, así que nada de lo que llega del pull request puede elegir el sitio.
+- `deploy-preview.yml` corre después, y GitHub lo toma siempre de `main`, igual que `firebase.json` y los scripts. Trata el build como datos que pudo escribir cualquiera: no ejecuta nada de él y rechaza lo que no sea un archivo corriente. El nombre del canal lo arma él con el número, así que nada de lo que llega del pull request puede elegir el sitio.
+
+Del número que trae el build exige tres cosas: que esté escrito como lo escribe GitHub, sin ceros a la izquierda, porque `005` sería el pull request 5 con otro nombre de canal; que sea uno de los pull requests que GitHub mismo lista para la corrida que compiló, y si esa lista viene vacía no acepta nada; y que ese pull request siga en el commit compilado. Lo que eso garantiza es que un build solo publica en el canal de un pull request de su propia rama. No distingue entre dos pull requests abiertos desde la misma rama: el build de uno puede publicar en el canal del otro, y los dos salen del mismo commit.
+
+Publica un trabajo que tiene la identidad y no puede escribir nada en GitHub. Comenta otro, que solo puede escribir en el pull request y recibe del primero el número y la URL.
 
 Omite los builds de forks y los de Dependabot, cuyo código nadie ha leído todavía.
 
-**Identidad de despliegue.** GitHub prueba qué repositorio y qué rama corren el flujo, y Google le presta una cuenta de servicio mientras dura el trabajo. `tool/setup_deploy_identity.sh` lo crea todo y se puede correr más de una vez: el proveedor de identidad, que solo admite a la rama `main` de este repositorio y lo reconoce por su número, que GitHub no reutiliza; la cuenta de servicio con sus roles; el permiso para usarla; y dos variables del repositorio. Recibe como argumentos la cuenta de Google y el proyecto, y nunca usa los que estén activos en `gcloud`. Antes del primer cambio lista lo que va a crear y pide confirmación.
+**Identidad de despliegue.** GitHub prueba qué repositorio y qué rama corren el flujo, y Google le presta una cuenta de servicio mientras dura el trabajo. `tool/setup_deploy_identity.sh` lo crea todo y se puede correr más de una vez: el proveedor de identidad; la cuenta de servicio con sus roles; el permiso para usarla; y dos variables del repositorio. El proveedor solo admite a los dos flujos que despliegan, `deploy-live.yml` y `deploy-preview.yml`, tal como están en `main`, y reconoce al repositorio por su número, que GitHub no reutiliza. Vive en un grupo de identidades que solo usan los despliegues de este repositorio, porque el permiso confía en cualquier proveedor del grupo.
+
+El script recibe como argumentos la cuenta de Google y el proyecto, y nunca usa los que estén activos en `gcloud`. Antes de cambiar nada lee GitHub y Google. Se niega a seguir si la cuenta de `gh` no administra el repositorio. Después lista lo que va a crear, con la condición completa del proveedor, y pide confirmación. Si el proveedor ya existe con otra condición, o el grupo tiene otros proveedores, muestra la diferencia y pregunta aunque se le pase `--yes`.
+
+**`main` sin protección en el servidor.** Decisión de Jorge: mientras la suya sea la única cuenta que puede escribir en el repositorio, `main` no lleva regla de protección ni ruleset. La condición importa porque quien escribe en `main` decide qué despliegan los flujos. Con un segundo colaborador, proteger `main` va primero. El script no confía en eso, lo comprueba: cuenta las cuentas con permiso de escritura y se niega a crear la identidad si hay más de una y nada protege `main`.
 
 Las dos variables son identificadores, por eso no son secretos:
 
@@ -132,7 +140,7 @@ La acción lista tres roles más que este proyecto no necesita: `roles/firebasea
 
 **Dependabot.** Revisa cada semana los paquetes de pub y las acciones. Sus commits llevan los tipos `build` y `ci`. El cuerpo de sus mensajes lo escribe Dependabot y nada lo configura, así que de un commit suyo `tool/check.sh` revisa solo el título, y solo cuando no toca más que archivos `pubspec`, de bloqueo o flujos.
 
-**Archivos que ningún compilador lee.** `tool/check.sh` comprueba que los JSON y los YAML del repositorio se puedan leer y que los scripts de `tool/` tengan sintaxis válida. En los flujos exige cada acción fijada a un commit y rechaza `write-all` y `pull_request_target`, que corre como `main` a nombre de un pull request: la identidad de despliegue lo admitiría.
+**Archivos que ningún compilador lee.** `tool/check.sh` comprueba que los JSON y los YAML del repositorio se puedan leer y que los scripts de `tool/` tengan sintaxis válida. En todo YAML bajo `.github/`, que son los flujos y las acciones propias, exige cada acción fijada a un commit, rechaza `write-all` y no deja interpolar una expresión dentro de un script: un título o el nombre de una rama se ejecutarían como parte de él, y por `env` llegan como datos. A cada flujo le exige además declarar sus permisos al inicio, y le prohíbe `pull_request_target`, que corre como `main` a nombre de un pull request.
 
 ## Verificado
 
@@ -160,10 +168,10 @@ En local y sin publicar nada, el 18 de diciembre de 2026, al montar la entrega:
 - **`tool/check_hosting.sh` detecta una configuración rota.** Pasa contra el emulador y falla contra otros cuatro, cada uno con un fallo sembrado: sin una de las cabeceras y con todo inmutable, sin las cabeceras solo en la raíz, con el manifiesto vacío y con la reescritura de todas las rutas.
 - **El APK de release compila con JDK 17** y sale firmado con la llave de depuración: su certificado es `CN=Android Debug`.
 - **Los flujos pasan `actionlint` 1.7.12** y un analizador de YAML. Las versiones de las acciones son las últimas publicadas a esa fecha.
-- **`tool/check.sh` detecta seis fallos sembrados** en archivos que antes no miraba: un `firebase.json` inválido, una acción fijada a una rama, `write-all`, `pull_request_target`, un YAML roto y un script con un error de sintaxis.
-- **El paso que recibe el build de una vista previa rechaza lo que debe.** Extraído del flujo y corrido en local, rechaza un número con un comando, de dos líneas, vacío o que diga `live`, un enlace simbólico dentro del build y el número de otro pull request.
+- **`tool/check.sh` detecta nueve fallos sembrados** en archivos que antes no miraba: un `firebase.json` inválido, una acción fijada a una rama, `write-all`, `pull_request_target`, un YAML roto, un script con un error de sintaxis, un flujo sin permisos declarados, una expresión del evento dentro de un script y una acción sin fijar dentro de una acción propia.
+- **El paso que recibe el build de una vista previa rechaza lo que debe.** Sus tests lo sacan del flujo y lo corren como lo corre GitHub: rechaza un número con ceros a la izquierda, con un comando, de dos líneas, vacío o que diga `live`, uno que GitHub no lista para esa corrida, cualquiera si la lista viene vacía, un enlace simbólico dentro del build y un pull request que ya no está en el commit compilado.
 - **La revisión de commits distingue a Dependabot.** En un repositorio de prueba acepta un commit suyo que solo toca `pubspec.lock`, y lo rechaza si además toca `lib/` o si el autor es otro.
-- **El script de identidad no se ha corrido.** Lo que hace antes del primer cambio, que es leer los argumentos, listar y pedir confirmación, se probó en una copia sin ninguna llamada a `gcloud` ni a `gh`.
+- **El script de identidad no se ha corrido.** Sus tests cargan el archivo sin ejecutarlo y llaman a las funciones que deciden: la condición del proveedor, cuándo `main` no es de fiar y qué diferencias tiene un proveedor que ya existe. Lo que hace antes del primer cambio se probó en una copia cuyos `gcloud` y `gh` eran respuestas fijas: se niega sin permiso de administrador, con dos cuentas y `main` sin proteger, y pregunta ante un proveedor distinto aunque lleve `--yes`.
 - **Los roles mínimos** salen de la documentación de Firebase y de la acción de despliegue, citadas en la tabla de roles. El código de la CLI anota para qué sirve cada uno de los tres que se omiten, y muestra que el de Authentication solo deja un aviso si falta.
 
 ## Por verificar durante la construcción
@@ -172,7 +180,7 @@ En local y sin publicar nada, el 18 de diciembre de 2026, al montar la entrega:
 - Que `tool/check.sh` pase en un equipo de Linux de GitHub: es la primera vez que los tests corren fuera de macOS. Ese equipo ya trae bash, git, `jq` y `shasum`; el comando `bloc` y el SQLite de los tests de datos llegan con los paquetes del proyecto. Lo muestra la primera corrida.
 - Que la organización de Google de la cuenta permita la federación de identidad. Se sabe al correr `tool/setup_deploy_identity.sh`: si una política de la organización lo impide, falla al crear el proveedor.
 - Los cuatro flujos corriendo en GitHub, que no se pueden probar sin publicar. El primer cambio de `main` con la identidad creada estrena el sitio y la primera etiqueta, el APK. `deploy-preview.yml` solo corre desde que está en `main`: la vista previa la estrena el primer pull request posterior.
-- Que Google rechace a un flujo que no corre en `main`. Se comprueba una vez creada la identidad, con un flujo de prueba en una rama.
+- Una vez creada la identidad, probar desde una rama que a un flujo que pide un token se lo niegan. Y lo mismo con un flujo de `main` que no sea uno de los dos que despliegan.
 - Que Firebase Hosting, ya desplegado, aplique las cabeceras como su emulador. `tool/check_hosting.sh` lo comprueba en cada despliegue.
 - Que el 404 de un archivo con huella que ya no existe no llegue como inmutable. El emulador lo marca así, porque aplica las cabeceras por la ruta pedida. Se confirma en la primera vista previa real: `tool/check_hosting.sh` avisa si pasa.
 - Que Dependabot actualice el workspace de pub desde la raíz, y que los títulos que escribe pasen la revisión de commits.
