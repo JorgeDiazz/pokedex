@@ -120,13 +120,18 @@ dart run bloc_tools:bloc lint "$lint_target"
 
 step 'Generated code is up to date'
 dart run build_runner build --workspace
-# G-D4: an exported schema that was edited by hand, or that the test
-# databases were not generated from, changes them here.
+# G-D4: the exported schema of the current version is the one that the
+# tables give, and the test databases are the ones that the exported schemas
+# give. The first command fails when the export differs, without writing
+# over it; the second only reads the SQL of each schema, so it alone would
+# not see every edit by hand.
 for schemas in packages/*/drift_schemas/*/; do
   [[ -d "$schemas" ]] || continue
   database=$(basename "$schemas")
   (
     cd "${schemas%drift_schemas/*}"
+    dart run drift_dev make-migrations ||
+      fail "the exported schema of $database is not the one its tables give"
     dart run drift_dev schema generate --data-classes --companions \
       "drift_schemas/$database" "test/drift/$database/generated"
   )
