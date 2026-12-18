@@ -19,16 +19,17 @@ No hay pasos de generación de código antes de correr: lo generado está versio
 ## Cómo verificar
 
 ```sh
-tool/check.sh           # formato, análisis, lints, código generado, tests, cobertura y commits
+tool/check.sh           # formato, análisis, lints, código generado, tests, cobertura, trazabilidad, commits y rama
 tool/check.sh --quick   # solo formato y análisis
 ```
 
-Es el mismo comando que corre CI. Con FVM: `fvm exec tool/check.sh`. Los golden tests se comparan solo en macOS; en Linux y Windows se ejecuta todo lo demás.
+Es el mismo comando que corre CI. Con FVM: `fvm exec tool/check.sh`. Necesita `jq`, que leen los hooks de los agentes y sus tests. Los golden tests se comparan solo en macOS; en Linux y Windows se ejecuta todo lo demás.
 
 ## Documentación
 
 - [`specs/`](specs/): enunciado, criterios de aceptación, reglas del proyecto y plan de trabajo.
-- [`docs/`](docs/): decisiones, supuestos y bitácora.
+- [`docs/`](docs/): decisiones, supuestos, bitácora, [convenciones](docs/conventions.md) y [matriz de trazabilidad](docs/traceability.md).
+- [`AGENTS.md`](AGENTS.md): por dónde empieza quien llega al proyecto, persona o agente.
 - [`ai/notes.md`](ai/notes.md): cómo se usó IA en el proyecto.
 
 Proyecto de evaluación, sin relación con Nintendo, Game Freak ni The Pokémon Company.

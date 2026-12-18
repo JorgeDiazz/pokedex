@@ -35,7 +35,7 @@ Anotar el tiempo real es lo que marca el bloque como cerrado para la comprobaci�
 | Bloque | Rama | Qué incluye | Criterios | Real |
 |---|---|---|---|---|
 | 5. Dominio | `feat/domain` | Entidades, fallos tipados y contratos | AC-N2 | |
-| 6. Datos | `feat/data` | Cliente de PokéAPI con modelos generados, base de datos con esquema versionado y su test, repositorio, imágenes con tope. Al cerrar, las skills de añadir un modelo de API y de cambiar el esquema (AC-H2) | AC-L1, AC-L3, AC-L4, AC-O5 a AC-O7, AC-O9, AC-O12, AC-N1 | |
+| 6. Datos | `feat/data` | Cliente de PokéAPI con modelos generados, base de datos con esquema versionado y su test, repositorio, imágenes con tope. Al cerrar, las skills de añadir un modelo de API y de cambiar el esquema (AC-H2) | AC-L1, AC-L3, AC-L4, AC-O5 a AC-O7, AC-O9, AC-O12, AC-N1, AC-H2 | |
 | 7. Cubits | `feat/cubits` | Listado, detalle y conexión. Actualizar y regreso de la red | AC-L5 a AC-L12, AC-L14, AC-D1 a AC-D3, AC-O1 a AC-O3, AC-O8, AC-O10, AC-S1, AC-S2, AC-N4 | |
 
 ## Sábado 19: interfaz
@@ -45,7 +45,7 @@ Anotar el tiempo real es lo que marca el bloque como cerrado para la comprobaci�
 | 8. Sistema de diseño | `feat/app_ui` | Tokens y pantallas del diseño exportados a `design/`. Tokens de color, tipografía, espaciado y movimiento. Colores de los 18 tipos con su test de contraste. Tema claro y oscuro, componentes compartidos, sus vistas previas y sus golden | AC-U1, AC-U4, AC-M4, AC-M5, AC-E7 | |
 | 9. Pantallas | `feat/screens` | Listado y detalle con todos sus estados y su motivo, filas marcadas, estadísticas en barras con radar alternativo, actualizar, entradas escalonadas, llegada del color, respuesta háptica, traducciones, accesibilidad, tests de widgets y vistas previas de cada estado | AC-L2, AC-L5 a AC-L15, AC-D1 a AC-D3, AC-D6, AC-D7, AC-O1, AC-O3, AC-O4, AC-O8, AC-I1, AC-I2, AC-R8, AC-R9, AC-U3, AC-M2, AC-M3, AC-M7, AC-E7 | |
 | 10. Navegación y dos paneles | `feat/navigation` | Rutas tipadas, layout de dos paneles con su portada, vuelo del sprite al abrir y al volver, teclado y puntero, título de la pestaña y ancla del primer ítem visible | AC-D4, AC-D5, AC-R2 a AC-R7, AC-M1 | |
-| 11. Golden de pantallas | `test/goldens` | Cada pantalla en tres tamaños, en claro y en oscuro. Al cerrar, la skill de actualizar los golden (AC-H2) | AC-E4 | |
+| 11. Golden de pantallas | `test/goldens` | Cada pantalla en tres tamaños, en claro y en oscuro. Al cerrar, la skill de actualizar los golden (AC-H2) | AC-E4, AC-H2 | |
 
 ## Domingo 20: plataforma y entrega
 

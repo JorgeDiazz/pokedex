@@ -26,18 +26,18 @@ Opción 3.
 | Convenciones | `docs/conventions.md` | Reglas de código, de tests, de interfaz, de commits y de ramas, adaptadas de las que Jorge usa en sus proyectos Flutter |
 | Diseño | `design/` | Tokens de color, tipografía, espaciado y movimiento, y la especificación de cada pantalla, tomados del prototipo aprobado. Ninguna pantalla se implementa sin leer su especificación |
 | Skills | `.claude/skills/` | Pasos de las tareas que se repiten: añadir un criterio con su test, añadir un modelo de API, cambiar el esquema de la base, actualizar los golden y cerrar un bloque |
-| Herramientas oficiales | `.mcp.json` | Servidor MCP de Dart y Flutter: analizar, correr tests y consultar pub.dev |
+| Herramientas oficiales | `.mcp.json` | Servidor MCP de Dart y Flutter: analizar, correr tests y consultar pub.dev. La herramienta de tests no viene activa por defecto: se activa en la configuración |
 
 ### Sensores
 
 | Pieza | Dónde | Qué detecta |
 |---|---|---|
-| Verificación única | `tool/check.sh` | Formato, análisis, lints, código generado desactualizado, tests, cobertura y trazabilidad. Con `--quick` corre solo formato y análisis |
+| Verificación única | `tool/check.sh` | Formato, análisis, lints, código generado desactualizado, tests, cobertura, trazabilidad, largo de `AGENTS.md`, mensajes de commit y nombre de la rama. Con `--quick` corre solo formato y análisis |
 | Test de arquitectura | `test/architecture/` | Imports y dependencias prohibidos (G-A1 a G-A7, G-U3, G-U4) |
-| Trazabilidad | `tool/traceability.dart` | Tests que nombran un criterio inexistente, y criterios de bloques ya cerrados sin test ni entrada en la lista manual (`docs/manual-checklist.md`). Los de bloques abiertos salen como pendientes. Un bloque está cerrado cuando el plan tiene su tiempo real. Genera `docs/traceability.md` |
-| Hooks | `.claude/settings.json` | Formatea cada archivo Dart editado. Impide editar a mano código generado e imágenes golden. Al cerrar un turno corre la verificación rápida y, si falla, se la devuelve al agente una sola vez |
-| Agente revisor | `.claude/agents/` | Compara cada bloque con criterios y reglas. No escribió el código que revisa y no lo modifica: en una copia aparte siembra violaciones para ver si las verificaciones las detectan |
-| Revisión en CI | Flujo de GitHub | Un agente comenta cada pull request (AC-H8). Se omite si falta el secreto y nunca bloquea la integración |
+| Trazabilidad | `tool/traceability.dart` | Tests que nombran un criterio inexistente, y criterios sin test ni entrada en la lista manual (`docs/manual-checklist.md`) cuando ya se cerró el último bloque que los cubre. Hasta entonces salen como pendientes, y una entrada manual que nadie ha comprobado sale como pendiente de verificación manual. Un bloque está cerrado cuando el plan tiene su tiempo real. También falla si la lista manual o el plan nombran un criterio que no existe, o si un criterio no está en ningún bloque. Genera `docs/traceability.md`, y `tool/check.sh` falla si la versión guardada quedó desactualizada. Con `--strict` falla además mientras quede una comprobación manual pendiente: un bloque puede cerrarse así, una versión no |
+| Hooks | `.claude/settings.json` y `.claude/hooks/` | Formatea cada archivo Dart editado. Impide editar a mano código generado, imágenes golden y la matriz de trazabilidad, y dice qué comando los regenera. Al cerrar un turno corre la verificación rápida y, si falla, se la devuelve al agente una sola vez |
+| Agente revisor | `.claude/agents/reviewer.md` | Compara cada bloque con criterios y reglas. No escribió el código que revisa y no lo modifica: siembra violaciones en un clon que crea `tool/review_copy.sh`, para ver si las verificaciones las detectan. El clon rechaza cualquier push |
+| Revisión en CI | Flujo de GitHub | Un agente comenta cada pull request (AC-H8). Se omite si falta el secreto y nunca bloquea la integración. Lee texto que el pull request controla, así que solo puede leer el repositorio y correr tres comandos de `gh pr`; el propio flujo dice lo que aun así queda posible |
 | Mutation testing | `tool/` | Tests que pasan aunque el código esté mal |
 
 ### Lo que enseñó el primer día
@@ -77,15 +77,23 @@ Contra la documentación de Claude Code, el 17 de diciembre de 2026:
 
 - Un hook previo a la edición puede bloquearla, y uno de cierre de turno puede devolver al agente al trabajo con un mensaje. El de cierre trae una señal para no entrar en bucle y Claude Code limita además las continuaciones seguidas.
 - Claude Code lee `AGENTS.md`, pero si existe un `CLAUDE.md` solo lee ese: por eso `CLAUDE.md` lo importa.
-- Un agente es de solo lectura si no se le da la herramienta de terminal.
+- Un agente es de solo lectura si no se le da la herramienta de terminal. El revisor la necesita para sembrar violaciones, así que no es de solo lectura por construcción: no tiene herramientas de edición, trabaja en un clon que no puede subir nada y su informe incluye el estado del repositorio antes y después.
 - La revisión automática en CI no corre en pull requests que vienen de un fork, porque GitHub no les entrega secretos.
 
-## Por verificar durante la construcción
+Al construir el harness, el 18 de diciembre de 2026, contra la documentación y en una sesión real de Claude Code 2.1.348 abierta en el repositorio:
 
-- Que los hooks de plugins instalados en el equipo de desarrollo no choquen con los del repositorio. Uno de ellos bloquea `flutter test` por terminal.
+- **Los tres hooks corren.** La edición de `lib/app/routes.g.dart` se bloqueó con el comando que lo regenera, un archivo Dart recién escrito quedó formateado y el cierre de turno devolvió un aviso de análisis la primera vez y dejó cerrar la segunda. Cada hook tiene además su test, que corre el script con la misma entrada que le da Claude Code.
+- **La verificación rápida tarda unos 3 segundos**, así que el hook de cierre mantiene su alcance. En su segunda pasada no corre nada.
+- **Los hooks de plugins no chocan con los del repositorio.** El plugin de VGV del equipo de desarrollo también formatea y analiza cada archivo editado; los dos formatos dan el mismo resultado. Ese plugin bloquea `flutter test` y `dart test` por terminal: los agentes usan `tool/check.sh` o una herramienta de tests por MCP, y así lo dicen `AGENTS.md` y el agente revisor.
+- **La línea de coautoría** se desactiva con `attribution.commit` vacío. `attribution.sessionUrl` en falso quita además el enlace de sesión que una sesión en la nube añadiría como otra línea al final del commit. `includeCoAuthoredBy` está obsoleto. La firma de las descripciones de pull request no se toca.
+- **Un hook recibe en `cwd` el directorio donde trabaja el agente**, que puede ser una copia de trabajo distinta de aquella donde empezó la sesión. El hook de cierre verifica ese directorio.
+- **En CI, la acción de revisión toma `.claude/`, `.mcp.json`, `CLAUDE.md` y `AGENTS.md` de la rama base**, no del pull request, y omite los pull requests de forks. El flujo desactiva los hooks del repositorio: correrían `tool/check.sh` sin Flutter y ejecutarían código del pull request junto a los secretos.
+- **Un control del equipo de Jorge, ajeno al repositorio, rechaza un `feat:` o un `fix:` en una rama sin un commit `test:` anterior.** Lee el comando, así que los títulos se pasan con `git commit -m`. G-T4 pasa a pedir lo mismo: el test primero, en un commit propio que queda en rojo, y la rama siempre en verde al final. El historial de este bloque se rehízo con esa forma, y `AGENTS.md`, las convenciones, las skills y el agente revisor lo enseñan.
+- **No se referencian reglas ni skills externas.** `docs/conventions.md` recoge las de Jorge con las diferencias de este proyecto. Las del plugin de VGV siguen disponibles en su equipo, pero el repositorio no depende de ellas (G-H3).
 
-- Qué reglas y skills oficiales de Flutter y de VGV conviene referenciar en lugar de reescribir.
-- Que el hook de cierre de turno no vuelva lento el trabajo: si la verificación rápida pasa de unos segundos, se reduce su alcance.
+## Por verificar
+
+- La revisión automática en CI solo ha corrido sin secreto: en el pull request #5 se omitió con su aviso y terminó en verde. Falta verla comentar, y comprobar ahí las restricciones del agente, que se probaron en una sesión local con las mismas reglas.
 
 ## Qué sacrificamos
 
