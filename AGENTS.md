@@ -34,6 +34,8 @@ Si el enunciado o la especificación ya responden una pregunta, no la hagas. Si 
 ```sh
 tool/check.sh                             # todo lo que corre CI, cerca de un minuto
 tool/check.sh --quick                     # solo formato y análisis, tres segundos
+tool/check.sh --goldens                   # solo los golden tests, que necesitan macOS
+tool/check.sh --no-goldens                # todo menos los golden, como CI en Linux
 tool/format.sh                            # formatea el repositorio
 dart run build_runner build --workspace   # regenera modelos, base de datos y rutas
 flutter gen-l10n                          # regenera las traducciones

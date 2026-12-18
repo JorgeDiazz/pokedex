@@ -51,14 +51,14 @@ El cliente de la API se sustituye por un doble escrito a mano, como recomienda l
 
 **Golden tests.** `alchemist` produce dos juegos:
 
-- Los de CI reemplazan el texto por bloques, lo que elimina la mayor diferencia entre sistemas. Aun así las formas suavizadas y las imágenes pueden variar entre un Mac y un Linux, así que se generan y se comprueban solo en macOS, que es también el sistema de CI. Son los que se versionan.
+- Los de CI reemplazan el texto por bloques, lo que elimina la mayor diferencia entre sistemas. Aun así las formas suavizadas y las imágenes pueden variar entre un Mac y un Linux, así que se generan y se comprueban solo en macOS. Son los que se versionan.
 - Los de plataforma, con texto real, se generan en local para revisar a ojo y no se versionan.
 
 Una imagen agrupa todos los estados de una pantalla en un tamaño y un tema. Las imágenes de Pokémon se sustituyen por un relleno generado y las animaciones se congelan en un instante fijo. En el primer bloque se sube un golden trivial para confirmar que CI y el equipo local producen la misma imagen.
 
-Quien corra `tool/check.sh` en Linux o Windows ejecuta todo menos los golden. El README lo dice.
+Quien corra `tool/check.sh` en Linux o Windows ejecuta todo menos los golden, y eso mismo hace CI. El README lo dice.
 
-**Cobertura.** CI exige 100 % en dominio y datos y 90 % en la app y el sistema de diseño, y ningún archivo por debajo de 80 % (G-T6). No cuentan el código generado, las traducciones generadas, las vistas previas ni los archivos que solo declaran tablas: `drift` no registra ejecución en esas declaraciones aunque las tablas se usen.
+**Cobertura.** CI exige 100 % en dominio y datos y 90 % en la app y el sistema de diseño, y ningún archivo por debajo de 80 % (G-T6). Se mide sin los golden tests (G-T3): un golden comprueba cómo se ve algo, no cómo se comporta. No cuentan el código generado, las traducciones generadas, las vistas previas ni los archivos que solo declaran tablas: `drift` no registra ejecución en esas declaraciones aunque las tablas se usen.
 
 **Convenciones.** Los tests corren en orden aleatorio, reflejan la estructura de `lib/`, agrupan por clase y por método, usan dobles privados y buscan widgets por tipo. Los modelos de la API usan `json_serializable` con nombres en `snake_case`. La respuesta de detalle, de hasta 500 KB, se decodifica fuera del hilo de la interfaz. Los errores se registran con `dart:developer`, nunca con `print`. La excepción es el punto único de reporte (AC-N5), que escribe con `debugPrint`: `dart:developer` no escribe nada en un build de release ni en la consola del navegador. Estas reglas vienen de las convenciones de Flutter con las que trabaja Jorge y quedan escritas en `docs/conventions.md` ([0008](0008-ai-harness.md)).
 
@@ -68,12 +68,20 @@ Quien corra `tool/check.sh` en Linux o Windows ejecuta todo menos los golden. El
 |---|---|
 | Ramas | Una rama corta por bloque del [plan](../../specs/03-plan.md) y un pull request por rama. Se llaman `tipo/descripcion_corta`, en `snake_case` y con tres palabras como máximo (G-P10). Se integran sin aplastar commits (G-P7) |
 | Commits | El estándar que Jorge usa en todos sus proyectos: título según Conventional Commits y cuerpo en lista con verbos en pasado, en inglés, sin coautoría, con los criterios entre paréntesis (G-P4). El commit que integra un pull request lleva el título del pull request (G-P11). `tool/check.sh` y CI lo comprueban |
-| CI | GitHub Actions. En macOS, un trabajo corre `tool/check.sh` y otro la prueba de punta a punta en Chrome y en un simulador de iOS. En Linux, un tercero la corre en un emulador de Android |
+| CI | GitHub Actions. En Linux, un flujo corre `tool/check.sh` completo, sin los golden tests. En macOS, otro corre `tool/check.sh --goldens` cuando un pull request puede cambiar una imagen. La prueba de punta a punta corre en macOS, en Chrome y en un simulador de iOS, y en Linux, en un emulador de Android |
 | Demo web | Firebase Hosting, proyecto `pokedex-87220`. Cada cambio en `main` se despliega; cada pull request publica una vista previa con su URL |
 | Acceso de CI a Firebase | Sin llave guardada, con federación de identidad entre GitHub y Google, que es lo que recomienda la acción oficial. Si no se puede, una llave de cuenta de servicio como secreto |
 | Android | Cada etiqueta `v*` compila un APK de release y lo adjunta a una release de GitHub. Va firmado con la llave de depuración: sirve para instalar y probar, no para una tienda |
 | Dependencias | Dependabot para paquetes y acciones |
 | Hooks de git | Ninguno propio. El equipo de desarrollo ya tiene uno a nivel de máquina y la barrera es CI |
+
+**Dónde corre cada cosa.** Hasta el 18 de diciembre de 2026 todo `tool/check.sh` corría en macOS, porque ahí se comparan los golden. Ese día, 4 de 12 corridas de CI se cancelaron a los 15 minutos porque GitHub no asignó ningún equipo de macOS, dos de ellas en `main`: la rama principal mostraba una comprobación fallida por una razón que no era el código. Desde entonces:
+
+- La comprobación completa corre en Linux, donde siempre hay un equipo, en cada pull request y en cada cambio de `main`. Ahí `tool/check.sh` deja fuera los golden tests.
+- Los golden se comparan solo en macOS, en un segundo flujo que llama a `tool/check.sh --goldens`. Corre solo en los pull requests que pueden cambiar una imagen: los que tocan el código de la app, `packages/app_ui`, los tests y sus imágenes, la configuración de los tests, la versión de Flutter, las versiones de los paquetes, el script o ese mismo flujo.
+- La cobertura se mide sin los golden tests en todos los sistemas (G-T3). El mínimo que exige CI en Linux es el mismo que ve quien corre el script en un Mac.
+
+CI sigue sin llamar a otra cosa que `tool/check.sh` (G-P1). En un Mac, `tool/check.sh --no-goldens` corre lo mismo que Linux.
 
 ## Verificado
 
@@ -86,22 +94,31 @@ En un proyecto desechable y en el andamiaje, el 17 de diciembre de 2026:
 - **La cobertura se exige con un script propio.** `very_good test` aplica un solo mínimo a todo el workspace y no tiene mínimo por archivo, que es lo que pide G-T6. `tool/coverage_gate.dart` lee el reporte de cada paquete y tiene sus propios tests.
 - **Las reglas de `very_good_analysis` 11 exigen la sintaxis de constructores de Dart 3.14** (`const new(...)`). Los tres generadores y `bloc lint` la entienden.
 - **`bloc lint` se instala con el proyecto.** `bloc_tools` es una dependencia de desarrollo, así que su versión queda en `pubspec.lock` y CI no instala nada global. Ignora los archivos cuya ruta pasa por un directorio oculto, que es donde viven las copias de trabajo de los agentes; ahí `tool/check.sh` analiza una copia.
-- **Golden.** La variante de plataforma solo se escribe al actualizar los golden: no se versiona, así que en un clon limpio no hay con qué compararla. CI corre en `macos-26` sobre Apple silicon, igual que el equipo de desarrollo.
+- **Golden.** La variante de plataforma solo se escribe al actualizar los golden: no se versiona, así que en un clon limpio no hay con qué compararla. El flujo de los golden corre en `macos-26` sobre Apple silicon, igual que el equipo de desarrollo.
+
+En local, el 18 de diciembre de 2026, al pasar CI a Linux:
+
+- **La comprobación pasa sin los golden tests.** En un Mac, `tool/check.sh --no-goldens` termina en verde con la cobertura incluida. `app_ui` queda en 100 % con su test del tema que no es golden.
+- **`tool/check.sh --goldens` corre solo los golden** de los paquetes de Flutter, y falla cuando se cambia el color del tema.
+- **Los modos del script tienen tests** que lo corren en una copia del repositorio donde `flutter`, `dart`, `git` y `uname` solo anotan cómo se les llamó: así se prueba en un Mac lo que hará en Linux.
 
 ## Por verificar durante la construcción
 
 - Que la prueba de punta a punta corra estable en CI: con chromedriver, en el simulador de iOS y en un emulador de Android. El emulador va en Linux porque los equipos de macOS de GitHub no suelen poder arrancarlo; se confirma al montarlo.
 - Que la organización de Google de la cuenta permita la federación de identidad.
+- Que `tool/check.sh` pase en un equipo de Linux de GitHub: es la primera vez que los tests corren fuera de macOS. Ese equipo ya trae bash, git, `jq` y `shasum`; el comando `bloc` y el SQLite de los tests de datos llegan con los paquetes del proyecto. Lo muestra la primera corrida.
 
 ## Qué sacrificamos
 
 - Un paso de generación de código y más tiempo de CI.
 - Los golden corren en el motor de pruebas, no en Chrome: lo que se ve en Web lo cubren la prueba de punta a punta y la lista manual.
-- Los golden solo se comprueban en macOS.
+- Los golden solo se comprueban en macOS, y solo cuando un pull request toca algo que puede cambiar una imagen.
+- CI ya no corre los demás tests en macOS: una diferencia entre sistemas que no sea de imagen la ve quien corre el script en su Mac, no CI.
 - El APK no sirve para publicar en una tienda.
 
 ## Qué nos haría cambiar
 
-- Colaboradores en Linux o Windows: generar los golden en un contenedor para que cualquiera pueda comprobarlos.
+- Colaboradores en Linux o Windows: generar los golden en un contenedor para que cualquiera pueda comprobarlos. Con eso el flujo de los golden vuelve a ser parte de CI en Linux.
+- Un fallo que solo aparezca en macOS: correr ahí también la comprobación completa, aunque tenga que esperar equipo.
 - Autenticación o reintentos comunes a muchas llamadas: un cliente HTTP con interceptores.
 - Publicación en tiendas: firma propia y distribución por los canales de cada tienda.
