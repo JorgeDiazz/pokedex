@@ -1437,8 +1437,8 @@ void main() {
       );
 
       blocTest<PokedexCubit, PokedexState>(
-        'AC-L14 a refresh asked for while a page is on its way runs when '
-        'that page ends',
+        'AC-L14 a refresh asked for while a page is on its way shows at '
+        'once and runs when that page ends',
         build: buildCubit,
         act: (cubit) async {
           await open(cubit, _saved(20));
@@ -1453,7 +1453,7 @@ void main() {
         skip: _opening,
         expect: () => [
           _shown(20, pageCount: 2, isLoadingPage: true),
-          _shown(20, pageCount: 2),
+          _shown(20, pageCount: 2, isLoadingPage: true, isRefreshing: true),
           _shown(20, pageCount: 2, isRefreshing: true),
           _shown(20, pageCount: 1),
         ],
@@ -1475,9 +1475,9 @@ void main() {
         expect: () => [
           _asked,
           const PokedexState(
-            status: PokedexStatus.failure,
             pageCount: 1,
-            pageFailure: ServerError(),
+            isLoadingPage: true,
+            isRefreshing: true,
           ),
           const PokedexState(
             status: PokedexStatus.failure,
@@ -1509,7 +1509,7 @@ void main() {
         skip: _opening,
         expect: () => [
           _shown(20, pageCount: 2, isLoadingPage: true),
-          _shown(20, pageCount: 2),
+          _shown(20, pageCount: 2, isLoadingPage: true, isRefreshing: true),
           _shown(20, pageCount: 2, isRefreshing: true),
           _shown(20, pageCount: 1),
         ],
