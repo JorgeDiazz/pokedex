@@ -34,6 +34,7 @@ git remote set-url --push origin disabled
 
 # A push by path or by URL does not go through the remote, so a hook refuses
 # every push. It stops a push by mistake: --no-verify still skips it.
+mkdir -p .git/hooks
 printf '%s\n' '#!/bin/sh' 'echo "This copy never pushes." >&2' 'exit 1' \
   >.git/hooks/pre-push
 chmod +x .git/hooks/pre-push
