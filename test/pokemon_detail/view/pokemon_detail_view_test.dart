@@ -394,6 +394,25 @@ void main() {
       expect(backs, equals(1));
     });
 
+    testWidgets('AC-U3 not found, without connection and failed each draw a '
+        'motif of their own', (tester) async {
+      final motifs = <StateMotifKind>[];
+      for (final failure in const [NotFound(), NoConnection(), ServerError()]) {
+        repository.failure = failure;
+        await pumpDetail(tester);
+        motifs.add(tester.widget<StateBlock>(find.byType(StateBlock)).motif);
+      }
+
+      expect(
+        motifs,
+        equals([
+          StateMotifKind.notFound,
+          StateMotifKind.offline,
+          StateMotifKind.failure,
+        ]),
+      );
+    });
+
     testWidgets('AC-D2 a detail that fails shows the reason and a retry, '
         'which asks once', (tester) async {
       repository.failure = const ServerError();

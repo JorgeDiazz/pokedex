@@ -363,6 +363,18 @@ void main() {
       expect(find.text(l10n.retry.toUpperCase()), findsOneWidget);
     });
 
+    testWidgets('AC-U3 the failure and the empty state each draw a motif of '
+        'their own', (tester) async {
+      final motifs = <StateMotifKind>[];
+      for (final failure in const [ServerError(), NoConnection()]) {
+        repository.pageFailure = (_) => failure;
+        await pumpList(tester);
+        motifs.add(tester.widget<StateBlock>(find.byType(StateBlock)).motif);
+      }
+
+      expect(motifs, equals([StateMotifKind.failure, StateMotifKind.empty]));
+    });
+
     testWidgets('AC-L7 shows the empty state when PokéAPI has no results', (
       tester,
     ) async {
