@@ -471,6 +471,36 @@ void main() {
         );
       });
 
+      testWidgets('AC-R3 the list takes 30 % of the width next to a detail, '
+          'between 320 and 400 px', (tester) async {
+        for (final (window, list) in [
+          (const Size(900, 800), AppSizes.listPaneMin),
+          (_wide, _wide.width * AppLayout.listShare),
+          (const Size(1600, 900), AppSizes.listPaneMax),
+        ]) {
+          await pumpApp(tester, size: window);
+
+          expect(
+            tester.getSize(find.byType(PokedexView)).width,
+            moreOrLessEquals(list),
+            reason: '$window',
+          );
+        }
+      });
+
+      testWidgets('AC-R8 from 150 % of text a wide window shows one pane, so '
+          'that the names fit', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue =
+            AppBreakpoints.largeText;
+        await pumpApp(tester, size: _wide);
+
+        expect(find.byType(Cover), findsNothing);
+        expect(
+          tester.getSize(find.byType(PokedexView)).width,
+          equals(_wide.width),
+        );
+      });
+
       testWidgets('AC-R3 the selected row is inverted next to its detail', (
         tester,
       ) async {
@@ -676,6 +706,47 @@ void main() {
 
         expect(runs, isNot(contains('neither')));
         expect(runs.length, lessThanOrEqualTo(2), reason: '$panes');
+      });
+
+      testWidgets('AC-R5 the list takes the arrows to move the focus, which '
+          'on the web would scroll it', (tester) async {
+        await pumpApp(tester, size: _wide);
+
+        // The shortcuts of the page itself: the ones of the app above it map
+        // the arrows to the focus everywhere but on the web.
+        final shortcuts = find
+            .ancestor(
+              of: find.byType(PokedexView),
+              matching: find.byType(Shortcuts),
+            )
+            .evaluate()
+            .where(
+              (element) =>
+                  element.findAncestorWidgetOfExactType<PokedexPage>() != null,
+            )
+            .map((element) => (element.widget as Shortcuts).shortcuts)
+            .firstWhere(
+              (map) => map.containsKey(
+                const SingleActivator(LogicalKeyboardKey.arrowDown),
+              ),
+            );
+
+        expect(
+          shortcuts[const SingleActivator(LogicalKeyboardKey.arrowDown)],
+          isA<DirectionalFocusIntent>().having(
+            (intent) => intent.direction,
+            'direction',
+            TraversalDirection.down,
+          ),
+        );
+        expect(
+          shortcuts[const SingleActivator(LogicalKeyboardKey.arrowUp)],
+          isA<DirectionalFocusIntent>().having(
+            (intent) => intent.direction,
+            'direction',
+            TraversalDirection.up,
+          ),
+        );
       });
 
       testWidgets('AC-R5 the arrows move the focus along the rows', (
