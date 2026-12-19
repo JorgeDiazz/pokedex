@@ -253,3 +253,22 @@ Al medir con las tipografías reales salieron dos errores más: el botón de inf
 **Lo que el diseño mostraba y el contrato no traía**
 
 La marca de dos tipos en la fila y la etiqueta de habilidad oculta. Ningún criterio de aceptación las nombraba, así que ni la revisión del contrato ni la de las pantallas lo podían exigir: lo encontró el agente al comparar con el prototipo. Lección para la próxima especificación: lo que muestra el prototipo aprobado tiene que estar en los criterios.
+
+### Plataforma y composición, 19 de diciembre de 2026
+
+**Delegué**
+
+- Armar las dependencias reales de la app y verlas funcionando: en Chrome con una build de producción y las cabeceras de Hosting, y en un emulador de Android con un reinicio en modo avión.
+- Una revisión y dos reverificaciones con el agente revisor del repositorio.
+
+**Lo que encontró la revisión**
+
+- El paso que corría los tests en Chrome se saltaba en silencio si el test estaba marcado de otra forma, o si se saltaba un test.
+- Los archivos solo para Web quedaban fuera de la cobertura sin exigir ningún test.
+- Nada impedía que código solo para móvil llegara a la build web.
+- El ícono propio no estaba protegido: los de la plantilla de Flutter pasaban.
+- Si el almacenamiento no abría, la app funcionaba sin guardar nada y nadie se enteraba.
+
+**Lo que no se comprobó**
+
+iOS en el simulador: compila, pero el permiso para usar el simulador no se dio mientras el agente trabajaba.
