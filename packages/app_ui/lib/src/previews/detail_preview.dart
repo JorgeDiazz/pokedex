@@ -35,6 +35,34 @@ Widget posterPreview() => PreviewFrame(
   ),
 );
 
+/// The place of the artwork alone, settled, with what screen readers say
+/// of it written under it.
+@ThemedPreview(name: 'Poster artwork', group: 'Detail')
+Widget posterArtPreview() => PreviewFrame(
+  width: 240,
+  builder: (context, palette) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      AspectRatio(
+        aspectRatio: 1,
+        child: PosterArt(
+          sprite: PreviewSprite(color: palette[AppType.fire].accent),
+          artwork: null,
+          semanticLabel: 'Ilustración oficial de Charizard',
+          dissolve: const AlwaysStoppedAnimation(0),
+          settle: const AlwaysStoppedAnimation(1),
+          shadow: AppColors.of(context).ink,
+        ),
+      ),
+      Text(
+        'Ilustración oficial de Charizard',
+        style: AppTextStyles.of(context).label
+            .copyWith(color: AppColors.of(context).inkSoft),
+      ),
+    ],
+  ),
+);
+
 /// The poster while the detail loads: the number is there from the first
 /// instant, the field has no color yet and the data are placeholders.
 @ThemedPreview(name: 'Poster loading', group: 'Detail')

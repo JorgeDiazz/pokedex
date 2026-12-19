@@ -259,7 +259,7 @@ class _PosterState extends State<Poster> with TickerProviderStateMixin {
     );
   }
 
-  Widget _art(AppColors colors) => _Art(
+  Widget _art(AppColors colors) => PosterArt(
     sprite: widget.sprite,
     artwork: widget.artwork,
     semanticLabel: widget.artworkSemanticLabel,
@@ -306,9 +306,14 @@ class _Title extends StatelessWidget {
   }
 }
 
-/// The place of the artwork: a contact shadow, the sprite and, over it,
-/// the artwork once it arrives.
-class _Art extends StatelessWidget {
+/// The place of the artwork of a [Poster]: a contact shadow, the sprite
+/// and, over it, the artwork once it arrives.
+///
+/// The poster lays it out where [Poster.artRect] says. Its box is the
+/// square that the artwork is drawn in, which is what a check of what the
+/// artwork covers measures.
+class PosterArt extends StatelessWidget {
+  /// Creates the place of the artwork.
   const new({
     required this.sprite,
     required this.artwork,
@@ -316,13 +321,25 @@ class _Art extends StatelessWidget {
     required this.dissolve,
     required this.settle,
     required this.shadow,
+    super.key,
   });
 
+  /// The sprite, drawn until the artwork arrives.
   final Widget? sprite;
+
+  /// The official artwork, once it arrives.
   final Widget? artwork;
+
+  /// What screen readers say of the artwork.
   final String? semanticLabel;
+
+  /// How far the artwork has dissolved over the sprite, from 0 to 1.
   final Animation<double> dissolve;
+
+  /// The scale that the artwork settles to as it arrives.
   final Animation<double> settle;
+
+  /// The color of the contact shadow.
   final Color shadow;
 
   static const _shadowOpacity = 0.16;

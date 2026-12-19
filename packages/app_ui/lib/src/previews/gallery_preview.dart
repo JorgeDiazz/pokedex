@@ -35,6 +35,7 @@ const Map<String, Map<String, Widget Function()>> gallery = {
   'detail': {
     'poster': posterPreview,
     'poster_landscape': posterLandscapePreview,
+    'poster_art': posterArtPreview,
     'poster_bar': posterBarPreview,
     'detail_data': detailDataPreview,
     'compact_detail_data': compactDetailDataPreview,
