@@ -43,7 +43,10 @@ void main() {
     Future<PokedexDatabase> migrated() async {
       final database = PokedexDatabase(saved.newConnection());
       addTearDown(database.close);
-      await verifier.migrateAndValidate(database, 2);
+      await verifier.migrateAndValidate(
+        database,
+        GeneratedHelper.versions.last,
+      );
       return database;
     }
 
