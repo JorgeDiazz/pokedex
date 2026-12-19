@@ -326,6 +326,16 @@ void main() {
         expect(result.stderr, contains('golden tests of packages/app_ui'));
       });
 
+      test('G-T3 compares the images of the next package when one fails', () {
+        write('golden_exit', '1');
+
+        final result = check(option: '--goldens');
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('golden tests of .'));
+        expect(goldenRuns(), hasLength(2));
+      });
+
       test('G-T3 fails when no package has a golden test', () {
         write('golden_exit', '79');
         write('packages/app_ui/golden_exit', '79');
@@ -338,6 +348,40 @@ void main() {
 
       test('G-T3 refuses to compare the images outside macOS', () {
         final result = check(option: '--goldens', on: 'Linux');
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('only on macOS'));
+        expect(testRuns(), isEmpty);
+      });
+    });
+
+    group('--update-goldens', () {
+      test('G-T3 writes the images of every Flutter package again, and '
+          'runs nothing else', () {
+        final result = check(option: '--update-goldens');
+
+        expectPassed(result);
+        expect(calls(), hasLength(3));
+        expect(calls().first, equals('/ flutter pub get --enforce-lockfile'));
+        expect(
+          goldenRuns().map((call) => call.split(' ').first),
+          equals(['/', '/packages/app_ui/']),
+        );
+        expect(goldenRuns(), everyElement(contains(' --update-goldens')));
+      });
+
+      test('G-T3 writes the images of the next package when one fails', () {
+        write('golden_exit', '1');
+
+        final result = check(option: '--update-goldens');
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('golden tests of .'));
+        expect(goldenRuns(), hasLength(2));
+      });
+
+      test('G-T3 refuses to write the images outside macOS', () {
+        final result = check(option: '--update-goldens', on: 'Linux');
 
         expect(result.exitCode, isNot(0));
         expect(result.stderr, contains('only on macOS'));

@@ -23,7 +23,7 @@ Si el enunciado o la especificación ya responden una pregunta, no la hagas. Si 
 |---|---|
 | `lib/app/` | Arranque, inyección de dependencias y rutas. Es el único lugar que conoce los datos y los plugins |
 | `lib/<feature>/` | `cubit/` y `view/` de cada feature. No se importan entre sí |
-| `packages/pokedex_domain/` | Entidades, fallos tipados y contratos. Dart puro |
+| `packages/pokedex_domain/` | Entidades, fallos tipados y contratos. Dart puro. Aparte, en `previews.dart`, los Pokémon de las vistas previas |
 | `packages/pokedex_data/` | Cliente de PokéAPI, base de datos local y repositorio. Sin Flutter |
 | `packages/app_ui/` | Tokens, tema y componentes. No conoce el dominio |
 | `design/` | El prototipo aprobado y sus tokens. La interfaz se lee ahí antes de tocarla y tiene que igualarlo |
@@ -36,6 +36,7 @@ Si el enunciado o la especificación ya responden una pregunta, no la hagas. Si 
 tool/check.sh                             # todo lo que corre CI, cerca de un minuto
 tool/check.sh --quick                     # solo formato y análisis, tres segundos
 tool/check.sh --goldens                   # solo los golden tests, que necesitan macOS
+tool/check.sh --update-goldens            # vuelve a escribir las imágenes golden, en macOS
 tool/check.sh --no-goldens                # todo menos los golden, como CI en Linux
 tool/format.sh                            # formatea el repositorio
 dart run build_runner build --workspace   # regenera modelos, base de datos y rutas

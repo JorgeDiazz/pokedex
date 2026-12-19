@@ -8,6 +8,7 @@ import 'package:pokedex/app/view/pokedex_page.dart';
 import 'package:pokedex/l10n/preview_localizations.dart';
 import 'package:pokedex/pokedex/cubit/pokedex_cubit.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
+import 'package:pokedex_domain/previews.dart';
 
 /// Every preview of the page, by name: the Widget Previewer finds them by
 /// their annotation, and the tests draw each one in both themes (AC-E7).
@@ -56,61 +57,11 @@ Widget oneColumnPreview() => pokedexPageScreen();
 )
 Widget oneColumnDetailPreview() => pokedexPageScreen(selectedId: 6);
 
-/// The first Pokémon of the Pokédex, by name and type.
-const List<(String, PokemonType)> _pokedex = [
-  ('bulbasaur', PokemonType.grass),
-  ('ivysaur', PokemonType.grass),
-  ('venusaur', PokemonType.grass),
-  ('charmander', PokemonType.fire),
-  ('charmeleon', PokemonType.fire),
-  ('charizard', PokemonType.fire),
-  ('squirtle', PokemonType.water),
-  ('wartortle', PokemonType.water),
-  ('blastoise', PokemonType.water),
-  ('caterpie', PokemonType.bug),
-  ('metapod', PokemonType.bug),
-  ('butterfree', PokemonType.bug),
-];
-
-Uri _sprite(int id) => Uri(scheme: 'preview', path: '$id');
-
-Uri _artwork(int id) => Uri(scheme: 'preview', path: 'artwork/$id');
-
-/// The list, with the Pokémon that the previews open marked.
+/// The first twelve rows, with Charizard opened: the previews open it.
 final List<PokedexEntry> _entries = [
-  for (final (index, (name, type)) in _pokedex.indexed)
-    PokedexEntry(
-      id: index + 1,
-      name: name,
-      spriteUrl: _sprite(index + 1),
-      types: [if (index + 1 == 6) type],
-    ),
+  for (var id = 1; id <= 12; id++)
+    previewEntry(id, opened: id == previewCharizard.id),
 ];
-
-PokemonDetail _detailOf(int id) {
-  final (name, type) = _pokedex[(id - 1) % _pokedex.length];
-  return PokemonDetail(
-    id: id,
-    name: name,
-    spriteUrl: _sprite(id),
-    artworkUrl: _artwork(id),
-    types: [type],
-    heightMeters: 1.7,
-    weightKilograms: 90.5,
-    abilities: const [
-      PokemonAbility(name: 'blaze', isHidden: false),
-      PokemonAbility(name: 'solar-power', isHidden: true),
-    ],
-    stats: const PokemonStats(
-      hp: 78,
-      attack: 84,
-      defense: 78,
-      specialAttack: 109,
-      specialDefense: 85,
-      speed: 100,
-    ),
-  );
-}
 
 /// The page on a screen of [size].
 class _Screen extends StatelessWidget {
@@ -183,8 +134,10 @@ class _PreviewRepository implements PokemonRepository {
 
   static const _artworkSide = 300;
 
+  /// Only Charizard is saved: it is the one the previews open.
   @override
-  Stream<PokemonDetail?> watchPokemon(int id) => Stream.value(_detailOf(id));
+  Stream<PokemonDetail?> watchPokemon(int id) =>
+      Stream.value(id == previewCharizard.id ? previewCharizard : null);
 
   @override
   Future<void> ensurePokemon(
@@ -194,12 +147,10 @@ class _PreviewRepository implements PokemonRepository {
 
   @override
   Future<Uint8List> loadImage(Uri url) {
-    final segments = url.pathSegments;
-    final id = int.tryParse(segments.last) ?? 1;
-    final type = AppType.values.byName(
-      _pokedex[(id - 1) % _pokedex.length].$2.name,
-    );
-    return segments.first == 'artwork'
+    final id = int.tryParse(url.pathSegments.last) ?? 1;
+    final (id: _, name: _, :types) = previewPokedex[id - 1];
+    final type = AppType.values.byName(types.first.name);
+    return url == previewArtwork(id)
         ? previewSpriteBytes(type, side: _artworkSide)
         : previewSpriteBytes(type);
   }

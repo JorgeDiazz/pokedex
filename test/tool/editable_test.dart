@@ -16,7 +16,7 @@ void main() {
       ('lib/l10n/gen/app_localizations_es.dart', 'flutter gen-l10n'),
       (
         '/repo/packages/app_ui/test/src/goldens/ci/app_theme.png',
-        'flutter test --update-goldens --tags golden',
+        'tool/check.sh --update-goldens',
       ),
       ('docs/traceability.md', 'dart run tool/traceability.dart'),
       (

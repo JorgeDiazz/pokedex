@@ -8,6 +8,7 @@ import 'package:pokedex/l10n/preview_localizations.dart';
 import 'package:pokedex/pokedex/cubit/pokedex_cubit.dart';
 import 'package:pokedex/pokedex/view/pokedex_view.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
+import 'package:pokedex_domain/previews.dart';
 
 /// Every preview of the list, by name: the Widget Previewer finds them by
 /// their annotation, and the tests draw each one in both themes (AC-E7).
@@ -226,46 +227,13 @@ Widget compactListPreview() => pokedexViewScreen(
   size: const Size(844, 390),
 );
 
-/// The first Pokémon of the Pokédex, by name and type.
-const List<(String, AppType)> _pokedex = [
-  ('bulbasaur', AppType.grass),
-  ('ivysaur', AppType.grass),
-  ('venusaur', AppType.grass),
-  ('charmander', AppType.fire),
-  ('charmeleon', AppType.fire),
-  ('charizard', AppType.fire),
-  ('squirtle', AppType.water),
-  ('wartortle', AppType.water),
-  ('blastoise', AppType.water),
-  ('caterpie', AppType.bug),
-  ('metapod', AppType.bug),
-  ('butterfree', AppType.bug),
-  ('weedle', AppType.bug),
-  ('kakuna', AppType.bug),
-  ('beedrill', AppType.bug),
-  ('pidgey', AppType.normal),
-  ('pidgeotto', AppType.normal),
-  ('pidgeot', AppType.normal),
-  ('rattata', AppType.normal),
-  ('raticate', AppType.normal),
-];
-
-/// The ones that were opened, with their types: their rows are marked.
-const Map<int, List<PokemonType>> _opened = {
-  1: [PokemonType.grass, PokemonType.poison],
-  4: [PokemonType.fire],
-  6: [PokemonType.fire, PokemonType.flying],
-};
+/// The Pokémon that were opened: their rows are marked with their types.
+const Set<int> _opened = {1, 4, 6};
 
 /// The first [count] entries, with the opened ones marked.
 List<PokedexEntry> _entries(int count) => [
-  for (final (index, (name, _)) in _pokedex.take(count).indexed)
-    PokedexEntry(
-      id: index + 1,
-      name: name,
-      spriteUrl: Uri(scheme: 'preview', path: '${index + 1}'),
-      types: _opened[index + 1] ?? const [],
-    ),
+  for (var id = 1; id <= count; id++)
+    previewEntry(id, opened: _opened.contains(id)),
 ];
 
 /// The list in [state], on a screen of [size].
@@ -336,7 +304,8 @@ class _PreviewRepository implements PokemonRepository {
   @override
   Future<Uint8List> loadImage(Uri url) {
     final id = int.tryParse(url.path) ?? 1;
-    return previewSpriteBytes(_pokedex[(id - 1) % _pokedex.length].$2);
+    final (id: _, name: _, :types) = previewPokedex[id - 1];
+    return previewSpriteBytes(AppType.values.byName(types.first.name));
   }
 
   @override

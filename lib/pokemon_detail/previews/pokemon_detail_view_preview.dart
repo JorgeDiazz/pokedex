@@ -8,6 +8,7 @@ import 'package:pokedex/l10n/preview_localizations.dart';
 import 'package:pokedex/pokemon_detail/cubit/pokemon_detail_cubit.dart';
 import 'package:pokedex/pokemon_detail/view/pokemon_detail_view.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
+import 'package:pokedex_domain/previews.dart';
 
 /// Every preview of the detail, by name: the Widget Previewer finds them by
 /// their annotation, and the tests draw each one in both themes (AC-E7).
@@ -132,37 +133,10 @@ Widget detailFailurePreview() => _preview('detail_failure');
 )
 Widget detailCompactPreview() => _preview('detail', size: const Size(844, 390));
 
-final Uri _sprite = Uri(scheme: 'preview', path: 'sprite');
-final Uri _artwork = Uri(scheme: 'preview', path: 'artwork');
+/// The row of Charizard, which was opened: it has its types.
+final PokedexEntry _entry = previewEntry(6, opened: true);
 
-final PokedexEntry _entry = PokedexEntry(
-  id: 6,
-  name: 'charizard',
-  spriteUrl: _sprite,
-  types: const [PokemonType.fire, PokemonType.flying],
-);
-
-final PokemonDetail _charizard = PokemonDetail(
-  id: 6,
-  name: 'charizard',
-  spriteUrl: _sprite,
-  artworkUrl: _artwork,
-  types: const [PokemonType.fire, PokemonType.flying],
-  heightMeters: 1.7,
-  weightKilograms: 90.5,
-  abilities: const [
-    PokemonAbility(name: 'blaze', isHidden: false),
-    PokemonAbility(name: 'solar-power', isHidden: true),
-  ],
-  stats: const PokemonStats(
-    hp: 78,
-    attack: 84,
-    defense: 78,
-    specialAttack: 109,
-    specialDefense: 85,
-    speed: 100,
-  ),
-);
+final PokemonDetail _charizard = previewCharizard;
 
 /// The detail in [state], on a screen of [size].
 class _Screen extends StatelessWidget {
@@ -228,8 +202,10 @@ class _PreviewRepository implements PokemonRepository {
 
   @override
   Future<Uint8List> loadImage(Uri url) => previewSpriteBytes(
-    AppType.fire,
-    side: url == _artwork ? _artworkSide : AppMetrics.regular.sprite.toInt(),
+    AppType.values.byName(_charizard.types.first.name),
+    side: url == _charizard.artworkUrl
+        ? _artworkSide
+        : AppMetrics.regular.sprite.toInt(),
   );
 
   @override

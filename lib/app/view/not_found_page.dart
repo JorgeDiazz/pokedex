@@ -22,17 +22,23 @@ class NotFoundPage extends StatelessWidget {
       color: AppColors.of(context).ink,
       child: ColoredBox(
         color: AppColors.of(context).paper,
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              child: StateBlock(
-                motif: StateMotifKind.notFound,
-                motifText: l10n.pokemonNumber(asked),
-                title: l10n.notFoundTitle,
-                body: l10n.notFoundBody,
-                action: AppButton(
-                  label: l10n.backToList,
-                  onPressed: () => const PokedexRoute().go(context),
+        // On a phone on its side the state takes its compact sizes, as in
+        // the list and the detail, so that the way back stays in sight.
+        child: AppDensity(
+          compact:
+              MediaQuery.sizeOf(context).height <= AppBreakpoints.compactHeight,
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                child: StateBlock(
+                  motif: StateMotifKind.notFound,
+                  motifText: l10n.pokemonNumber(asked),
+                  title: l10n.notFoundTitle,
+                  body: l10n.notFoundBody,
+                  action: AppButton(
+                    label: l10n.backToList,
+                    onPressed: () => const PokedexRoute().go(context),
+                  ),
                 ),
               ),
             ),

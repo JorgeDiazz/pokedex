@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show BoxHeightStyle;
 
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -39,9 +40,9 @@ Future<void> loadAppFonts() async {
 /// Draws [screen], which is [size], in the light theme and in the dark one,
 /// with the text at [textScale], and checks each time that nothing
 /// overflows, that every control is 48 by 48 or more, both where it answers
-/// and what it draws, and labelled, and that no text is drawn under its
-/// least size, and that no text and no control touches the artwork of a
-/// poster (AC-R8, G-U10).
+/// and what it draws, and labelled, that no text is drawn under its least
+/// size, that no word is broken across two lines, and that no text and no
+/// control touches the artwork of a poster (AC-R8, G-U10).
 Future<void> checkScreen(
   WidgetTester tester,
   Widget Function() screen,
@@ -86,6 +87,7 @@ Future<void> checkScreen(
       isEmpty,
       reason: theme.brightness.name,
     );
+    expect(brokenWords(tester), isEmpty, reason: theme.brightness.name);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -122,6 +124,30 @@ List<String> smallDrawnText(WidgetTester tester) => [
             when drawn < _leastSizeAt(element) - _rounding)
           '"$text" is drawn at ${drawn.toStringAsFixed(1)} px',
 ];
+
+/// One line per word on screen that is drawn on two lines, like a label
+/// of a switch squeezed into less room than it needs (AC-R8).
+List<String> brokenWords(WidgetTester tester) => [
+  for (final element in find.byType(RichText).evaluate())
+    if (element.renderObject case final RenderParagraph paragraph)
+      for (final word in RegExp(
+        r'\S+',
+      ).allMatches(paragraph.text.toPlainText()))
+        if (_linesOf(paragraph, word.start, word.end) > 1)
+          '"${word[0]}" is broken in "${paragraph.text.toPlainText()}"',
+];
+
+/// On how many lines [paragraph] draws its text from [start] to [end].
+///
+/// Each box takes the height of its whole line, so the parts of a word in
+/// two sizes, like a value and its unit, share their top.
+int _linesOf(RenderParagraph paragraph, int start, int end) => {
+  for (final box in paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: start, extentOffset: end),
+    boxHeightStyle: BoxHeightStyle.max,
+  ))
+    box.top.round(),
+}.length;
 
 /// One line per pair of texts under [within] that overlap on the screen,
 /// like the figure of an axis of the radar and the name over it (AC-R8).

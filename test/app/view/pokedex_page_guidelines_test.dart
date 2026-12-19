@@ -1,7 +1,10 @@
+import 'package:app_ui/app_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/previews/pokedex_page_preview.dart';
 import 'package:pokedex/app/view/not_found_page.dart';
 import 'package:pokedex/app/view/pokedex_page.dart';
+import 'package:pokedex/l10n/preview_localizations.dart';
 
 import '../../helpers/screen_checks.dart';
 
@@ -45,5 +48,32 @@ void main() {
         await checkScreen(tester, () => const NotFoundPage(asked: 'abc'), size);
       });
     }
+
+    testWidgets('AC-D3 the page of an address that is no route shows its way '
+        'back to the list whole, without scrolling, on a phone on its side', (
+      tester,
+    ) async {
+      const phoneOnItsSide = Size(844, 390);
+      final localizations = previewLocalizations();
+      tester.view
+        ..physicalSize = phoneOnItsSide
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          locale: localizations.locale,
+          localizationsDelegates: localizations.localizationsDelegates,
+          supportedLocales: localizations.supportedLocales,
+          home: const NotFoundPage(asked: 'abc'),
+        ),
+      );
+
+      expect(
+        tester.getRect(find.byType(AppButton)).bottom,
+        lessThanOrEqualTo(phoneOnItsSide.height),
+      );
+    });
   });
 }
