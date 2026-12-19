@@ -8,9 +8,10 @@ import 'package:material_ui/material_ui.dart';
 /// of 26.
 ///
 /// Whether they must show a surface of 48 is still to be decided (AC-R8).
-/// Until then [undersizedControls] measures only their touch area. Taking
-/// one out of this set makes it measure what the control draws, like every
-/// other control.
+/// Until then [undersizedControls] measures only the touch area of their
+/// own button; any control inside it or in what it opens, like the
+/// explanation of `InfoTip`, is measured in full. Taking one out of this
+/// set makes it measure what the control draws, like every other control.
 const iconOnlyControls = <Type>{AppIconButton, InfoTip};
 
 /// One line per control on screen whose touch area, or the surface that it
@@ -42,13 +43,27 @@ List<String> undersizedControls(
 /// What a size may lose to rounding, after the scales of a layout.
 const _rounding = 0.01;
 
+/// Whether [control] is the button of one of the [iconOnly] controls
+/// itself.
+///
+/// What such a control shows in an overlay, like the open explanation of
+/// `InfoTip`, belongs to it in the tree of widgets but is drawn elsewhere:
+/// only a control drawn inside its box is its button.
 bool _isIconOnly(Element control, Set<Type> iconOnly) {
-  var found = false;
+  Element? owner;
   control.visitAncestorElements((ancestor) {
-    found = iconOnly.contains(ancestor.widget.runtimeType);
-    return !found && ancestor.widget is! Pressable;
+    if (iconOnly.contains(ancestor.widget.runtimeType)) owner = ancestor;
+    return owner == null && ancestor.widget is! Pressable;
   });
-  return found;
+  final box = owner?.findRenderObject();
+  for (
+    var node = control.findRenderObject();
+    node != null;
+    node = node.parent
+  ) {
+    if (identical(node, box)) return true;
+  }
+  return false;
 }
 
 /// The box that [control] is seen as, in the coordinates of the screen.
