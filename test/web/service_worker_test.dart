@@ -65,10 +65,13 @@ final _buildIn = RegExp(
 void main() {
   group('serviceWorkerFor', () {
     final template = File('tool/service_worker.js').readAsStringSync();
+    const hosting = '{"hosting": {"public": "build/web"}}';
 
     test('AC-O11 saves at install what the app needs to start in any '
         'browser', () {
-      final build = _buildOf(serviceWorkerFor(_manifestOf(_build), template));
+      final build = _buildOf(
+        serviceWorkerFor(_manifestOf(_build), template, hosting),
+      );
 
       expect(
         build['precache'],
@@ -94,7 +97,9 @@ void main() {
 
     test('AC-O11 leaves for when a page asks for them the variants of the '
         'engine and of the compiled app, and the licenses', () {
-      final build = _buildOf(serviceWorkerFor(_manifestOf(_build), template));
+      final build = _buildOf(
+        serviceWorkerFor(_manifestOf(_build), template, hosting),
+      );
 
       expect(
         build['onDemand'],
@@ -119,7 +124,7 @@ void main() {
         'build', () {
       final manifest = _manifestOf(['index.html', 'service_worker.js']);
 
-      final build = _buildOf(serviceWorkerFor(manifest, template));
+      final build = _buildOf(serviceWorkerFor(manifest, template, hosting));
 
       expect(build['precache'], equals(['index.html']));
       expect(build['onDemand'], isEmpty);
@@ -129,16 +134,19 @@ void main() {
       final manifest = _manifestOf(_build);
 
       expect(
-        _buildOf(serviceWorkerFor(manifest, template))['version'],
-        equals(_buildOf(serviceWorkerFor(manifest, template))['version']),
+        _buildOf(serviceWorkerFor(manifest, template, hosting))['version'],
+        equals(
+          _buildOf(serviceWorkerFor(manifest, template, hosting))['version'],
+        ),
       );
     });
 
     test('AC-O11 names another cache when a file of the build changes', () {
-      final before = serviceWorkerFor(_manifestOf(_build), template);
+      final before = serviceWorkerFor(_manifestOf(_build), template, hosting);
       final after = serviceWorkerFor(
         _manifestOf(_build, hash: '4567cdef'),
         template,
+        hosting,
       );
 
       expect(
@@ -150,8 +158,29 @@ void main() {
     test('AC-O11 names another cache when the worker changes', () {
       final manifest = _manifestOf(_build);
 
-      final before = serviceWorkerFor(manifest, template);
-      final after = serviceWorkerFor(manifest, '$template\n// Changed.\n');
+      final before = serviceWorkerFor(manifest, template, hosting);
+      final after = serviceWorkerFor(
+        manifest,
+        '$template\n// Changed.\n',
+        hosting,
+      );
+
+      expect(
+        _buildOf(after)['version'],
+        isNot(equals(_buildOf(before)['version'])),
+      );
+    });
+
+    test('AC-O11 names another cache when the hosting changes, so that no '
+        'page keeps the headers of the one before', () {
+      final manifest = _manifestOf(_build);
+
+      final before = serviceWorkerFor(manifest, template, hosting);
+      final after = serviceWorkerFor(
+        manifest,
+        template,
+        '{"hosting": {"public": "build/web", "headers": []}}',
+      );
 
       expect(
         _buildOf(after)['version'],
@@ -161,7 +190,7 @@ void main() {
 
     test('AC-O11 writes the template as it is but for the line of the '
         'build', () {
-      final worker = serviceWorkerFor(_manifestOf(_build), template);
+      final worker = serviceWorkerFor(_manifestOf(_build), template, hosting);
 
       expect(worker.replaceFirst(_buildIn, buildLine), equals(template));
     });
@@ -169,28 +198,36 @@ void main() {
     test('AC-O11 rejects a manifest of another version', () {
       final manifest = jsonEncode({'version': 2, 'entries': <Object>[]});
 
-      expect(() => serviceWorkerFor(manifest, template), throwsFormatException);
+      expect(
+        () => serviceWorkerFor(manifest, template, hosting),
+        throwsFormatException,
+      );
     });
 
     test('AC-O11 rejects a build without index.html, which every page of '
         'the app is answered with', () {
       expect(
-        () => serviceWorkerFor(_manifestOf(['flutter_bootstrap.js']), template),
+        () => serviceWorkerFor(
+          _manifestOf(['flutter_bootstrap.js']),
+          template,
+          hosting,
+        ),
         throwsFormatException,
       );
     });
 
     test('AC-O11 rejects a template without the line of the build', () {
       expect(
-        () => serviceWorkerFor(_manifestOf(_build), '// No build.\n'),
+        () => serviceWorkerFor(_manifestOf(_build), '// No build.\n', hosting),
         throwsArgumentError,
       );
     });
 
     // The browser tests register these workers: they run exactly what the
-    // generator writes. After a change of the template, write them again
-    // with `dart run tool/service_worker.dart` on a folder that holds the
-    // manifest as precache_manifest.json, and copy its service_worker.js.
+    // generator writes for the hosting of firebase.json. After a change of
+    // either, write them again with `dart run tool/service_worker.dart` on a
+    // folder that holds the manifest as precache_manifest.json, and copy its
+    // service_worker.js.
     for (final (manifest, worker) in [
       ('precache_manifest.json', 'service_worker.js'),
       ('next_manifest.json', 'next_service_worker.js'),
@@ -205,6 +242,7 @@ void main() {
             serviceWorkerFor(
               File('$fixture/$manifest').readAsStringSync(),
               template,
+              File('firebase.json').readAsStringSync(),
             ),
           ),
         );
@@ -219,7 +257,8 @@ void main() {
 
     tearDown(() => build.deleteSync(recursive: true));
 
-    test('AC-O11 writes service_worker.js into the build it is given', () {
+    test('AC-O11 writes service_worker.js into the build it is given, for '
+        'the hosting of firebase.json', () {
       final manifest = _manifestOf(_build);
       File('${build.path}/precache_manifest.json').writeAsStringSync(manifest);
 
@@ -231,6 +270,7 @@ void main() {
           serviceWorkerFor(
             manifest,
             File('tool/service_worker.js').readAsStringSync(),
+            File('firebase.json').readAsStringSync(),
           ),
         ),
       );
