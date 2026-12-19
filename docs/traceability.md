@@ -143,7 +143,11 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
 
 - **9. Pantallas**: con test
+  - [test/pokedex/view/pokedex_view_platform_test.dart](../test/pokedex/view/pokedex_view_platform_test.dart)
   - [test/pokedex/view/pokedex_view_test.dart](../test/pokedex/view/pokedex_view_test.dart)
+
+- **16. Datos del diseño**: con test
+  - [test/pokedex/view/pokedex_view_platform_test.dart](../test/pokedex/view/pokedex_view_platform_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
@@ -155,6 +159,13 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - **9. Pantallas**: con test
   - [test/pokedex/view/pokedex_view_test.dart](../test/pokedex/view/pokedex_view_test.dart)
+  - [test/pokedex/view/pokedex_view_types_test.dart](../test/pokedex/view/pokedex_view_types_test.dart)
+
+- **16. Datos del diseño**: con test
+  - [packages/app_ui/test/src/widgets/entry_row_types_test.dart](../packages/app_ui/test/src/widgets/entry_row_types_test.dart)
+  - [packages/pokedex_data/test/src/design_data_test.dart](../packages/pokedex_data/test/src/design_data_test.dart)
+  - [packages/pokedex_domain/test/src/design_data_test.dart](../packages/pokedex_domain/test/src/design_data_test.dart)
+  - [test/pokedex/view/pokedex_view_types_test.dart](../test/pokedex/view/pokedex_view_types_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/app_ui/test/src/widgets/entry_row_test.dart](../packages/app_ui/test/src/widgets/entry_row_test.dart)
@@ -238,6 +249,13 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
   - [test/pokemon_detail/cubit/pokemon_detail_state_test.dart](../test/pokemon_detail/cubit/pokemon_detail_state_test.dart)
 
+### AC-D8
+
+- **16. Datos del diseño**: con test
+  - [packages/pokedex_data/test/src/design_data_test.dart](../packages/pokedex_data/test/src/design_data_test.dart)
+  - [packages/pokedex_domain/test/src/design_data_test.dart](../packages/pokedex_domain/test/src/design_data_test.dart)
+  - [test/pokemon_detail/view/pokemon_detail_view_hidden_ability_test.dart](../test/pokemon_detail/view/pokemon_detail_view_hidden_ability_test.dart)
+
 ### AC-O1
 
 - **7. Cubits**: con test
@@ -286,8 +304,12 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 ### AC-O6
 
 - **6. Datos**: con test
+  - [packages/pokedex_data/test/drift/pokedex/migration_from_v1_test.dart](../packages/pokedex_data/test/drift/pokedex/migration_from_v1_test.dart)
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
   - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
+
+- **16. Datos del diseño**: con test
+  - [packages/pokedex_data/test/drift/pokedex/migration_from_v1_test.dart](../packages/pokedex_data/test/drift/pokedex/migration_from_v1_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_domain/test/src/pokedex_listing_test.dart](../packages/pokedex_domain/test/src/pokedex_listing_test.dart)
@@ -297,7 +319,11 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 ### AC-O7
 
 - **6. Datos**: con test
+  - [packages/pokedex_data/test/drift/pokedex/migration_from_v1_test.dart](../packages/pokedex_data/test/drift/pokedex/migration_from_v1_test.dart)
   - [packages/pokedex_data/test/drift/pokedex/migration_test.dart](../packages/pokedex_data/test/drift/pokedex/migration_test.dart)
+
+- **16. Datos del diseño**: con test
+  - [packages/pokedex_data/test/drift/pokedex/migration_from_v1_test.dart](../packages/pokedex_data/test/drift/pokedex/migration_from_v1_test.dart)
 
 ### AC-O8
 
@@ -406,8 +432,12 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [test/connection/view/connection_banner_guidelines_test.dart](../test/connection/view/connection_banner_guidelines_test.dart)
   - [test/pokedex/view/pokedex_view_guidelines_test.dart](../test/pokedex/view/pokedex_view_guidelines_test.dart)
   - [test/pokedex/view/pokedex_view_test.dart](../test/pokedex/view/pokedex_view_test.dart)
+  - [test/pokemon_detail/view/pokemon_detail_view_artwork_test.dart](../test/pokemon_detail/view/pokemon_detail_view_artwork_test.dart)
   - [test/pokemon_detail/view/pokemon_detail_view_guidelines_test.dart](../test/pokemon_detail/view/pokemon_detail_view_guidelines_test.dart)
   - [test/pokemon_detail/view/pokemon_detail_view_test.dart](../test/pokemon_detail/view/pokemon_detail_view_test.dart)
+
+- **16. Datos del diseño**: con test
+  - [test/pokemon_detail/view/pokemon_detail_view_artwork_test.dart](../test/pokemon_detail/view/pokemon_detail_view_artwork_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/app_ui/test/src/previews/gallery_fonts_test.dart](../packages/app_ui/test/src/previews/gallery_fonts_test.dart)
