@@ -97,6 +97,13 @@ En `app_ui`, el 18 de diciembre de 2026, al construir el sistema de diseño:
 - **El título de la lista no cambia de peso al arrancar.** La fuente empaquetada lleva solo los pesos 800 y 900: el título aparece mientras la línea se dibuja.
 - **Un retraso nunca es un temporizador.** Las barras y el radar corren el resorte como curva dentro de un intervalo, y así un test puede esperar a que la pantalla se asiente.
 
+En el bloque de navegación, el 19 de diciembre de 2026, con tests de widgets y grabado en Chrome:
+
+- **El vuelo en una columna es un `Hero`** del navegador interno, con su propio `HeroController`. Lleva siempre el sprite de la fila, a la ida y a la vuelta: el lugar del arte puede no tener aún su imagen. La fila conserva su imagen montada y oculta mientras vuela; si no, al aterrizar la volvía a pedir y parpadeaba.
+- **En dos paneles** una copia del sprite cruza en una capa sobre los dos paneles, en 400 ms con la curva de entrada, y sigue cada cuadro al lugar del arte, que se mueve mientras el panel aparece. Ese lugar queda vacío hasta que la copia aterriza.
+- **Un vuelo pertenece a los paneles donde empezó.** Si la ventana pasa a una columna en pleno vuelo, el vuelo termina, y los paneles que vuelven no lo repiten: antes volaba otra vez y quedaban dos sprites.
+- **Con movimiento reducido** no hay `HeroController` ni copia, y el detalle entra con un fundido de 150 ms en lugar de la transición de la plataforma. La bandera de Android ya acorta por sí sola la transición de Flutter; la de iOS no, y es la que se prueba.
+
 ## Qué sacrificamos
 
 - Más código propio que con un paquete: cerca de cincuenta líneas por el vuelo en dos paneles y otras tantas por el escalonado.
