@@ -62,6 +62,9 @@ class _FakePokemonRepository implements PokemonRepository {
   /// While set, page requests wait for it.
   Completer<void>? gate;
 
+  /// While set, refreshes wait for it.
+  Completer<void>? refreshGate;
+
   late final StreamController<PokedexListing> _listings =
       StreamController.broadcast(
         sync: true,
@@ -95,6 +98,7 @@ class _FakePokemonRepository implements PokemonRepository {
   @override
   Future<void> refresh() async {
     refreshes++;
+    await refreshGate?.future;
     if (refreshFailure case final failure?) throw failure;
     savedPages = math.max(savedPages, 1);
     _listings.add(_listing);
@@ -144,6 +148,12 @@ List<PokedexEntry> _pokedex(
 ];
 
 const _phone = Size(390, 844);
+
+/// The platforms where the list is pulled down to refresh.
+const _mobile = TargetPlatformVariant({
+  TargetPlatform.android,
+  TargetPlatform.iOS,
+});
 const _english = Locale('en');
 
 void main() {
@@ -276,19 +286,22 @@ void main() {
       expect(selected.map((selection) => selection.$1.id), equals([1]));
     });
 
-    testWidgets('AC-O4 shows the sprites that the repository keeps while '
-        'there is no connection', (tester) async {
+    testWidgets('AC-O4 shows the sprite that the repository keeps for each '
+        'row while there is no connection', (tester) async {
+      final saved = <Uri, Uint8List>{};
+      repository.onLoadImage = (url) async =>
+          saved.putIfAbsent(url, () => Uint8List.fromList(_pixel));
       monitor.statuses.add(ConnectionStatus.offline);
 
       await pumpList(tester);
 
-      expect(
-        find.descendant(
-          of: find.byType(EntryRow).first,
-          matching: find.byType(Image),
-        ),
-        findsOneWidget,
+      final row = find.byType(EntryRow).first;
+      final image = tester.widget<Image>(
+        find.descendant(of: row, matching: find.byType(Image)),
       );
+      final sprite = Uri.parse('https://sprites.test/1.png');
+      expect(repository.images, contains(sprite));
+      expect((image.image as MemoryImage).bytes, same(saved[sprite]));
     });
 
     testWidgets('AC-O10 loads again a sprite that failed for lack of '
@@ -316,6 +329,20 @@ void main() {
       final asked = repository.images.length;
 
       monitor.statuses.add(ConnectionStatus.online);
+      await _settle(tester);
+
+      expect(asked, greaterThan(0));
+      expect(repository.images, hasLength(asked));
+    });
+
+    testWidgets('AC-O10 does not ask again for a sprite when the connection '
+        'is lost, only when it comes back', (tester) async {
+      repository.onLoadImage = (_) async => throw const NoConnection();
+      await pumpList(tester);
+      monitor.statuses.add(ConnectionStatus.online);
+      final asked = repository.images.length;
+
+      monitor.statuses.add(ConnectionStatus.offline);
       await _settle(tester);
 
       expect(asked, greaterThan(0));
@@ -548,24 +575,61 @@ void main() {
       );
     });
 
-    testWidgets('AC-L14 pulling the list down refreshes it, and arming the '
-        'pull gives haptic feedback', (tester) async {
+    testWidgets(
+      'AC-L14 pulling the list down refreshes it, and arming the '
+      'pull gives haptic feedback',
+      variant: _mobile,
+      (tester) async {
+        await pumpList(tester);
+
+        final pull = await tester.startGesture(
+          tester.getCenter(find.byType(CustomScrollView)),
+        );
+        for (var step = 0; step < 10; step++) {
+          await pull.moveBy(const Offset(0, 40));
+          await tester.pump();
+        }
+        await pull.up();
+        for (var frame = 0; frame < 4; frame++) {
+          await tester.pump(AppMotion.standard.emphasis);
+        }
+
+        expect(repository.refreshes, equals(1));
+        expect(haptics, contains('HapticFeedbackType.mediumImpact'));
+      },
+    );
+
+    testWidgets(
+      'AC-L14 has a refresh button, which refreshes, on every '
+      'platform',
+      variant: TargetPlatformVariant.all(),
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpList(tester);
+
+        await tester.tap(find.bySemanticsLabel(l10n.refreshList));
+        await _settle(tester);
+
+        expect(repository.refreshes, equals(1));
+        handle.dispose();
+      },
+    );
+
+    testWidgets('AC-L14 the rule under the title sweeps and the button turns '
+        'while the list refreshes', (tester) async {
       await pumpList(tester);
+      repository.refreshGate = Completer();
 
-      final pull = await tester.startGesture(
-        tester.getCenter(find.byType(CustomScrollView)),
-      );
-      for (var step = 0; step < 10; step++) {
-        await pull.moveBy(const Offset(0, 40));
-        await tester.pump();
-      }
-      await pull.up();
-      for (var frame = 0; frame < 4; frame++) {
-        await tester.pump(AppMotion.standard.emphasis);
-      }
+      await tester.tap(find.byType(AppIconButton));
+      await _settle(tester);
+      final masthead = tester.widget<Masthead>(find.byType(Masthead));
+      final button = tester.widget<AppIconButton>(find.byType(AppIconButton));
+      repository.refreshGate!.complete();
+      await _settle(tester);
 
-      expect(repository.refreshes, equals(1));
-      expect(haptics, contains('HapticFeedbackType.mediumImpact'));
+      expect(masthead.busy, isTrue);
+      expect(button.busy, isTrue);
+      expect(tester.widget<Masthead>(find.byType(Masthead)).busy, isFalse);
     });
 
     testWidgets('AC-L14 says why a refresh failed and keeps the list', (
@@ -664,6 +728,33 @@ void main() {
         find.ancestor(of: find.text('#0012'), matching: find.byType(Entrance)),
         findsNothing,
       );
+      await tester.pump(AppMotion.longest);
+    });
+
+    testWidgets('AC-M3 the rows that a page brings near the end enter one '
+        'after another, without waiting', (tester) async {
+      await pumpList(tester, reducedMotion: false);
+      await tester.pump(AppMotion.longest);
+      repository.gate = Completer();
+      tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position
+          .jumpTo(1200);
+      await tester.pump(AppMotion.longest);
+
+      repository.gate!.complete();
+      await _settle(tester);
+
+      Duration delayOf(String number) => tester
+          .widget<Entrance>(
+            find.ancestor(
+              of: find.text(number),
+              matching: find.byType(Entrance),
+            ),
+          )
+          .delay;
+      expect(delayOf('#0021'), equals(Duration.zero));
+      expect(delayOf('#0022'), equals(AppMotion.standard.rowStagger));
       await tester.pump(AppMotion.longest);
     });
 
