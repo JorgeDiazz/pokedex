@@ -142,19 +142,23 @@ void main() {
         });
       }
 
-      testWidgets('AC-R8 $name does not overflow with the text at 200 %', (
-        tester,
-      ) async {
-        await tester.binding.setSurfaceSize(const Size(1000, 4800));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
+      for (final (themeName, theme) in [
+        ('light', AppTheme.light),
+        ('dark', AppTheme.dark),
+      ]) {
+        testWidgets('AC-R8 $name does not overflow with the text at 200 %, '
+            'in the $themeName theme', (tester) async {
+          await tester.binding.setSurfaceSize(const Size(1000, 4800));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
 
-        await tester.pumpApp(preview(), textScale: 2);
-        await tester.pump(AppMotion.hold);
-        if (!name.startsWith(_looping)) await tester.pumpAndSettle();
+          await tester.pumpApp(preview(), theme: theme, textScale: 2);
+          await tester.pump(AppMotion.hold);
+          if (!name.startsWith(_looping)) await tester.pumpAndSettle();
 
-        expect(tester.takeException(), isNull);
-        expect(undersizedControls(tester), isEmpty);
-      });
+          expect(tester.takeException(), isNull);
+          expect(undersizedControls(tester), isEmpty);
+        });
+      }
 
       testWidgets('AC-M4 $name comes to rest within 900 ms with full '
           'motion', (tester) async {
