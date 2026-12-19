@@ -40,7 +40,8 @@ Future<void> loadAppFonts() async {
 /// with the text at [textScale], and checks each time that nothing
 /// overflows, that every control is 48 by 48 or more, both where it answers
 /// and what it draws, and labelled, and that no text is drawn under its
-/// least size (AC-R8, G-U10).
+/// least size, and that no text and no control touches the artwork of a
+/// poster (AC-R8, G-U10).
 Future<void> checkScreen(
   WidgetTester tester,
   Widget Function() screen,
@@ -77,6 +78,11 @@ Future<void> checkScreen(
     expect(smallDrawnText(tester), isEmpty, reason: theme.brightness.name);
     expect(
       overlappingTexts(tester, find.byType(StatRadar)),
+      isEmpty,
+      reason: theme.brightness.name,
+    );
+    expect(
+      textsAndControlsOnArtwork(tester),
       isEmpty,
       reason: theme.brightness.name,
     );
@@ -133,6 +139,56 @@ List<String> overlappingTexts(WidgetTester tester, Finder within) {
       for (final (other, otherRect) in texts.skip(index + 1))
         if (rect.overlaps(otherRect)) '"$text" overlaps "$other"',
   ];
+}
+
+/// One line per text or control on screen that touches the artwork of a
+/// poster, whichever of the two is painted on top (AC-R8).
+///
+/// The artwork is the box it is drawn in, where the poster lays it out. A
+/// text counts by the glyphs it draws and a control by its whole box, so a
+/// control touched away from its label counts too. What the poster itself
+/// draws, like its number and its name, is part of the design and does not
+/// count.
+List<String> textsAndControlsOnArtwork(WidgetTester tester) {
+  final artworks = [
+    for (final art in find.byType(PosterArt).evaluate()) _rectOf(art),
+  ];
+  final drawn = [
+    for (final element in find.byType(RichText).evaluate())
+      if (element.renderObject case final RenderParagraph paragraph)
+        (element, '"${paragraph.text.toPlainText()}"', _glyphsOf(paragraph)),
+    for (final element in find.byType(Pressable).evaluate())
+      (
+        element,
+        'the control "${(element.widget as Pressable).semanticLabel}"',
+        _rectOf(element),
+      ),
+  ];
+  return [
+    for (final (element, name, rect) in drawn)
+      if (element.findAncestorWidgetOfExactType<Poster>() == null)
+        for (final artwork in artworks)
+          if (rect.deflate(_rounding).overlaps(artwork))
+            '$name touches the artwork',
+  ];
+}
+
+/// The box of the glyphs that [paragraph] draws, which can be much smaller
+/// than its own box.
+Rect _glyphsOf(RenderParagraph paragraph) {
+  final boxes = paragraph.getBoxesForSelection(
+    TextSelection(
+      baseOffset: 0,
+      extentOffset: paragraph.text.toPlainText().length,
+    ),
+  );
+  if (boxes.isEmpty) return Rect.zero;
+  return MatrixUtils.transformRect(
+    paragraph.getTransformTo(null),
+    boxes
+        .map((box) => box.toRect())
+        .reduce((all, box) => all.expandToInclude(box)),
+  );
 }
 
 /// What a size may lose to rounding, after the scales of a layout.
