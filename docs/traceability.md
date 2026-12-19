@@ -723,6 +723,9 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [test/tool/deploy_preview_test.dart](../test/tool/deploy_preview_test.dart)
   - [test/tool/setup_deploy_identity_test.dart](../test/tool/setup_deploy_identity_test.dart)
 
+- También lo nombran, desde fuera de sus bloques:
+  - [test/tool/check_hosting_test.dart](../test/tool/check_hosting_test.dart)
+
 ### AC-E13
 
 - **1. Andamiaje**: verificado a mano

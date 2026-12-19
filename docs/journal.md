@@ -275,6 +275,12 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 136 | La verificación comprueba con Node.js la sintaxis del script de arranque de la web | Con un error de sintaxis, la build terminaba bien y el sitio habría quedado en blanco | Agente revisor | G-P12 |
 | 137 | El test de "nunca guardar la API" pide como la app, a un servidor que responde como PokéAPI | En sus dos primeras versiones no podía fallar: el servidor no respondía, y después respondía de una forma que ninguna regla real guardaría | Agente revisor | [0003](decisions/0003-cache-policy.md) |
 
+## 19 de diciembre de 2026: comprobación del sitio tras un despliegue
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 138 | La comprobación del sitio publicado reintenta hasta seis veces, con diez segundos entre una y otra, antes de dar un despliegue por fallido | El primer despliegue con el service worker falló su comprobación: segundos después de publicar, el borde de Hosting todavía respondía el archivo nuevo con el 404 de la versión anterior. Un minuto después lo servía bien, y el siguiente despliegue pasó. Un sitio roto de verdad sigue fallando en todos los intentos | Agente | [0007](decisions/0007-toolchain-and-testing.md), AC-E12 |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.
