@@ -50,6 +50,7 @@ const declarationOnlyFiles = <String>{
   'packages/app_ui/lib/previews.dart',
   'packages/app_ui/lib/src/previews/gallery_preview.dart',
   'packages/app_ui/lib/src/tokens/app_breakpoints.dart',
+  'packages/app_ui/lib/src/tokens/app_layout.dart',
   'packages/app_ui/lib/src/tokens/app_spacing.dart',
   'packages/pokedex_data/lib/pokedex_data.dart',
   'packages/pokedex_domain/lib/pokedex_domain.dart',

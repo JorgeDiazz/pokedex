@@ -56,8 +56,8 @@ class StatRadar extends StatefulWidget {
     required this.ringLabels,
     required this.overScaleNote,
     this.secondary,
-    this.ring = 150,
-    this.maximum = 255,
+    this.ring = outerRing,
+    this.maximum = StatBar.fullScale,
     this.delay = Duration.zero,
     this.tipClearance,
     this.maxChartWidth,
@@ -87,6 +87,10 @@ class StatRadar extends StatefulWidget {
   /// The note that shows next to the info button when a value goes past
   /// the outer ring.
   final String overScaleNote;
+
+  /// The value of the outer ring by default: most shapes fill the chart,
+  /// and few values go past it.
+  static const outerRing = 150;
 
   /// The value of the outer ring. The two inner rings are at one and two
   /// thirds of it.

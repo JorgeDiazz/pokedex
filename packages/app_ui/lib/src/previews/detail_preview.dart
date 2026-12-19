@@ -59,25 +59,7 @@ Widget posterLoadingPreview() => PreviewFrame(
           AppSpacing.gutter,
           AppSpacing.s28,
         ),
-        child: SkeletonPulse(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  Skeleton(width: 104, height: 38),
-                  SizedBox(width: AppSpacing.s8),
-                  Skeleton(width: 104, height: 38),
-                ],
-              ),
-              SizedBox(height: AppSpacing.block),
-              Skeleton(width: 110, height: 50),
-              SizedBox(height: AppSpacing.block),
-              Skeleton(height: 14),
-            ],
-          ),
-        ),
+        child: DataSkeleton(),
       ),
     ],
   ),
