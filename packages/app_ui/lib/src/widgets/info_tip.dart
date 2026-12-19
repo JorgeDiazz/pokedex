@@ -17,8 +17,8 @@ typedef InfoTipRow = ({String value, String label});
 ///
 /// The explanation opens over the button, so it never covers what it
 /// explains, and under it only when there is no room above. It closes on a
-/// second press, on a press anywhere else and with Escape, which also
-/// brings the focus back to the button (AC-D6).
+/// second press, on a press anywhere else and with Escape wherever the focus
+/// is, which also brings the focus back to the button (AC-D6).
 class InfoTip extends StatefulWidget {
   /// Creates the button and its explanation.
   const new({
@@ -67,12 +67,29 @@ class _InfoTipState extends State<InfoTip> {
   void _setOpen({required bool open, bool refocus = false}) {
     if (open == _open) return;
     setState(open ? _portal.show : _portal.hide);
+    if (open) {
+      FocusManager.instance.addEarlyKeyEventHandler(_onKey);
+    } else {
+      FocusManager.instance.removeEarlyKeyEventHandler(_onKey);
+    }
     if (open || refocus) _focusNode.requestFocus();
     widget.onOpenChanged?.call(open);
   }
 
+  /// Escape, wherever the focus is and before any shortcut under it, as
+  /// the prototype listens for it on the whole page.
+  KeyEventResult _onKey(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape) {
+      return KeyEventResult.ignored;
+    }
+    _setOpen(open: false, refocus: true);
+    return KeyEventResult.handled;
+  }
+
   @override
   void dispose() {
+    FocusManager.instance.removeEarlyKeyEventHandler(_onKey);
     _focusNode.dispose();
     super.dispose();
   }
@@ -85,86 +102,79 @@ class _InfoTipState extends State<InfoTip> {
     return TapRegion(
       groupId: this,
       onTapOutside: (_) => _setOpen(open: false),
-      child: CallbackShortcuts(
-        bindings: {
-          if (_open)
-            const SingleActivator(LogicalKeyboardKey.escape): () =>
-                _setOpen(open: false, refocus: true),
-        },
-        child: OverlayPortal.overlayChildLayoutBuilder(
-          controller: _portal,
-          overlayChildBuilder: (context, info) => CustomMultiChildLayout(
-            delegate: _TipLayout(
-              anchor: MatrixUtils.transformRect(
-                info.childPaintTransform,
-                Offset.zero & info.childSize,
-              ),
-              clearance: widget.clearance + MediaQuery.paddingOf(context).top,
+      child: OverlayPortal.overlayChildLayoutBuilder(
+        controller: _portal,
+        overlayChildBuilder: (context, info) => CustomMultiChildLayout(
+          delegate: _TipLayout(
+            anchor: MatrixUtils.transformRect(
+              info.childPaintTransform,
+              Offset.zero & info.childSize,
             ),
-            children: [
-              LayoutId(
-                id: _TipPart.caret,
-                child: Transform.rotate(
-                  angle: math.pi / 4,
-                  child: SizedBox.square(
-                    dimension: _TipLayout.caret * math.sqrt2,
-                    child: ColoredBox(color: colors.ink),
-                  ),
-                ),
-              ),
-              LayoutId(
-                id: _TipPart.tip,
-                child: TapRegion(
-                  groupId: this,
-                  child: Entrance(
-                    duration: motion.quick,
-                    distance: AppSpacing.s4,
-                    child: _Tip(title: widget.title, rows: widget.rows),
-                  ),
-                ),
-              ),
-            ],
+            clearance: widget.clearance + MediaQuery.paddingOf(context).top,
           ),
-          child: Pressable(
-            onPressed: () => _setOpen(open: !_open),
-            semanticLabel: widget.semanticLabel,
-            expanded: _open,
-            focusNode: _focusNode,
-            ringInside: true,
-            builder: (context, states) {
-              final filled = _open || states.contains(WidgetState.hovered);
-              return SizedBox.square(
-                dimension: AppSizes.touchTarget,
-                child: Center(
-                  child: AnimatedContainer(
-                    duration: motion.fast,
-                    width: _mark,
-                    height: _mark,
-                    alignment: Alignment.center,
-                    decoration: ShapeDecoration(
-                      color: filled
-                          ? colors.ink
-                          : colors.ink.withValues(alpha: 0),
-                      shape: CircleBorder(
-                        side: BorderSide(
-                          color: colors.ink,
-                          width: AppSizes.outline,
-                        ),
-                      ),
-                    ),
-                    child: Text(
-                      widget.glyph,
-                      textScaler: TextScaler.noScaling,
-                      style: text.segment.copyWith(
-                        letterSpacing: 0,
-                        color: filled ? colors.paper : colors.ink,
+          children: [
+            LayoutId(
+              id: _TipPart.caret,
+              child: Transform.rotate(
+                angle: math.pi / 4,
+                child: SizedBox.square(
+                  dimension: _TipLayout.caret * math.sqrt2,
+                  child: ColoredBox(color: colors.ink),
+                ),
+              ),
+            ),
+            LayoutId(
+              id: _TipPart.tip,
+              child: TapRegion(
+                groupId: this,
+                child: Entrance(
+                  duration: motion.quick,
+                  distance: AppSpacing.s4,
+                  child: _Tip(title: widget.title, rows: widget.rows),
+                ),
+              ),
+            ),
+          ],
+        ),
+        child: Pressable(
+          onPressed: () => _setOpen(open: !_open),
+          semanticLabel: widget.semanticLabel,
+          expanded: _open,
+          focusNode: _focusNode,
+          ringInside: true,
+          builder: (context, states) {
+            final filled = _open || states.contains(WidgetState.hovered);
+            return SizedBox.square(
+              dimension: AppSizes.touchTarget,
+              child: Center(
+                child: AnimatedContainer(
+                  duration: motion.fast,
+                  width: _mark,
+                  height: _mark,
+                  alignment: Alignment.center,
+                  decoration: ShapeDecoration(
+                    color: filled
+                        ? colors.ink
+                        : colors.ink.withValues(alpha: 0),
+                    shape: CircleBorder(
+                      side: BorderSide(
+                        color: colors.ink,
+                        width: AppSizes.outline,
                       ),
                     ),
                   ),
+                  child: Text(
+                    widget.glyph,
+                    textScaler: TextScaler.noScaling,
+                    style: text.segment.copyWith(
+                      letterSpacing: 0,
+                      color: filled ? colors.paper : colors.ink,
+                    ),
+                  ),
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
