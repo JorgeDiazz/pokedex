@@ -108,7 +108,15 @@ void main() {
               'final f = Radius.circular(8);\n'
               'final g = BorderRadius.circular(4.5);\n'
               'final h = style.copyWith(fontSize: compact ? 9 : 12);\n'
-              'final i = style.copyWith(fontSize: (h * 0.09).clamp(30, 64));\n',
+              'final i = style.copyWith(fontSize: (h * 0.09).clamp(30, 64));\n'
+              'final j = SizedBox(width: 12);\n'
+              'final k = Skeleton(width: 104, height: 38);\n'
+              'const l = SizedBox.square(dimension: 10);\n'
+              'final m = BoxConstraints(minHeight: compact ? 250 : 340);\n'
+              'final n = Curves.easeIn; // Not Curves.linear.\n'
+              "final o = Uri.parse('http://a'); const p = Duration(seconds: 1);\n"
+              'final q = Border.all(width: 1.5);\n'
+              'const r = Size(120, 36);\n',
         ),
       ];
 
@@ -124,12 +132,21 @@ void main() {
           '$path:9 has a measure: BorderRadius.circular(',
           '$path:10 has a measure: fontSize:',
           '$path:11 has a measure: fontSize:',
+          '$path:12 has a measure: width:',
+          '$path:13 has a measure: width:',
+          '$path:13 has a measure: height:',
+          '$path:14 has a measure: dimension:',
+          '$path:15 has a measure: minHeight:',
+          '$path:16 has a curve: Curves.easeIn',
+          '$path:17 has a duration: Duration(',
+          '$path:18 has a measure: width:',
+          '$path:19 has a measure: Size(',
         ]),
       );
     });
 
-    test('AC-M4 G-U4 G-U7 leaves out tokens, zeros, shares and '
-        'comments', () {
+    test('AC-M4 G-U4 G-U7 leaves out tokens, zeros, shares, line heights, '
+        'comments, also at the end of a line, and previews', () {
       final sources = [
         (
           path: 'lib/src/widgets/a.dart',
@@ -144,7 +161,21 @@ void main() {
               'final h = BorderRadius.circular(AppRadius.full);\n'
               '/// Not `Duration(seconds: 1)`, `Curves.linear` or '
               '`EdgeInsets.all(8)`.\n'
-              '// Nor Color(0xFF000000).\n',
+              '// Nor Color(0xFF000000).\n'
+              'final i = motion.base; // Not Curves.linear nor Color(0x1).\n'
+              'const j = SizedBox.shrink();\n'
+              'final k = SizedBox(width: 0, height: AppSpacing.s4);\n'
+              'final l = SizedBox(height: size.height * 0.5);\n'
+              'final m = style.copyWith(height: 0.9, letterSpacing: 0);\n'
+              'const n = TextStyle(height: 1.4);\n'
+              'const o = Size(double.infinity, AppSizes.rule);\n',
+        ),
+        (
+          path: 'lib/src/previews/a_preview.dart',
+          content:
+              'final a = EdgeInsets.all(16);\n'
+              'final b = SizedBox(width: 390);\n'
+              'const c = Color(0xFF00FF00);\n',
         ),
         (
           path: 'lib/src/tokens/app_motion.dart',
@@ -158,7 +189,8 @@ void main() {
     });
 
     test('AC-M4 G-U4 G-U7 no component writes a duration, a curve, a color, '
-        'a spacing, a radius or a text size: they come from the tokens', () {
+        'a spacing, a radius, a text size, a width or a height: they come '
+        'from the tokens', () {
       final sources = _sourcesOf('lib');
 
       expect(
