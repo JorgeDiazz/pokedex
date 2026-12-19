@@ -165,6 +165,22 @@ void main() {
           expect(dependencies.storage, equals(StorageStatus.temporary));
         },
       );
+
+      test('AC-N5 starts on a database in memory that answers, not on the '
+          'one of the device that did not open', () async {
+        final escaped = <Object>[];
+
+        final listing = await runZonedGuarded(() async {
+          final dependencies = await Dependencies.open(
+            _RecordingErrorReporter(),
+          );
+          return await dependencies.repository.watchPokedex().first.timeout(
+            _query,
+          );
+        }, (error, _) => escaped.add(error))!;
+
+        expect(listing.entries, isEmpty);
+      });
     });
   });
 
