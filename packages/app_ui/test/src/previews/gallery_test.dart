@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:app_ui/app_ui.dart';
 import 'package:app_ui/src/previews/gallery_preview.dart';
 import 'package:app_ui/src/previews/themed_preview.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,6 +63,22 @@ void main() {
       expect(
         annotated.where((name) => !RegExp('\\b$name\\b').hasMatch(source)),
         isEmpty,
+      );
+    });
+
+    test('AC-E7 the annotation gives both previews the translations it is '
+        'given', () {
+      const annotation = ThemedPreview(
+        name: 'Row',
+        group: 'List',
+        localizations: _localizations,
+      );
+
+      final pair = annotation.transform();
+
+      expect(
+        pair.map((preview) => preview.localizations),
+        everyElement(same(_localizations)),
       );
     });
 
@@ -218,5 +235,16 @@ void main() {
       expect(tester.getSize(find.byType(PreviewSprite)), const Size.square(96));
       expect(find.byType(Image), findsNothing);
     });
+
+    testWidgets('G-U2 its figure comes as the bytes of a PNG, for a preview '
+        'whose images arrive as bytes', (tester) async {
+      final bytes = await tester.runAsync(
+        () => previewSpriteBytes(AppType.fire),
+      );
+
+      expect(bytes?.take(4), equals([0x89, 0x50, 0x4E, 0x47]));
+    });
   });
 }
+
+PreviewLocalizationsData _localizations() => const PreviewLocalizationsData();
