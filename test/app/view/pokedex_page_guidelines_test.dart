@@ -23,6 +23,16 @@ void main() {
             size,
           );
         });
+
+        testWidgets('AC-R8 the page $selection, on $screen, does not overflow '
+            'nor cross the artwork with the text at 200 %', (tester) async {
+          await checkScreen(
+            tester,
+            () => pokedexPageScreen(selectedId: selectedId, size: size),
+            size,
+            textScale: 2,
+          );
+        });
       }
     }
   });
