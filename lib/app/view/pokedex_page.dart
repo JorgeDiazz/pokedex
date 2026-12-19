@@ -169,7 +169,13 @@ class _PokedexPageState extends State<PokedexPage> {
       PokemonDetailLoaded(:final detail) => detail.name,
       _ => state.entry?.name,
     };
-    if (_focusPending) _afterFrame(_focusDetail);
+    if (_focusPending) {
+      _afterFrame(_focusDetail);
+    } else if (_detail.currentState?.hasFocus ?? false) {
+      // A state takes the place of the poster, or the poster the place of
+      // a state, and the focus would leave with it (decision 0006).
+      _afterFrame(_keepFocus);
+    }
   }
 
   /// Moves the focus to the name of the detail, once it shows one.
@@ -178,6 +184,12 @@ class _PokedexPageState extends State<PokedexPage> {
     if (_detail.currentState?.focusName() ?? false) {
       _focusPending = false;
     }
+  }
+
+  /// Puts the focus back in the detail, when what it was on is gone.
+  void _keepFocus() {
+    final detail = _detail.currentState;
+    if (detail != null && !detail.hasFocus) detail.focusName();
   }
 
   void _focusRow(FocusNode row) {
@@ -378,6 +390,9 @@ class _Detail extends StatefulWidget {
 
 class _DetailState extends State<_Detail> {
   final _focus = FocusNode(skipTraversal: true);
+
+  /// Whether the focus is in the detail.
+  bool get hasFocus => _focus.hasFocus;
 
   /// Moves the focus to the name of the Pokémon, which a screen reader
   /// reads as the heading of the detail, or, in a detail that shows a state
