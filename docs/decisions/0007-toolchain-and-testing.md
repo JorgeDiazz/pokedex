@@ -43,7 +43,7 @@ Por qué se mantiene `http` y no se pasa a un cliente con interceptores: el clie
 | Accesibilidad | Tamaño de los elementos pulsables, etiquetas y contraste, en claro y en oscuro | Las guías de accesibilidad de `flutter_test` |
 | Golden | Componentes de `app_ui` y todos los estados de cada pantalla en tres tamaños (390×844, 844×390 y 1280×800), en claro y en oscuro | `alchemist` |
 | Arquitectura | Reglas G-A1 a G-A7, G-U1 y G-U3 a G-U5 | Test que revisa imports y `pubspec.yaml` |
-| Punta a punta | El flujo de AC-E10 contra una API falsa, en Chrome, en un simulador de iOS y en un emulador de Android | `integration_test`. En Chrome, con `flutter drive` y chromedriver |
+| Punta a punta | El flujo de AC-E10 contra una API falsa, en Chrome, en un simulador de iOS y en un emulador de Android | `integration_test` y `flutter drive`. En Chrome, con chromedriver |
 | Calidad de los tests | Que detecten errores reales en datos y Cubits | `mutation_test` |
 | Manual | Sin conexión en Chrome, Safari y Firefox, build de release en Android, giro del dispositivo, lector de pantalla | Lista de verificación en `docs/` |
 
@@ -71,6 +71,15 @@ Quien corra `tool/check.sh` en Linux o Windows ejecuta todo menos los golden, y 
 - **Ningún test se salta** (G-T9). Un test saltado pasa sin probar nada, así que cada corrida de `tool/check.sh`, en la máquina virtual y en Chrome, escribe un reporte y `tool/skipped_tests.dart` falla si alguno nombra un test saltado, con su archivo y su nombre. Un golden que la corrida deja fuera por su etiqueta, o un archivo cuyo `@TestOn` no es la plataforma de la corrida, no se cargan y no cuentan.
 - Que nada nativo llegue al build de Web lo comprueba `tool/web_imports.dart`: sigue los imports desde `lib/main.dart`, toma la rama de Web de cada import condicional y falla con `dart:io`, `dart:ffi`, el SQLite nativo de `drift` o el cliente de `dart:io` (G-A8). El análisis y los tests no lo ven, porque corren donde todo eso existe, y `dart:io` hasta compila para Web y falla al ejecutarse. Lee solo el código del workspace: los paquetes de pub.dev eligen sus plataformas solos, y el build de Web de la vista previa los compila.
 
+**Punta a punta.** Un solo flujo, `integration_test/app_test.dart`, el mismo archivo en las tres plataformas (AC-E10): abre el listado, baja hasta que llega la tercera página, abre un detalle, pasa de barras a radar y de vuelta, vuelve al listado en el mismo lugar, se queda sin red y sigue viendo el listado guardado, el aviso y el detalle visitado, baja hasta el pie que pide conexión y, al volver la red, ve llegar la página siguiente sin tocar nada (AC-O10). En un teléfono vuelve con el botón de volver; con dos paneles, que es lo que muestra Chrome, con el volver del sistema.
+
+- **API falsa, dentro de la app.** `integration_test/helpers/fake_network.dart` reemplaza la red en su borde: el cliente HTTP, con el `MockClient` del paquete `http`, que ya era dependencia, y el plugin de conectividad, con uno que informa lo que la red falsa dice. Responde PokéAPI con 200 Pokémon generados y el servidor de imágenes con un píxel (G-U2). El test arma la app con `Dependencies.compose`, la misma composición que usa la app, así que todo lo que hay por encima del cliente es lo que se publica: el cliente de PokéAPI, el repositorio, la base, los Cubits y las pantallas.
+- **Por qué no la API real.** Lo exige G-T7, y además el flujo tiene que quedarse sin red cuando quiere: un test no puede cortar la red de un simulador ni la de Chrome, y la API real haría depender el resultado de su disponibilidad y de sus datos.
+- **Por qué no un servidor falso en el equipo.** Cada plataforma lo alcanza en otra dirección (`10.0.2.2` desde el emulador de Android), Chrome pediría CORS y la dirección de PokéAPI es fija en `pokedex_data`. Lo que el flujo deja fuera, el cliente HTTP de cada plataforma, ya tiene sus tests en `test/platform/`.
+- **Una base en memoria por corrida.** Cada corrida empieza vacía, así que la segunda no abre lo que guardó la primera. La base del dispositivo, con su worker en Web, la cubren los tests de plataforma y la lista manual del bloque de Web sin conexión.
+- **Sin esperas fijas.** Cada paso espera lo que muestra la pantalla, con un límite de 30 segundos que solo convierte una espera eterna en un fallo que dice qué faltó. Los finders buscan los componentes por tipo y por sus textos traducidos, que el test lee de la propia app: el flujo pasa en cualquier idioma.
+- **Cómo se corre.** `tool/check.sh --e2e` lo corre en Chrome: arranca chromedriver, espera a que escuche y llama a `flutter drive -d web-server`. En un simulador o un emulador, `flutter drive --driver test_driver/integration_test.dart --target integration_test/app_test.dart -d <id>`.
+
 **Mutation testing.** La cobertura dice que un test pasó por una línea; no que fallaría si la línea cambiara. `tool/mutation.sh` corre `mutation_test` sobre `pokedex_domain`, `pokedex_data` y los Cubits de la app (AC-E8): cambia el código de a un cambio, un mutante, y corre los tests de ese objetivo, que tienen que fallar. Cada objetivo tiene su configuración en `tool/mutation/`, con los archivos, el comando de tests más estrecho que los cubre y su puntuación mínima. Por debajo de ella `mutation_test` termina en error, y el script se detiene ahí y dice qué objetivo fue. Antes de correr nada comprueba que cada objetivo tenga su configuración: uno sin ella quedaría sin probar. Sus tests, en `test/tool/mutation_test.dart`, lo corren con un `dart` que solo anota cómo lo llamaron.
 
 - **Qué se muta.** Las reglas que trae `mutation_test`, que cambian operadores lógicos, de comparación y aritméticos, niegan condiciones y números, cruzan argumentos y quitan llamadas, y las de `tool/mutation/rules.xml`, que esas no tienen: `true` por `false` y al revés, `<` por `<=` y `>` por `>=`. No se mutan el código generado, las tablas que solo declaran, los datos de las vistas previas que el dominio trae desde el bloque de golden (los dibujan las imágenes golden de las pantallas, que son las que detectan un cambio en ellos), los textos sin interpolación (una URL o un mensaje cambiados son ruido) ni las anotaciones: solo las leen los generadores, y si una cambia el código generado deja de coincidir y `tool/check.sh` falla (G-P3).
@@ -89,7 +98,7 @@ Quien corra `tool/check.sh` en Linux o Windows ejecuta todo menos los golden, y 
 |---|---|
 | Ramas | Una rama corta por bloque del [plan](../../specs/03-plan.md) y un pull request por rama. Se llaman `tipo/descripcion_corta`, en `snake_case` y con tres palabras como máximo (G-P10). Se integran sin aplastar commits (G-P7) |
 | Commits | El estándar que Jorge usa en todos sus proyectos: título según Conventional Commits y cuerpo en lista con verbos en pasado, en inglés, sin coautoría, con los criterios entre paréntesis (G-P4). El commit que integra un pull request lleva el título del pull request (G-P11). `tool/check.sh` y CI lo comprueban |
-| CI | GitHub Actions. En Linux, un flujo corre `tool/check.sh` completo, sin los golden tests. En macOS, otro corre `tool/check.sh --goldens` cuando un pull request puede cambiar una imagen. La prueba de punta a punta corre en macOS, en Chrome y en un simulador de iOS, y en Linux, en un emulador de Android |
+| CI | GitHub Actions. En Linux, un flujo corre `tool/check.sh` completo, sin los golden tests. En macOS, otro corre `tool/check.sh --goldens` cuando un pull request puede cambiar una imagen. En Linux, un tercero corre `tool/check.sh --e2e`, el flujo de punta a punta en Chrome, cuando un pull request puede cambiar la app. En iOS y en Android el flujo corre en el equipo de quien cambia la app |
 | Demo web | Firebase Hosting, proyecto `pokedex-87220`. Cada cambio en `main` se despliega; cada pull request publica una vista previa con su URL |
 | Acceso de CI a Firebase | Sin llave guardada, con federación de identidad entre GitHub y Google, que es lo que recomienda la acción oficial. Si no se puede, una llave de cuenta de servicio como secreto |
 | Android | Cada etiqueta `v*` compila un APK de release y lo adjunta a una release de GitHub. Va firmado con la llave de depuración: sirve para instalar y probar, no para una tienda |
@@ -101,8 +110,13 @@ Quien corra `tool/check.sh` en Linux o Windows ejecuta todo menos los golden, y 
 - La comprobación completa corre en Linux, donde siempre hay un equipo, en cada pull request y en cada cambio de `main`. Ahí `tool/check.sh` deja fuera los golden tests.
 - Los golden se comparan solo en macOS, en un segundo flujo que llama a `tool/check.sh --goldens`. Corre solo en los pull requests que pueden cambiar una imagen: los que tocan el código de la app, `packages/app_ui`, los tests y sus imágenes, la configuración de los tests, la versión de Flutter, las versiones de los paquetes, el script o ese mismo flujo.
 - La cobertura se mide sin los golden tests en todos los sistemas (G-T3). El mínimo que exige CI en Linux es el mismo que ve quien corre el script en un Mac.
+- El flujo de punta a punta corre en Linux, en Chrome, en un tercer flujo, `e2e.yml`, que llama a `tool/check.sh --e2e`. Corre en los pull requests que pueden cambiar la app: los que tocan su código, el de los paquetes, sus fuentes, `web/`, el flujo y su driver, la versión de Flutter, las versiones de los paquetes, el script o ese mismo flujo. El equipo de Ubuntu de GitHub trae Chrome y el chromedriver de su versión.
+- **iOS no corre en CI.** Necesita macOS, el mismo que GitHub no siempre asigna, y arrancar el simulador suma minutos a cada corrida. Corre en el equipo de quien cambia la app.
+- **Android no corre en CI todavía.** Es factible: desde 2024 los equipos de Linux de GitHub de los repositorios públicos tienen KVM, que acelera el emulador, y la acción habitual es `reactivecircus/android-emulator-runner`. Lo que no se sabe es si es estable, y eso solo se ve corriéndolo en GitHub varias veces; el bloque que lo montó no subió su rama. Entra cuando varias corridas seguidas pasen en una rama subida. Hasta entonces corre en el equipo de quien cambia la app.
 
-CI sigue sin llamar a otra cosa que `tool/check.sh` (G-P1). En un Mac, `tool/check.sh --no-goldens` corre lo mismo que Linux.
+AC-E10 pide el flujo en CI en las tres plataformas, y hoy CI lo corre solo en Chrome. Queda abierto: o se añaden los dos trabajos, o el criterio cambia. Lo decide Jorge.
+
+Ningún flujo de CI llama a otra cosa que `tool/check.sh` (G-P1). En un Mac, `tool/check.sh --no-goldens` corre lo mismo que Linux.
 
 **Hosting.** `firebase.json` publica `build/web` con tres reglas:
 
@@ -217,10 +231,18 @@ En local, el 19 de diciembre de 2026, al medir la calidad de los tests con `tool
 - **Tras el bloque de golden.** Sus datos de las vistas previas entraron al dominio y sumaron 34 mutantes, 18 sin detectar: números y tipos de las escenas, que ningún test del dominio fija ni debe fijar. Con ese archivo excluido el dominio vuelve a 19 de 19. Los datos y los Cubits no cambiaron.
 - **El mínimo hace fallar la corrida.** Con el dominio probado solo por el test de `PokedexEntry`, 17 de 19 mutantes sobreviven y el script termina con error sin pasar a los demás objetivos.
 
+En local, el 19 de diciembre de 2026, al montar el flujo de punta a punta:
+
+- **El flujo pasa tres veces seguidas en cada plataforma.** En el simulador de iOS, un iPhone 15 Pro con iOS 26.5, en modo debug, con una columna: 3 de 3, entre 16 y 22 segundos cada corrida con el build incremental. En el emulador de Android, un teléfono con Android 16 (API 36), en modo profile: 3 de 3. En Chrome 159: 3 de 3, en modo debug y con dos paneles.
+- **En el emulador de Android corre en profile.** El APK de debug pesa 128 MB y no se instala: al emulador le quedan 397 MB libres, ocupados por las apps de otros proyectos, que no se tocaron. El de profile pesa 31 MB.
+- **En este equipo no hay chromedriver**, así que `flutter drive` no puede correr en Chrome aquí: falta el chromedriver 159.0.8154 para mac-arm64 de Chrome for Testing, escuchando en el puerto 4444. No se descargó. En Chrome el mismo archivo corrió con `flutter run -d chrome -t integration_test/app_test.dart`, que ejecuta los tests dentro de la app y escribe el resultado en la consola. `tool/check.sh --e2e` tiene sus tests con un chromedriver simulado; su primera corrida real es la de CI.
+- **El flujo falla cuando debe.** Sin el reintento de la página cuando vuelve la conexión, falla en su último paso, en el simulador de iOS.
+
 ## Por verificar durante la construcción
 
 - Que el paso de `tool/check.sh` que corre los tests en Chrome encuentre Chrome en el equipo de Linux de CI.
-- Que la prueba de punta a punta corra estable en CI: con chromedriver, en el simulador de iOS y en un emulador de Android. El emulador va en Linux porque los equipos de macOS de GitHub no suelen poder arrancarlo; se confirma al montarlo.
+- Que `tool/check.sh --e2e` pase en CI, con el chromedriver que trae el equipo de Ubuntu de GitHub, y que lo haga estable.
+- Que el emulador de Android corra estable en un equipo de Linux de GitHub (ver "Dónde corre cada cosa").
 - El APK de una etiqueta, que todavía no ha corrido en GitHub: lo estrena la primera etiqueta de versión.
 - Que a un flujo de `main` que no sea uno de los dos que despliegan también le nieguen la identidad. Desde una rama ya se comprobó.
 - Que Dependabot actualice el workspace de pub desde la raíz, y que los títulos que escribe pasen la revisión de commits.
