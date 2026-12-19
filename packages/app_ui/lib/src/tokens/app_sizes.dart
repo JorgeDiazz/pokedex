@@ -42,6 +42,12 @@ abstract final class AppSizes {
 
   /// The widest that the image of a row previewed on the cover gets.
   static const double coverSprite = 384;
+
+  /// The narrowest that the list gets next to a detail.
+  static const double listPaneMin = 320;
+
+  /// The widest that the list gets next to a detail.
+  static const double listPaneMax = 400;
 }
 
 /// The sizes of the components, which shrink in a pane with little height.
