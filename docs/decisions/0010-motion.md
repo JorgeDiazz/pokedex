@@ -123,6 +123,8 @@ El 19 de diciembre de 2026, al medir el presupuesto de rendimiento (AC-M6):
 
 En cinco corridas el percentil 90 nunca pasó de 1,4 ms al construir ni de 1,7 ms al pintar: queda muy por debajo de los 8 ms. Cuatro pasaron enteras; en una se perdieron 2 de 725 cuadros al abrir y cerrar el detalle, con el equipo cargado por otras corridas de tests (carga media cercana a 10). Ningún momento necesita arreglo: la inundación y el escalonado, que son lo primero que se quitaría, se quedan.
 
+La medida falla cuando debe: con 3 ms de más al pintar cada barra de las estadísticas, en Chrome el percentil 90 de construir sube a 20 ms al abrir un detalle y al cambiar la selección, y el test falla.
+
 **Emulador de Android**, un teléfono con Android 16 (API 36) en el mismo Mac, con Impeller sobre OpenGL ES:
 
 | Momento | Cuadros | Construir p50 / p90 / p99 (ms) | Pintar p50 / p90 / p99 (ms) |
