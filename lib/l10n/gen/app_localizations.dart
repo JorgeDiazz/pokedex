@@ -281,6 +281,12 @@ abstract class AppLocalizations {
   /// **'National index'**
   String get coverKicker;
 
+  /// Small line at the top of the cover while it previews the row under the pointer or with the focus.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get coverPreview;
+
   /// Invitation of the cover of the right pane, while no Pokémon is selected.
   ///
   /// In en, this message translates to:

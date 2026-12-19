@@ -153,6 +153,10 @@
   "@coverKicker": {
     "description": "Small line at the top of the cover of the right pane, while no Pokémon is selected."
   },
+  "coverPreview": "Preview",
+  "@coverPreview": {
+    "description": "Small line at the top of the cover while it previews the row under the pointer or with the focus."
+  },
   "coverTitle": "Choose a Pokémon",
   "@coverTitle": {
     "description": "Invitation of the cover of the right pane, while no Pokémon is selected."

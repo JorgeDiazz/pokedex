@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_ui/app_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,6 +50,9 @@ class _PokedexPageState extends State<PokedexPage> {
 
   /// The name of the selected Pokémon, once its detail tells it (AC-R7).
   final _name = ValueNotifier<String?>(null);
+
+  /// The row under the pointer or with the focus, which the cover previews.
+  final _highlighted = ValueNotifier<PokedexEntry?>(null);
 
   /// The detail moves between the layouts too. A new selection is a new
   /// detail.
@@ -100,6 +104,7 @@ class _PokedexPageState extends State<PokedexPage> {
     FocusManager.instance.removeLateKeyEventHandler(_onKey);
     _heroes.dispose();
     _name.dispose();
+    _highlighted.dispose();
     super.dispose();
   }
 
@@ -204,6 +209,7 @@ class _PokedexPageState extends State<PokedexPage> {
             child: PokedexView(
               onEntrySelected: _select,
               selectedId: _wide ? _selected : null,
+              onEntryHighlighted: (entry) => _highlighted.value = entry,
             ),
           ),
         ),
@@ -237,6 +243,7 @@ class _PokedexPageState extends State<PokedexPage> {
             ? _WideLayout(
                 list: list,
                 detail: detail,
+                highlighted: _highlighted,
                 takeoff: _takeoff,
                 landing: _detail,
                 onLanded: () => setState(() => _takeoff = null),
@@ -396,6 +403,7 @@ class _WideLayout extends StatelessWidget {
   const new({
     required this.list,
     required this.detail,
+    required this.highlighted,
     required this.takeoff,
     required this.landing,
     required this.onLanded,
@@ -403,6 +411,7 @@ class _WideLayout extends StatelessWidget {
 
   final Widget list;
   final Widget? detail;
+  final ValueListenable<PokedexEntry?> highlighted;
   final _Takeoff? takeoff;
   final GlobalKey landing;
   final VoidCallback onLanded;
@@ -453,9 +462,9 @@ class _WideLayout extends StatelessWidget {
                       ),
                       child:
                           detail ??
-                          const KeyedSubtree(
-                            key: ValueKey(_Cover),
-                            child: _Cover(),
+                          KeyedSubtree(
+                            key: const ValueKey(_Cover),
+                            child: _Cover(highlighted: highlighted),
                           ),
                     ),
                   ),
@@ -481,9 +490,12 @@ class _WideLayout extends StatelessWidget {
 }
 
 /// The right pane while nothing is selected: the range of numbers, the
-/// invitation and the keyboard shortcuts (AC-R3, decision 0009).
+/// invitation and the keyboard shortcuts, or the row under the pointer or
+/// with the focus, previewed (AC-R3, decision 0009).
 class _Cover extends StatelessWidget {
-  const new();
+  const new({required this.highlighted});
+
+  final ValueListenable<PokedexEntry?> highlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -496,23 +508,54 @@ class _Cover extends StatelessWidget {
           MediaQuery.sizeOf(context).height <= AppBreakpoints.compactHeight,
       child: SafeArea(
         left: false,
-        child: Cover(
-          kicker: l10n.coverKicker,
-          first: l10n.digits(1),
-          last: total == null ? l10n.coverTotalUnknown : l10n.digits(total),
-          title: l10n.coverTitle,
-          hints: [
-            (
-              keys: [l10n.keyTab, l10n.keyUp, l10n.keyDown],
-              action: l10n.coverBrowse,
-            ),
-            (keys: [l10n.keyEnter], action: l10n.coverOpen),
-            (keys: [l10n.keyEscape], action: l10n.coverClose),
-          ],
+        child: ValueListenableBuilder(
+          valueListenable: highlighted,
+          builder: (context, entry, _) => Cover(
+            kicker: entry == null ? l10n.coverKicker : l10n.coverPreview,
+            first: l10n.digits(entry?.id ?? 1),
+            last: total == null ? l10n.coverTotalUnknown : l10n.digits(total),
+            title: entry == null
+                ? l10n.coverTitle
+                : l10n.readableName(entry.name),
+            sprite: entry == null ? null : _PreviewSprite(entry.spriteUrl),
+            hints: [
+              (
+                keys: [l10n.keyTab, l10n.keyUp, l10n.keyDown],
+                action: l10n.coverBrowse,
+              ),
+              (keys: [l10n.keyEnter], action: l10n.coverOpen),
+              (keys: [l10n.keyEscape], action: l10n.coverClose),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// The sprite of the row that the cover previews, with its pixels crisp.
+class _PreviewSprite extends StatelessWidget {
+  const new(this.source);
+
+  final Uri source;
+
+  @override
+  Widget build(BuildContext context) => ImageLoader(
+    source: source,
+    load: context.read<PokemonRepository>().loadImage,
+    builder: (context, image) => switch (image) {
+      (bytes: final bytes?, failed: false, late: _) => Image.memory(
+        bytes,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.none,
+        gaplessPlayback: true,
+      ),
+      (failed: true, bytes: _, late: _) => SpritePlaceholder(
+        glyph: context.l10n.missingImage,
+      ),
+      _ => const SizedBox.shrink(),
+    },
+  );
 }
 
 /// A copy of the sprite of a row that crosses to the place of the artwork

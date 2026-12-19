@@ -125,6 +125,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get coverKicker => 'Índice nacional';
 
   @override
+  String get coverPreview => 'Vista previa';
+
+  @override
   String get coverTitle => 'Elige un Pokémon';
 
   @override

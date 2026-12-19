@@ -26,7 +26,12 @@ typedef EntrySelected = void Function(PokedexEntry entry, Offset? position);
 /// fill the screen (AC-L8, AC-L12): the Cubit ignores what does not apply.
 class PokedexView extends StatefulWidget {
   /// Creates the list.
-  const new({required this.onEntrySelected, this.selectedId, super.key});
+  const new({
+    required this.onEntrySelected,
+    this.selectedId,
+    this.onEntryHighlighted,
+    super.key,
+  });
 
   /// Called when a row is pressed. The features do not navigate: the
   /// composition does (G-A7).
@@ -34,6 +39,11 @@ class PokedexView extends StatefulWidget {
 
   /// The id of the Pokémon whose detail is open next to the list, if any.
   final int? selectedId;
+
+  /// Called with the entry of the row under the pointer or with the focus
+  /// of the keyboard, and with `null` when it leaves, for the composition to
+  /// preview it.
+  final ValueChanged<PokedexEntry?>? onEntryHighlighted;
 
   @override
   State<PokedexView> createState() => _PokedexViewState();
@@ -288,6 +298,9 @@ class _PokedexViewState extends State<PokedexView> {
             delay: _delayOf(index),
             onPressed: (position) =>
                 widget.onEntrySelected(state.entries[index], position),
+            onHighlighted: (highlighted) => widget.onEntryHighlighted?.call(
+              highlighted ? state.entries[index] : null,
+            ),
           ),
         ),
         SliverToBoxAdapter(
@@ -486,6 +499,7 @@ class _Entry extends StatefulWidget {
     required this.loadImage,
     required this.delay,
     required this.onPressed,
+    required this.onHighlighted,
     super.key,
   });
 
@@ -498,6 +512,7 @@ class _Entry extends StatefulWidget {
   final Duration? delay;
 
   final ValueChanged<Offset?> onPressed;
+  final ValueChanged<bool> onHighlighted;
 
   @override
   State<_Entry> createState() => _EntryState();
@@ -539,6 +554,7 @@ class _EntryState extends State<_Entry> {
         secondMark: colors.elementAtOrNull(1),
         selected: widget.selected,
         onPressed: _press,
+        onHighlightChanged: widget.onHighlighted,
         sprite: ImageLoader(
           source: widget.entry.spriteUrl,
           load: widget.loadImage,
