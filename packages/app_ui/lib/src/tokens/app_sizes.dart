@@ -42,6 +42,16 @@ abstract final class AppSizes {
 
   /// The widest that the image of a row previewed on the cover gets.
   static const double coverSprite = 384;
+
+  /// The narrowest that the list gets next to a detail.
+  static const double listPaneMin = 320;
+
+  /// The widest that the list gets next to a detail.
+  static const double listPaneMax = 400;
+
+  /// The room at the side of the list where its scrollbar lives, where
+  /// there is a pointer: the bar never covers a row or a button.
+  static const double scrollbarGutter = 12;
 }
 
 /// The sizes of the components, which shrink in a pane with little height.

@@ -28,6 +28,7 @@ export 'src/widgets/poster.dart';
 export 'src/widgets/pressable.dart';
 export 'src/widgets/progress_rule.dart';
 export 'src/widgets/segmented_switch.dart';
+export 'src/widgets/sprite_flight.dart';
 export 'src/widgets/stat_bar.dart';
 export 'src/widgets/stat_radar.dart';
 export 'src/widgets/state_block.dart';
