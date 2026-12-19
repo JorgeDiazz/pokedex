@@ -384,36 +384,41 @@ class _WideLayout extends StatelessWidget {
                 AppSizes.listPaneMin,
                 AppSizes.listPaneMax,
               ),
-              child: list,
+              // Each pane keeps its own order for Tab: in the order of the
+              // whole screen, the rows and the detail would take turns
+              // (AC-R5).
+              child: FocusTraversalGroup(child: list),
             ),
             SizedBox(
               width: AppSizes.hairline,
               child: ColoredBox(color: colors.rule),
             ),
             Expanded(
-              child: ColoredBox(
-                color: colors.paper,
-                child: SpriteLanding(
-                  number: takeoff?.number,
-                  // The pane fades: the cover or the detail that leaves
-                  // goes, and the one that comes appears (decision 0010).
-                  child: AnimatedSwitcher(
-                    duration: motion.base,
-                    reverseDuration: motion.reduced
-                        ? motion.quick
-                        : motion.fast,
-                    switchInCurve: AppCurves.enter,
-                    switchOutCurve: AppCurves.exit,
-                    layoutBuilder: (current, previous) => Stack(
-                      fit: StackFit.expand,
-                      children: [...previous, ?current],
+              child: FocusTraversalGroup(
+                child: ColoredBox(
+                  color: colors.paper,
+                  child: SpriteLanding(
+                    number: takeoff?.number,
+                    // The pane fades: the cover or the detail that leaves
+                    // goes, and the one that comes appears (decision 0010).
+                    child: AnimatedSwitcher(
+                      duration: motion.base,
+                      reverseDuration: motion.reduced
+                          ? motion.quick
+                          : motion.fast,
+                      switchInCurve: AppCurves.enter,
+                      switchOutCurve: AppCurves.exit,
+                      layoutBuilder: (current, previous) => Stack(
+                        fit: StackFit.expand,
+                        children: [...previous, ?current],
+                      ),
+                      child:
+                          detail ??
+                          const KeyedSubtree(
+                            key: ValueKey(_Cover),
+                            child: _Cover(),
+                          ),
                     ),
-                    child:
-                        detail ??
-                        const KeyedSubtree(
-                          key: ValueKey(_Cover),
-                          child: _Cover(),
-                        ),
                   ),
                 ),
               ),
