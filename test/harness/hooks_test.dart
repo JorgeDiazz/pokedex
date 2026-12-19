@@ -127,7 +127,7 @@ void main() {
         );
 
         expect(result.exitCode, equals(2));
-        expect(result.stderr, contains('flutter test --update-goldens'));
+        expect(result.stderr, contains('tool/check.sh --update-goldens'));
       });
 
       test('AC-H3 lets the edit of a hand-written file through', () async {
