@@ -272,3 +272,21 @@ La marca de dos tipos en la fila y la etiqueta de habilidad oculta. Ningún crit
 **Lo que no se comprobó**
 
 iOS en el simulador: compila, pero el permiso para usar el simulador no se dio mientras el agente trabajaba.
+
+### Datos que muestra el diseño, 19 de diciembre de 2026
+
+**Delegué**
+
+- Añadir a los criterios, al dominio, a los datos y a las pantallas los dos datos que el prototipo mostraba y el contrato no traía, con una migración real de la base, usando las tres skills del proyecto.
+- Una revisión y dos reverificaciones.
+
+**Lo que encontró la revisión**
+
+- Una migración cortada a medias dejaba la base inservible para siempre.
+- Los tests del bloque eran prestados de otros bloques, y la matriz no lo notaba.
+- La comprobación de que nada tape el arte no veía lo que se pinta encima.
+- Las skills de datos tenían pasos que no funcionaban al seguirlas al pie de la letra.
+
+**De paso**
+
+Apareció un test inestable que ya estaba en `main`: fallaba con dos órdenes concretos de los tests. La causa era el tema, que se construía una sola vez.
