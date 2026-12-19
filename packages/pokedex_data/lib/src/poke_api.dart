@@ -121,8 +121,8 @@ class PokeApiClient {
   /// The body of the successful response to a GET of [url].
   Future<Uint8List> _get(
     Uri url, {
+    required bool missingIsNotFound,
     CancellationSignal? cancellation,
-    bool missingIsNotFound = false,
   }) async {
     if (cancellation?.isCancelled ?? false) throw const RequestCancelled();
     final timeIsOver = Completer<void>();
