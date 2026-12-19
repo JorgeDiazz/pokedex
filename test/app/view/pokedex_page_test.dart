@@ -35,6 +35,9 @@ const _phoneOnItsSide = Size(844, 390);
 const _narrow = Size(839, 800);
 const _wide = Size(1280, 800);
 
+/// A large tablet held upright: two panes, and a detail taller than wide.
+const _tabletUpright = Size(1024, 1366);
+
 /// The system removes animations, as every test of a screen runs (G-T8):
 /// Flutter shortens the transitions of the routes too.
 const _noAnimations = FakeAccessibilityFeatures(disableAnimations: true);
@@ -698,9 +701,10 @@ void main() {
         expect(focusIsIn(detail()), isTrue);
       });
 
-      // Its controls come before the name, and on both sides of it.
+      // Its controls come before the name, after it, and on both sides.
       for (final (layout, size) in [
         ('next to the list, wider than tall', _wide),
+        ('next to the list, taller than wide', _tabletUpright),
         ('over the list', _phone),
       ]) {
         testWidgets('AC-R5 Enter takes the focus to the name of the detail '
