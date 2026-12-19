@@ -122,18 +122,38 @@ void main() {
     });
 
     testWidgets('AC-R9 tells screen readers that the connection came back, '
-        'and the notice goes', (tester) async {
+        'only when it comes back, and the notice goes', (tester) async {
+      final back = lookupAppLocalizations(const Locale('es')).connectionBack;
       await pumpBanner(tester, locale: const Locale('es'));
+
+      monitor.statuses.add(ConnectionStatus.offline);
+      await tester.pumpAndSettle();
+      final whenLost = List.of(announcements);
+      monitor.statuses.add(ConnectionStatus.online);
+      await tester.pumpAndSettle();
+      final whenBack = List.of(announcements);
+      monitor.statuses.add(ConnectionStatus.offline);
+      await tester.pumpAndSettle();
+
+      expect(whenLost, isEmpty);
+      expect(whenBack, equals([back]));
+      expect(announcements, equals([back]));
+      expect(
+        tester.widget<ConnectionNotice>(find.byType(ConnectionNotice)).visible,
+        isTrue,
+      );
+    });
+
+    testWidgets('AC-R9 the notice goes when the connection comes back', (
+      tester,
+    ) async {
+      await pumpBanner(tester);
       monitor.statuses.add(ConnectionStatus.offline);
       await tester.pumpAndSettle();
 
       monitor.statuses.add(ConnectionStatus.online);
       await tester.pumpAndSettle();
 
-      expect(
-        announcements,
-        equals([lookupAppLocalizations(const Locale('es')).connectionBack]),
-      );
       expect(
         tester.widget<ConnectionNotice>(find.byType(ConnectionNotice)).visible,
         isFalse,
