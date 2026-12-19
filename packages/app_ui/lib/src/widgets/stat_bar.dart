@@ -50,7 +50,7 @@ class _CountUpState extends State<CountUp> with SingleTickerProviderStateMixin {
       AppMotion.of(context),
       delay: widget.delay,
       length: AppMotion.of(context).slow,
-      curve: Curves.easeOutCubic,
+      curve: AppCurves.count,
     );
   }
 
@@ -352,7 +352,7 @@ class StatTotal extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         margin: EdgeInsets.only(top: compact ? AppSpacing.s4 : AppSpacing.s10),
-        padding: EdgeInsets.only(top: compact ? 5 : AppSpacing.s12),
+        padding: EdgeInsets.only(top: metrics.totalPadding),
         decoration: BoxDecoration(
           border: Border(
             top: BorderSide(color: colors.ink, width: metrics.totalRule),

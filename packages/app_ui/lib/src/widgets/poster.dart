@@ -127,7 +127,7 @@ class _PosterState extends State<Poster> with TickerProviderStateMixin {
     _flood.animateTo(
       1,
       duration: motion.emphasis,
-      curve: motion.reduced ? Curves.linear : AppCurves.enter,
+      curve: motion.reduced ? AppCurves.fade : AppCurves.enter,
     );
   }
 

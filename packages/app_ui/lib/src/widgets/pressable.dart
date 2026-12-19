@@ -229,7 +229,7 @@ class _PressScaleState extends State<PressScale>
     if (motion.reduced) {
       _controller.value = 0;
     } else if (widget.pressed) {
-      _controller.animateTo(1, duration: motion.fast, curve: Curves.easeOut);
+      _controller.animateTo(1, duration: motion.fast, curve: AppCurves.press);
     } else {
       _controller.animateWith(
         SpringSimulation(

@@ -236,7 +236,7 @@ class _Text extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.s6,
-                vertical: 3,
+                vertical: AppSpacing.rowNumber,
               ),
               child: Text(
                 number,
@@ -249,7 +249,7 @@ class _Text extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: AppSpacing.rowNumber),
         FitText(
           name.toUpperCase(),
           style: text.rowName.copyWith(color: foreground),

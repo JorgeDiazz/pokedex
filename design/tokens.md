@@ -78,6 +78,8 @@ Hay dos escalas: `AppTextStyles.regular` y `AppTextStyles.compact`, para un pane
 | `rowNumber`, `tipValue` | Recursive Mono 600 y 700 | 13 | 12 y 13 | 0,03 el número |
 | `captionMono`, `keyCap`, `tick` | Recursive Mono 600, 600 y 700 | 12 | 11, 12 y 11 | 0,08 el contador |
 
+El título de la portada mide el 9 % del alto de su panel, entre 30 y 64 px (`AppTextStyles.coverTitle`).
+
 El texto del sistema hasta el 200 % no desborda nada: un nombre que no cabe se encoge a su ancho, una fila crece, una barra pasa debajo de su nombre y el radar se encoge entero. Los numerales decorativos no crecen con el texto: son dibujo.
 
 ## Espaciado, radios y tamaños
@@ -87,6 +89,7 @@ El texto del sistema hasta el 200 % no desborda nada: un nombre que no cabe se e
 | `AppSpacing.s2` a `s48` | 2, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 40 y 48 px |
 | `AppSpacing.gutter` | 20 px: el margen lateral de una pantalla. 16 en compacto |
 | `AppSpacing.block` | 30 px entre los bloques de un detalle. 6 en compacto |
+| `AppSpacing.rowNumber`, `keyCap`, `tipSide`, `tipTop` | 3, 7, 15 y 13 px, fuera de la escala, como los da el prototipo: alrededor del número de una fila, a los lados de una tecla y alrededor de la explicación del radar |
 | `AppRadius.none` | 0: todo es de esquinas rectas. Solo la marca del botón de información es redonda |
 | `AppSizes.touchTarget` | 48 px: lo que mide todo lo que se pulsa (AC-R8, G-U10). Los botones, las opciones de un interruptor y las filas también se dibujan de ese tamaño. El botón de ícono y el de información no: dibujan un ícono de 24 px y una marca redonda de 26 sobre un área que queda transparente. Si deben mostrar una superficie de 48 está por decidirse |
 | `AppSizes.hairline`, `outline`, `stroke`, `rule` | 1, 1,5, 2 y 4 px: línea entre filas, contorno de un control, trazo de un ícono y regla gruesa |
@@ -106,6 +109,9 @@ Los tamaños que cambian con la densidad están en `AppMetrics`:
 | `statHeight`, `statTrack` | 34 y 14 | 20 y 9 |
 | `segmentMinWidth` | 96 | 88 |
 | `radarGutter`: sitio a cada lado para los valores | 76 | 46 |
+| `totalPadding`: entre la regla y el total | 12 | 5 |
+| `stateHeight`: alto mínimo de un estado | 340 | 250 |
+| `stateMotifGap`, `stateActionGap`: bajo el motivo y sobre la acción de un estado | 26 y 26 | 10 y 12 |
 
 El afiche mide el 56 % del alto de su panel y nunca menos de 400 px. El arte mide 300 px, o el 78 % del ancho si es menos, y sobresale 48 px por debajo. El radar mide como mucho 300 px de ancho; junto al afiche, lo que dé la altura del panel.
 
@@ -133,10 +139,14 @@ Con movimiento reducido cada entrada es un fundido de 150 ms o aparece en reposo
 | `AppCurves.exit` | `cubic-bezier(.3, 0, .8, .15)` | Salidas |
 | `AppCurves.move` | `cubic-bezier(.2, 0, 0, 1)` | Algo que cambia de lugar, la línea que barre |
 | `AppCurves.pop` | `easeOutBack` | Un sprite que acaba de llegar |
+| `AppCurves.pulse` | `easeInOut` | El pulso de un relleno de carga, un punto que se enciende |
+| `AppCurves.count` | `easeOutCubic` | Una cifra que cuenta hasta su valor |
+| `AppCurves.press` | `easeOut` | La entrada de una pulsación, antes del resorte que la devuelve |
+| `AppCurves.fade` | `linear` | Un fundido con movimiento reducido |
 | `AppSprings.press` | rigidez 1400, amortiguación 67,3 | Soltar una pulsación |
 | `AppSprings.settle` | rigidez 380, amortiguación 31,2. Reposa en 500 ms | Barras, radar, arte |
 
-Ninguna secuencia pasa de 900 ms (`AppMotion.longest`) ni se repite, salvo los indicadores de carga (AC-M4). Una fila encoge su contenido al 98 % al pulsarla y un botón, al 97 %. Bajo el puntero, el sprite de una fila crece al 106 %.
+Ninguna secuencia pasa de 900 ms (`AppMotion.longest`) ni se repite, salvo los indicadores de carga (AC-M4). Fuera de los archivos de tokens, ningún componente de `app_ui` escribe una duración, una curva, un color, un espaciado, un radio ni un tamaño de texto: un test del paquete lo comprueba. Una fila encoge su contenido al 98 % al pulsarla y un botón, al 97 %. Bajo el puntero, el sprite de una fila crece al 106 %.
 
 ## Componentes
 

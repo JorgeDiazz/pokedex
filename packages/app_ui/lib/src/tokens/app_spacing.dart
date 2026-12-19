@@ -52,6 +52,18 @@ abstract final class AppSpacing {
 
   /// The gap between the blocks of a detail with little height.
   static const double blockCompact = s6;
+
+  /// Above and below the number of a row, and between it and the name.
+  static const double rowNumber = 3;
+
+  /// The side padding of a key cap.
+  static const double keyCap = 7;
+
+  /// The side padding of the explanation of the radar.
+  static const double tipSide = 15;
+
+  /// The padding over the title of the explanation of the radar.
+  static const double tipTop = 13;
 }
 
 /// The corner radii. The design is square: only a round mark is rounded.

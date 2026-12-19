@@ -244,7 +244,12 @@ class _Tip extends StatelessWidget {
       child: ColoredBox(
         color: colors.ink,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(15, 13, 15, AppSpacing.s12),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.tipSide,
+            AppSpacing.tipTop,
+            AppSpacing.tipSide,
+            AppSpacing.s12,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

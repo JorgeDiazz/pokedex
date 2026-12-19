@@ -128,6 +128,19 @@ abstract final class AppCurves {
 
   /// A small overshoot: a sprite that has just arrived.
   static const Curve pop = Curves.easeOutBack;
+
+  /// A tone that rises and falls: the pulse of a placeholder, a dot that
+  /// lights up.
+  static const Curve pulse = Curves.easeInOut;
+
+  /// A figure that counts up to its value: fast first, slow at the end.
+  static const Curve count = Curves.easeOutCubic;
+
+  /// The way into a press, before a spring brings it back.
+  static const Curve press = Curves.easeOut;
+
+  /// A cross-fade under reduced motion, at an even pace.
+  static const Curve fade = Curves.linear;
 }
 
 /// The springs of every animation.

@@ -115,7 +115,10 @@ class Cover extends StatelessWidget {
                           child: FitText(
                             title.toUpperCase(),
                             style: text.stateTitle.copyWith(
-                              fontSize: (size.height * 0.09).clamp(30, 64),
+                              fontSize: (size.height * 0.09).clamp(
+                                AppTextStyles.coverTitle.smallest,
+                                AppTextStyles.coverTitle.largest,
+                              ),
                               height: 0.9,
                               color: colors.ink,
                             ),
@@ -195,7 +198,7 @@ class KeyCap extends StatelessWidget {
     final colors = AppColors.of(context);
     return Container(
       constraints: const BoxConstraints(minWidth: _side, minHeight: _side),
-      padding: const EdgeInsets.symmetric(horizontal: 7),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.keyCap),
       decoration: BoxDecoration(
         border: Border.all(color: colors.ink, width: AppSizes.stroke),
       ),

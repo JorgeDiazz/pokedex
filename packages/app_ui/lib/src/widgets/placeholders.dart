@@ -30,7 +30,7 @@ class _SkeletonPulseState extends State<SkeletonPulse>
   late final AnimationController _pulse = AnimationController(vsync: this);
   late final Animation<double> _eased = CurvedAnimation(
     parent: _pulse,
-    curve: Curves.easeInOut,
+    curve: AppCurves.pulse,
   );
 
   @override

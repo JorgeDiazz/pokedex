@@ -162,6 +162,13 @@ class AppTextStyles {
   /// The smallest text of [compact], in logical pixels.
   static const compactMinimumSize = 11.0;
 
+  /// The size of the title of the cover, which follows the height of its
+  /// pane between these two.
+  static const ({double smallest, double largest}) coverTitle = (
+    smallest: 30,
+    largest: 64,
+  );
+
   /// The scale of [context]: [compact] under a compact [AppDensity].
   static AppTextStyles of(BuildContext context) =>
       AppDensity.isCompact(context) ? compact : regular;

@@ -57,8 +57,9 @@ class StateMotif extends StatefulWidget {
 
 class _StateMotifState extends State<StateMotif>
     with SingleTickerProviderStateMixin {
-  /// When the line of a number that does not exist starts to strike it.
-  static const _strikeDelay = Duration(milliseconds: 250);
+  /// When the line of a number that does not exist starts to strike it:
+  /// once the numerals have popped in, which is a small entrance.
+  static final Duration _strikeDelay = AppMotion.standard.base;
 
   /// How far over the baseline the middle of a numeral is, in em.
   static const _middle = 0.36;
@@ -240,7 +241,7 @@ class _MarksPainter extends CustomPainter {
         Paint()
           ..color = _color.withValues(
             alpha: dots
-                ? _dim + (1 - _dim) * Curves.easeInOut.transform(lit)
+                ? _dim + (1 - _dim) * AppCurves.pulse.transform(lit)
                 : 1,
           ),
       );
@@ -352,6 +353,7 @@ class _StateBlockState extends State<StateBlock>
     final text = AppTextStyles.of(context);
     final stagger = AppMotion.of(context).blockStagger;
     final compact = AppDensity.isCompact(context);
+    final metrics = AppMetrics.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth - widget.padding.horizontal;
@@ -366,7 +368,7 @@ class _StateBlockState extends State<StateBlock>
         final bodySize = text.body.fontSize ?? 0;
         return ClipRect(
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: compact ? 250 : 340),
+            constraints: BoxConstraints(minHeight: metrics.stateHeight),
             child: Stack(
               children: [
                 if (widget.backdrop case final backdrop?)
@@ -403,7 +405,7 @@ class _StateBlockState extends State<StateBlock>
                             ),
                           ),
                         ),
-                        SizedBox(height: compact ? AppSpacing.s10 : 26),
+                        SizedBox(height: metrics.stateMotifGap),
                         Semantics(
                           container: true,
                           liveRegion: true,
@@ -451,7 +453,7 @@ class _StateBlockState extends State<StateBlock>
                             ],
                           ),
                         ),
-                        SizedBox(height: compact ? AppSpacing.s12 : 26),
+                        SizedBox(height: metrics.stateActionGap),
                         Entrance(delay: stagger * 3, child: widget.action),
                       ],
                     ),

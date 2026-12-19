@@ -50,7 +50,7 @@ enum AppIcons {
         ..moveTo(19.4, 10)
         ..arcToPoint(
           const Offset(20, 13),
-          radius: const Radius.circular(8),
+          radius: const Radius.circular(AppSizes.icon / 3),
           largeArc: true,
           clockwise: false,
         ),

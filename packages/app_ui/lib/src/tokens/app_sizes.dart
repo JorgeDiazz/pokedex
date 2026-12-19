@@ -59,6 +59,10 @@ enum AppMetrics {
     noticePadding: 9,
     labelGap: 10,
     totalRule: 4,
+    totalPadding: 12,
+    stateHeight: 340,
+    stateMotifGap: 26,
+    stateActionGap: 26,
   ),
 
   /// The sizes of a pane with little height.
@@ -78,6 +82,10 @@ enum AppMetrics {
     noticePadding: 5,
     labelGap: 5,
     totalRule: 3,
+    totalPadding: 5,
+    stateHeight: 250,
+    stateMotifGap: 10,
+    stateActionGap: 12,
   );
 
   new({
@@ -96,6 +104,10 @@ enum AppMetrics {
     required this.noticePadding,
     required this.labelGap,
     required this.totalRule,
+    required this.totalPadding,
+    required this.stateHeight,
+    required this.stateMotifGap,
+    required this.stateActionGap,
   });
 
   /// The sizes of [context]: [compact] under a compact [AppDensity].
@@ -147,4 +159,16 @@ enum AppMetrics {
 
   /// The thickness of the rule over the total of the stats.
   final double totalRule;
+
+  /// The gap between the rule over the total of the stats and the total.
+  final double totalPadding;
+
+  /// The least height of the block of a state.
+  final double stateHeight;
+
+  /// The gap under the motif of a state.
+  final double stateMotifGap;
+
+  /// The gap over the action of a state.
+  final double stateActionGap;
 }
