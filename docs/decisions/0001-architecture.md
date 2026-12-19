@@ -29,7 +29,8 @@ lib/app/                   arranque e inyección de dependencias, rutas tipadas,
 lib/l10n/                  traducciones
 lib/pokedex/               listado: cubit/ y view/
 lib/pokemon_detail/        detalle: cubit/ y view/
-integration_test/          prueba de punta a punta
+lib/connection/            aviso de conexión: cubit/ y view/
+integration_test/          prueba de punta a punta (bloque 14)
 tool/                      verificación, trazabilidad y service worker
 ```
 
@@ -60,7 +61,7 @@ El contrato del repositorio entrega los datos como streams que salen de la base 
 
 - **Casos de uso.** Con la lógica actual cada uno solo reenviaría la llamada al repositorio. En un proyecto grande tampoco se escribirían así: aparecen cuando una lógica se repite en dos Cubits o combina dos repositorios.
 - **Un paquete por feature.** Las reglas de imports ya mantienen las features aisladas. El paquete propio se justifica cuando una segunda app las comparte.
-- **Sabores y entornos.** Hay un solo entorno. El arranque recibe su configuración como objeto, así que añadir otro entorno es sumar un punto de entrada.
+- **Sabores y entornos.** Hay un solo entorno. El arranque recibe por parámetro el reporte de errores y la función que arma las dependencias, así que añadir otro entorno es sumar un punto de entrada que pase otras.
 - **Un contenedor de inyección.** La inyección por constructor escala y es la que usa VGV.
 
 ## Qué sacrificamos

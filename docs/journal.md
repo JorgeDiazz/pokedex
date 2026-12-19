@@ -2,7 +2,7 @@
 
 Qué se decidió, qué se cambió y por qué, en orden. Cada entrada dice quién tomó la decisión y dónde quedó escrita. Las razones completas están en las [decisiones](decisions/); aquí queda el recorrido, incluidos los cambios de rumbo.
 
-## Preparación, del 15 al 17 de diciembre de 2026
+## Preparación, 17 de diciembre de 2026
 
 | # | Qué | Por qué | Quién | Dónde |
 |---|---|---|---|---|
