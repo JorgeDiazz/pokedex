@@ -92,7 +92,7 @@ class PokedexDatabase extends _$PokedexDatabase {
         id: entry.pokemonId,
         name: entry.name,
         spriteUrl: spriteUrlOf(entry.pokemonId),
-        primaryType: detail?.primaryType,
+        types: [?detail?.primaryType],
       );
 
   /// When the page number [page] was saved, or `null` when it is not.
@@ -180,7 +180,11 @@ class PokedexDatabase extends _$PokedexDatabase {
               types: [saved.primaryType, ?saved.secondaryType],
               heightMeters: saved.heightMeters,
               weightKilograms: saved.weightKilograms,
-              abilities: (jsonDecode(saved.abilities) as List).cast(),
+              abilities: [
+                for (final name
+                    in (jsonDecode(saved.abilities) as List).cast<String>())
+                  PokemonAbility(name: name, isHidden: false),
+              ],
               stats: PokemonStats(
                 hp: saved.hp,
                 attack: saved.attack,
@@ -211,7 +215,9 @@ class PokedexDatabase extends _$PokedexDatabase {
           secondaryType: Value(detail.types.elementAtOrNull(1)),
           heightMeters: detail.heightMeters,
           weightKilograms: detail.weightKilograms,
-          abilities: jsonEncode(detail.abilities),
+          abilities: jsonEncode([
+            for (final ability in detail.abilities) ability.name,
+          ]),
           hp: detail.stats.hp,
           attack: detail.stats.attack,
           defense: detail.stats.defense,

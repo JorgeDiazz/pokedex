@@ -71,7 +71,7 @@ void main() {
               id: 10001,
               name: 'deoxys-attack',
               spriteUrl: spriteUrlOf(10001),
-              primaryType: null,
+              types: const [],
             ),
           ),
         );
@@ -108,7 +108,10 @@ void main() {
               types: const [PokemonType.grass, PokemonType.poison],
               heightMeters: 0.7,
               weightKilograms: 6.9,
-              abilities: const ['overgrow', 'chlorophyll'],
+              abilities: const [
+                PokemonAbility(name: 'overgrow', isHidden: false),
+                PokemonAbility(name: 'chlorophyll', isHidden: false),
+              ],
               stats: const PokemonStats(
                 hp: 45,
                 attack: 49,

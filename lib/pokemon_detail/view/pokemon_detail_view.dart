@@ -564,7 +564,7 @@ class _Data extends StatelessWidget {
     );
     final abilities = [
       for (final ability in detail.abilities)
-        Ability(name: l10n.readableName(ability)),
+        Ability(name: l10n.readableName(ability.name)),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

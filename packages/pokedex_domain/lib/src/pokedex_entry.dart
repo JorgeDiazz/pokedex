@@ -12,7 +12,7 @@ final class PokedexEntry extends Equatable {
     required this.id,
     required this.name,
     required this.spriteUrl,
-    required this.primaryType,
+    required this.types,
   });
 
   /// The id that PokéAPI gives the Pokémon, taken from the URL of its
@@ -32,16 +32,17 @@ final class PokedexEntry extends Equatable {
   /// Nothing guarantees that an image exists there.
   final Uri spriteUrl;
 
-  /// The first type of the Pokémon when its detail is saved, and `null`
-  /// when it is not.
+  /// The types of the Pokémon when its detail is saved, one or two in the
+  /// order of PokéAPI, and empty when it is not.
   ///
-  /// It is the mark of an opened row: its color, and the proof that the
-  /// detail can be shown without connection (AC-L15). It comes from the
-  /// local database, so a row gets it as soon as its detail is saved and
-  /// keeps it when the saved detail goes stale. A saved detail always has a
-  /// type, so `null` only ever means that the row was not opened.
-  final PokemonType? primaryType;
+  /// They are the mark of an opened row: its colors, the second one when the
+  /// Pokémon has two, and the proof that the detail can be shown without
+  /// connection (AC-L15). They come from the local database, so a row gets
+  /// them as soon as its detail is saved and keeps them when the saved
+  /// detail goes stale. A saved detail always has a type, so an empty list
+  /// only ever means that the row was not opened.
+  final List<PokemonType> types;
 
   @override
-  List<Object?> get props => [id, name, spriteUrl, primaryType];
+  List<Object?> get props => [id, name, spriteUrl, types];
 }

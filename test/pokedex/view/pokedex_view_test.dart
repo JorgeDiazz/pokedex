@@ -77,7 +77,7 @@ class _FakePokemonRepository implements PokemonRepository {
       entries: all.take(count).toList(),
       hasNextPage: count < all.length,
       totalCount: savedPages == 0 ? null : all.length,
-      openedCount: all.where((entry) => entry.primaryType != null).length,
+      openedCount: all.where((entry) => entry.types.isNotEmpty).length,
     );
   }
 
@@ -143,7 +143,7 @@ List<PokedexEntry> _pokedex(
       id: id,
       name: 'pokemon-$id',
       spriteUrl: Uri.parse('https://sprites.test/$id.png'),
-      primaryType: opened[id],
+      types: [?opened[id]],
     ),
 ];
 
@@ -256,7 +256,7 @@ void main() {
           id: 25,
           name: 'mr-mime',
           spriteUrl: Uri.parse('https://sprites.test/25.png'),
-          primaryType: null,
+          types: const [],
         ),
       ];
 

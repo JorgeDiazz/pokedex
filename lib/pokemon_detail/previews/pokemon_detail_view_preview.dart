@@ -139,7 +139,7 @@ final PokedexEntry _entry = PokedexEntry(
   id: 6,
   name: 'charizard',
   spriteUrl: _sprite,
-  primaryType: PokemonType.fire,
+  types: const [PokemonType.fire, PokemonType.flying],
 );
 
 final PokemonDetail _charizard = PokemonDetail(
@@ -150,7 +150,10 @@ final PokemonDetail _charizard = PokemonDetail(
   types: const [PokemonType.fire, PokemonType.flying],
   heightMeters: 1.7,
   weightKilograms: 90.5,
-  abilities: const ['blaze', 'solar-power'],
+  abilities: const [
+    PokemonAbility(name: 'blaze', isHidden: false),
+    PokemonAbility(name: 'solar-power', isHidden: true),
+  ],
   stats: const PokemonStats(
     hp: 78,
     attack: 84,

@@ -26,7 +26,7 @@ int pokemonIdOf(String resourceUrl) =>
 extension PokemonPageMapper on PokemonPageResponse {
   /// The entries of the page, in the order of PokéAPI.
   ///
-  /// None has a type yet: that mark comes from the saved details, when the
+  /// None has types yet: that mark comes from the saved details, when the
   /// database reads the listing.
   ///
   /// Throws an [UnexpectedResponse] when a result has no id in its address.
@@ -36,7 +36,7 @@ extension PokemonPageMapper on PokemonPageResponse {
       id: id,
       name: result.name,
       spriteUrl: spriteUrlOf(id),
-      primaryType: null,
+      types: const [],
     );
   }).toList();
 }
@@ -67,7 +67,10 @@ extension PokemonResponseMapper on PokemonResponse {
       types: types,
       heightMeters: height / 10,
       weightKilograms: weight / 10,
-      abilities: [for (final slot in abilities) slot.ability.name],
+      abilities: [
+        for (final slot in abilities)
+          PokemonAbility(name: slot.ability.name, isHidden: false),
+      ],
       stats: PokemonStats(
         hp: stat('hp'),
         attack: stat('attack'),
