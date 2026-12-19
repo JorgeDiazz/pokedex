@@ -36,11 +36,6 @@ Future<void> loadAppFonts() async {
   }
 }
 
-/// The controls that draw only a glyph on a touch area that stays
-/// transparent, as `app_ui` sets them apart until the owner decides whether
-/// they must show a surface of 48 (AC-R8).
-const iconOnlyControls = <Type>{AppIconButton, InfoTip};
-
 /// Draws [screen], which is [size], in the light theme and in the dark one,
 /// with the text at [textScale], and checks each time that nothing
 /// overflows, that every control is 48 by 48 or more, both where it answers
@@ -93,13 +88,12 @@ Future<void> checkScreen(
 ///
 /// It measures as `app_ui` measures its components: the surface is the
 /// largest fill or outline that the control paints, or its share of the
-/// outline around it, and the controls of [iconOnlyControls] are measured
-/// by their touch area alone.
+/// outline around it. The icon buttons are measured like any other control.
 List<String> undersizedControls(WidgetTester tester) => [
   for (final element in find.byType(Pressable).evaluate())
     for (final (part, size) in [
       ('touch area', _rectOf(element).size),
-      if (!_isIconOnly(element)) ('surface', _surface(element).size),
+      ('surface', _surface(element).size),
     ])
       if (size.width < AppSizes.touchTarget - _rounding ||
           size.height < AppSizes.touchTarget - _rounding)
@@ -120,15 +114,6 @@ List<String> smallDrawnText(WidgetTester tester) => [
 
 /// What a size may lose to rounding, after the scales of a layout.
 const _rounding = 0.01;
-
-bool _isIconOnly(Element control) {
-  var found = false;
-  control.visitAncestorElements((ancestor) {
-    found = iconOnlyControls.contains(ancestor.widget.runtimeType);
-    return !found && ancestor.widget is! Pressable;
-  });
-  return found;
-}
 
 Rect _surface(Element control) {
   final painted = <Rect>[];
