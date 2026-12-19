@@ -165,6 +165,45 @@ void main() {
       );
     });
 
+    testWidgets('AC-D6 Escape closes it wherever the focus is, before '
+        'anyone else gets it, and brings the focus back to the button', (
+      tester,
+    ) async {
+      var escapes = 0;
+      final elsewhere = FocusNode(debugLabel: 'elsewhere');
+      addTearDown(elsewhere.dispose);
+      await tester.pumpApp(
+        CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): () => escapes++,
+          },
+          child: Focus(focusNode: elsewhere, child: subject()),
+        ),
+      );
+      await open(tester);
+      elsewhere.requestFocus();
+      await tester.pump();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(tip(), findsNothing);
+      expect(openings, equals([true, false]));
+      expect(escapes, isZero);
+      expect(elsewhere.hasPrimaryFocus, isFalse);
+      expect(
+        Focus.of(
+          tester.element(
+            find.descendant(
+              of: find.byType(Pressable),
+              matching: find.byType(GestureDetector),
+            ),
+          ),
+        ).hasPrimaryFocus,
+        isTrue,
+      );
+    });
+
     testWidgets('AC-D6 while it is closed, Escape is left for whoever is '
         'over it', (tester) async {
       var escapes = 0;
