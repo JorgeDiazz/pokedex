@@ -375,7 +375,10 @@ class _StateBlockState extends State<StateBlock>
         return ClipRect(
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: metrics.stateHeight),
+            // In more height than it needs, as the rest of a screen, the
+            // content sits in the middle and the backdrop stays at the top.
             child: Stack(
+              alignment: AlignmentDirectional.centerStart,
               children: [
                 if (widget.backdrop case final backdrop?)
                   PositionedDirectional(
