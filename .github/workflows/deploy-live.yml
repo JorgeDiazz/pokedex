@@ -85,3 +85,8 @@ jobs:
           firebaseToolsVersion: 16.0.1
       - name: Check what the live site serves
         run: tool/check_hosting.sh "https://$(jq --raw-output .projects.default .firebaserc).web.app"
+        env:
+          # The edge may answer a new file with the last build's 404 for a
+          # few seconds after a release.
+          CHECK_HOSTING_ATTEMPTS: '6'
+          CHECK_HOSTING_WAIT: '10'
