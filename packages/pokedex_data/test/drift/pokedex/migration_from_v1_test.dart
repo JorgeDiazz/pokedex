@@ -159,5 +159,27 @@ void main() {
         equals(sprite),
       );
     });
+
+    test(
+      'AC-O7 that already has the column of the version 2 and is still '
+      'marked as the version 1 opens as the version 2 with its data',
+      () async {
+        saved.rawDatabase.execute(
+          'ALTER TABLE pokemon_details '
+          "ADD COLUMN hidden_abilities TEXT NOT NULL DEFAULT '[]'",
+        );
+
+        final database = await migrated();
+
+        expect(
+          (await database.watchDetail(6).first)?.name,
+          equals('charizard'),
+        );
+        expect(
+          await database.detailSavedAt(6),
+          equals(DateTime.fromMillisecondsSinceEpoch(0)),
+        );
+      },
+    );
   });
 }
