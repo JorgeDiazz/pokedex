@@ -2,8 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Stands in for `flutter`, `dart` and `git`: writes down where and how it
-/// was called, and answers what `tool/check.sh` reads from them. A golden
+/// Stands in for `flutter`, `dart`, `git` and `node`: writes down where and
+/// how it was called, and answers what `tool/check.sh` reads from them. A
+/// check of the syntax of a script ends with the code in `node_exit`. A golden
 /// run ends with the code in the file `golden_exit` of its package, if any,
 /// and the traceability with the code in `traceability_exit`. Generating the
 /// test databases of drift writes the file `regenerated` of the package, if
@@ -28,6 +29,8 @@ case "$name $*" in
     if [ -f skipped_exit ]; then exit "$(cat skipped_exit)"; fi ;;
   'dart run drift_dev make-migrations')
     if [ -f schema_exit ]; then exit "$(cat schema_exit)"; fi ;;
+  'node --check'*)
+    if [ -f node_exit ]; then exit "$(cat node_exit)"; fi ;;
   'dart run drift_dev schema generate'*)
     if [ -f regenerated ]; then
       cp regenerated test/drift/pokedex/generated/schema_v1.dart
@@ -59,14 +62,15 @@ void main() {
       write('packages/pokedex_domain/pubspec.yaml', 'name: pokedex_domain\n');
       write('packages/pokedex_domain/test/pokemon_test.dart', '');
       write('bin/uname', '#!/bin/sh\necho "\$SYSTEM"\n');
-      for (final program in ['flutter', 'dart', 'git']) {
+      for (final program in ['flutter', 'dart', 'git', 'node']) {
         write('bin/$program', _program.trimLeft());
       }
       Process.runSync('chmod', [
         '+x',
         for (final file in ['tool/check.sh', 'bin/uname', 'bin/flutter'])
           '${sandbox.path}/$file',
-        for (final file in ['bin/dart', 'bin/git']) '${sandbox.path}/$file',
+        for (final file in ['bin/dart', 'bin/git', 'bin/node'])
+          '${sandbox.path}/$file',
       ]);
     });
 
@@ -254,6 +258,32 @@ void main() {
 
         expect(result.exitCode, isNot(0));
         expect(result.stderr, contains('skipped tests'));
+      });
+    });
+
+    group('the JavaScript of the web', () {
+      // No compiler reads it: Flutter copies the bootstrap into the build
+      // without parsing it, and the worker is written from a template.
+      test('G-P12 is parsed by Node, the bootstrap with its placeholders', () {
+        final result = check(on: 'Linux');
+
+        expectPassed(result);
+        expect(
+          calls(),
+          containsAll([
+            '/ node --check web/flutter_bootstrap.js',
+            '/ node --check tool/service_worker.js',
+          ]),
+        );
+      });
+
+      test('G-P12 fails the check when it does not parse', () {
+        write('node_exit', '1');
+
+        final result = check(on: 'Linux');
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('does not parse'));
       });
     });
 
