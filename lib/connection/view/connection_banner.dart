@@ -49,6 +49,7 @@ class ConnectionBanner extends StatelessWidget {
             if (_isTemporary(context))
               ConnectionNotice(
                 visible: true,
+                icon: AppIcons.unsaved,
                 message: context.l10n.storageTemporary,
               ),
             ConnectionNotice(
