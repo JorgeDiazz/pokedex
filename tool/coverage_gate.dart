@@ -36,8 +36,6 @@ final excludedFiles = <RegExp>[
   RegExp(r'\.steps\.dart$'),
   // Output of gen-l10n.
   RegExp('^lib/l10n/gen/'),
-  // Entry points of the Widget Previewer.
-  RegExp(r'_preview\.dart$'),
   // Declarations of the drift tables.
   RegExp(r'(^|/)tables\.dart$'),
 ];
@@ -49,6 +47,7 @@ final excludedFiles = <RegExp>[
 /// report of its package.
 const declarationOnlyFiles = <String>{
   'packages/app_ui/lib/app_ui.dart',
+  'packages/app_ui/lib/src/previews/gallery_preview.dart',
   'packages/app_ui/lib/src/tokens/app_breakpoints.dart',
   'packages/app_ui/lib/src/tokens/app_spacing.dart',
   'packages/pokedex_data/lib/pokedex_data.dart',
