@@ -1,0 +1,19 @@
+# The characters the packaged fonts keep: Spanish and English, digits,
+# punctuation and the few signs the interface draws.
+# Basic Latin
+U+0020-007E
+# Latin-1 Supplement: accents, ñ, ¿ ¡, º ª, · × ÷ ° « »
+U+00A0-00FF
+# Œ œ
+U+0152-0153
+# Dashes, quotes, bullet, ellipsis
+U+2013-2014
+U+2018-2019
+U+201C-201D
+U+2022
+U+2026
+# Euro, arrows of the keyboard hints, minus, the mark of a value over the scale
+U+20AC
+U+2190-2193
+U+2212
+U+25B2

@@ -20,3 +20,19 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # The fonts of the design travel with the app: nothing downloads one at
+  # run time (decision 0004). This is the only place that declares them.
+  # `AppFonts` names these families with the prefix `packages/app_ui/`, and
+  # assets/fonts/README.md says where each file comes from and how it was
+  # made. Recursive is one variable file: its monospace axis gives the
+  # second family.
+  fonts:
+    - family: Big Shoulders Display
+      fonts:
+        - asset: assets/fonts/big_shoulders_display/BigShouldersDisplay-Subset.ttf
+    - family: Recursive
+      fonts:
+        - asset: assets/fonts/recursive/Recursive-Subset.ttf
+    - family: Recursive Mono
+      fonts:
+        - asset: assets/fonts/recursive/Recursive-Subset.ttf
