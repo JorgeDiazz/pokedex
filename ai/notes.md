@@ -307,3 +307,22 @@ Apareció un test inestable que ya estaba en `main`: fallaba con dos órdenes co
 **Un incidente**
 
 Al levantar el emulador de Hosting, un revisor hizo sin querer una consulta de solo lectura a mi proyecto de Google Cloud. Google la rechazó y no se cambió nada. Desde entonces los agentes usan un proyecto de prueba local.
+
+### Navegación y dos paneles, 19 de diciembre de 2026
+
+**Delegué**
+
+- Construir las rutas, los dos layouts, el vuelo del sprite y el teclado, y verlo funcionando en Chrome con datos reales.
+- Una revisión y dos reverificaciones.
+
+**Lo que encontró la revisión**
+
+- Con dos paneles, Tab saltaba de un panel al otro.
+- La barra de desplazamiento no tenía test y tapaba el botón de actualizar.
+- La vista previa de la portada se había dejado fuera sin una razón válida.
+- Cruzar el ancho durante el vuelo dejaba dos sprites en pantalla.
+- Un test del foco nunca había fallado, y otro citaba un criterio equivocado.
+
+**Lo que decidió el agente**
+
+Un criterio nuevo, AC-R10, para el anuncio del detalle a los lectores de pantalla: el comportamiento ya estaba, pero ningún criterio lo pedía.
