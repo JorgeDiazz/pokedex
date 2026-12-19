@@ -81,6 +81,32 @@ void main() {
       );
     });
 
+    testWidgets('AC-N5 draws the notices with the text of the theme, inside '
+        'a Material', (tester) async {
+      await tester.pumpWidget(
+        App(
+          dependencies: Dependencies(
+            repository: _FakePokemonRepository(),
+            connectionMonitor: _FakeConnectionMonitor(),
+            now: DateTime.now,
+            storage: StorageStatus.temporary,
+          ),
+        ),
+      );
+
+      // Without one, Flutter draws the text with the yellow underline that
+      // marks a missing Material.
+      expect(
+        find.ancestor(
+          of: find.text(
+            lookupAppLocalizations(const Locale('en')).storageTemporary,
+          ),
+          matching: find.byType(Material),
+        ),
+        findsWidgets,
+      );
+    });
+
     testWidgets('AC-R7 titles the browser tab with the name of the app', (
       tester,
     ) async {
