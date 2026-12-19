@@ -275,5 +275,26 @@ void main() {
         ),
       );
     });
+
+    test('AC-O11 writes into build/web when it is given no build, as the '
+        'workflows build it', () {
+      // The repository as the script reads it, from the folder it runs in.
+      final root = build.path;
+      for (final file in ['tool/service_worker.js', 'firebase.json']) {
+        File('$root/$file')
+          ..createSync(recursive: true)
+          ..writeAsStringSync(File(file).readAsStringSync());
+      }
+      File('$root/build/web/precache_manifest.json')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(_manifestOf(_build));
+      final repository = Directory.current;
+      addTearDown(() => Directory.current = repository);
+      Directory.current = root;
+
+      generator.main([]);
+
+      expect(File('build/web/service_worker.js').existsSync(), isTrue);
+    });
   });
 }

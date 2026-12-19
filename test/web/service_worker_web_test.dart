@@ -2,7 +2,9 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:web/web.dart';
@@ -49,6 +51,14 @@ Future<Set<String>> _saved(String name) async {
     for (final request in (await cache.keys().toDart).toDart)
       request.url.replaceFirst(_url(''), ''),
   };
+}
+
+/// The URLs of everything that the cache [name] holds.
+Future<List<String>> _keys(String name) async {
+  final cache = await window.caches.open(name).toDart;
+  return [
+    for (final request in (await cache.keys().toDart).toDart) request.url,
+  ];
 }
 
 /// What the cache [name] answers for [url].
@@ -115,11 +125,40 @@ Future<void> _saveStart(
   await _eventually(() async => (await _saved(cache)).contains(_offline));
 }
 
-/// What [page] gets when it asks for [url].
-Future<String> _fetch(HTMLIFrameElement page, String url) async {
-  final response = await page.contentWindow!.fetch(url.toJS).toDart;
+/// What [page] gets when it asks for [url] with [method].
+Future<String> _fetch(
+  HTMLIFrameElement page,
+  String url, {
+  String method = 'GET',
+}) async {
+  final response = await page.contentWindow!
+      .fetch(url.toJS, RequestInit(method: method))
+      .toDart;
   return (await response.text().toDart).toDart;
 }
+
+/// What the global [name] of [page] holds, as Dart.
+Object? _global(HTMLIFrameElement page, String name) =>
+    (page.contentWindow! as JSObject)[name].dartify();
+
+/// Stands in for the code of Flutter in the bootstrap: its loader only draws
+/// the first frame, and the page writes down what the bootstrap registers
+/// and what it sends to the worker, as JSON.
+const _flutter = '''
+window._flutter = {
+  loader: { load() { dispatchEvent(new Event('flutter-first-frame')); } },
+};
+const register = ServiceWorkerContainer.prototype.register;
+ServiceWorkerContainer.prototype.register = function (url, ...rest) {
+  window.registered = new URL(url, document.baseURI).href;
+  return register.call(this, url, ...rest);
+};
+const post = ServiceWorker.prototype.postMessage;
+ServiceWorker.prototype.postMessage = function (message, ...rest) {
+  window.posted = JSON.stringify(message);
+  return post.call(this, message, ...rest);
+};
+''';
 
 void main() {
   group('the service worker of the app', () {
@@ -294,6 +333,157 @@ void main() {
         await _savedText(cache, _url('canvaskit/skwasm.js')),
         isNot(equals('// Earlier.')),
       );
+    });
+
+    test('0003 keeps no answer of another origin in any cache, like the ones '
+        'of the API and of the sprites', () async {
+      final registration = await _register('service_worker.js');
+      await _saveStart(registration, cache);
+      final page = await open('');
+      // The same server under another name: another origin that answers.
+      final origin = Uri.parse(window.location.href).origin;
+      final other = _url('precache_manifest.json')
+          .replaceFirst(origin, origin.replaceFirst('localhost', '127.0.0.1'));
+
+      final response = await page.contentWindow!
+          .fetch(other.toJS, RequestInit(mode: 'no-cors'))
+          .toDart;
+      // A worker would save it after answering, while the page goes on.
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      expect(response.type, equals('opaque'));
+      final kept = [
+        for (final name in await _cacheNames()) ...await _keys(name),
+      ];
+      expect(kept, everyElement(startsWith(origin)));
+    });
+
+    test('AC-O11 saves nothing that the network does not answer with '
+        'success', () async {
+      await _register('service_worker.js');
+      final page = await open('');
+
+      // Listed in the build, missing on the server.
+      await _fetch(page, _url('canvaskit/canvaskit.js'));
+      await _fetch(page, _url('canvaskit/skwasm.js'));
+
+      await _eventually(
+        () async => (await _saved(cache)).contains('canvaskit/skwasm.js'),
+      );
+      expect(await _saved(cache), isNot(contains('canvaskit/canvaskit.js')));
+    });
+
+    test('AC-O11 saves nothing of a warm-up with a file that the network does '
+        'not answer with success', () async {
+      final registration = await _register('service_worker.js');
+
+      registration.active!.postMessage(
+        {
+          'loaded': [
+            _url('canvaskit/canvaskit.js'),
+            _url('canvaskit/skwasm.js'),
+          ],
+        }.jsify(),
+      );
+      await _saveStart(registration, cache, ['main.dart.0037f7c2.mjs']);
+
+      expect(
+        await _saved(cache),
+        unorderedEquals([..._precache, 'main.dart.0037f7c2.mjs', _offline]),
+      );
+    });
+
+    test('AC-O11 answers with index.html a page, never a request of the '
+        'page', () async {
+      final registration = await _register('service_worker.js');
+      await _saveStart(registration, cache);
+      await _seed(cache, _url('index.html'), '<title>saved</title>');
+      final page = await open('');
+
+      final body = await _fetch(page, _url('pokemon/25'));
+
+      expect(body, isNot(contains('saved')));
+    });
+
+    test('AC-O11 leaves to the network a request that is not a GET', () async {
+      await _register('service_worker.js');
+      await _seed(cache, _url('flutter_bootstrap.js'), '// Saved.');
+      final page = await open('');
+
+      final body = await _fetch(
+        page,
+        _url('flutter_bootstrap.js'),
+        method: 'POST',
+      );
+
+      expect(body, isNot(equals('// Saved.')));
+    });
+
+    test('AC-O11 leaves to the network a file outside its folder, even one '
+        'named like a file of the build', () async {
+      await _register('service_worker.js');
+      await _seed(cache, _url('flutter_bootstrap.js'), '// Saved.');
+      final page = await open('');
+
+      // A folder as long as the one of the build: a worker that only cut it
+      // off would find the file.
+      final body = await _fetch(page, _url('../outside/flutter_bootstrap.js'));
+
+      expect(body, isNot(equals('// Saved.')));
+    });
+
+    test('AC-O11 takes over on the first visit the pages of its folder that '
+        'were open before it', () async {
+      final page = await open('missing.txt');
+      ServiceWorker? controller() =>
+          page.contentWindow!.navigator.serviceWorker.controller;
+      expect(controller(), isNull);
+
+      await _register('service_worker.js');
+
+      await _eventually(() => controller() != null);
+    });
+
+    group('with the bootstrap of the app', () {
+      // web/flutter_bootstrap.js, linked next to these tests, runs in a page
+      // of the build with [_flutter] in place of the code of Flutter.
+      Future<HTMLIFrameElement> openApp() async {
+        final registration = await _register('service_worker.js');
+        await _saveStart(registration, cache);
+        final template = await window.fetch('flutter_bootstrap.js'.toJS).toDart;
+        final bootstrap = (await template.text().toDart).toDart
+            .replaceFirst('{{flutter_js}}', _flutter)
+            .replaceFirst('{{flutter_build_config}}', '');
+        await _seed(cache, _url('flutter_bootstrap.js'), bootstrap);
+        await _seed(
+          cache,
+          _url('index.html'),
+          '<!DOCTYPE html><script src="flutter_bootstrap.js"></script>',
+        );
+        return await open('');
+      }
+
+      test('AC-O11 registers the service worker of the app after the first '
+          'frame', () async {
+        final page = await openApp();
+
+        await _eventually(() => _global(page, 'registered') != null);
+        expect(_global(page, 'registered'), equals(_url('service_worker.js')));
+      });
+
+      test('AC-O11 tells the worker the files that the page loaded', () async {
+        final page = await openApp();
+
+        await _eventually(() => _global(page, 'posted') != null);
+        expect(
+          jsonDecode(_global(page, 'posted')! as String),
+          isA<Map<String, Object?>>().having(
+            (message) => message['loaded'],
+            'loaded',
+            contains(_url('flutter_bootstrap.js')),
+          ),
+        );
+      });
     });
 
     test('AC-O11 counts as saved the start of a new build when the start of '
