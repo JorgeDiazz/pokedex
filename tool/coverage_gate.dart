@@ -11,6 +11,8 @@ import 'dart:io';
 
 import 'package:yaml/yaml.dart';
 
+import 'web_imports.dart';
+
 /// Minimum line coverage, in percent, of the packages that need more than
 /// [defaultMinimum].
 const packageMinimums = <String, int>{
@@ -253,14 +255,15 @@ List<String> _untestedWebFiles(String packageDir, List<String> webFiles) {
       ? (loadYaml(pubspec.readAsStringSync()) as YamlMap)['name'] as String
       : packageDir.split('/').last;
   final tests = Directory('$packageDir/test');
-  final imports = [
+  final imports = {
     if (tests.existsSync())
       for (final file in tests.listSync(recursive: true).whereType<File>())
-        if (file.path.endsWith('_web_test.dart')) file.readAsStringSync(),
-  ].join('\n');
+        if (file.path.endsWith('_web_test.dart'))
+          ...importsOf(file.readAsStringSync()),
+  };
   return [
     for (final file in webFiles)
-      if (!imports.contains("'package:$name/${file.substring(4)}'"))
+      if (!imports.contains('package:$name/${file.substring(4)}'))
         '$file $_noBrowserTest',
   ];
 }

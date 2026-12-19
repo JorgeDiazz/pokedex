@@ -14,6 +14,10 @@
 // imports is its own business: it chooses its platforms with conditional
 // imports, and the build of the web, which the preview workflow runs, is
 // what checks them.
+//
+// The code of each platform lives only in `lib/app/` (decision 0001), so it
+// fails too on a file only for the web, `*_web.dart`, or a conditional
+// import anywhere else in the `lib/` of the app or of a package.
 
 import 'dart:io';
 
@@ -83,12 +87,92 @@ List<String> nativeImportsOnTheWeb(Directory root) {
   return found..sort();
 }
 
+/// Every library that [source] imports, exports or takes a part of, with
+/// every branch of a conditional import, in their order.
+///
+/// Comments and strings outside the directives do not count: an import
+/// written in a comment imports nothing.
+List<String> importsOf(String source) => [
+  for (final body in _directivesOf(source))
+    if (_uri.firstMatch(body)?.group(1) case final uri?) ...[
+      uri,
+      for (final branch in _branch.allMatches(body)) branch.group(2)!,
+    ],
+];
+
+/// One line for each file of the `lib/` of the app at [root], or of a
+/// package of its workspace, that holds code of a platform outside
+/// `lib/app/`: a file only for the web, or one that chooses its code by
+/// platform with a conditional import.
+List<String> platformCodeOutsideApp(Directory root) {
+  final found = <String>[];
+  for (final lib in _workspacePackages(root).values) {
+    final directory = Directory('${root.path}/$lib');
+    if (!directory.existsSync()) continue;
+    for (final file in directory.listSync(recursive: true).whereType<File>()) {
+      final path = file.path.substring(root.path.length + 1);
+      if (!path.endsWith('.dart') || path.startsWith('lib/app/')) continue;
+      if (path.endsWith('_web.dart')) {
+        found.add('$path is code only for the web outside lib/app/');
+      } else if (_directivesOf(file.readAsStringSync()).any(_branch.hasMatch)) {
+        found.add('$path chooses its code by platform outside lib/app/');
+      }
+    }
+  }
+  return found..sort();
+}
+
+/// The bodies of the directives of [source], without its comments.
+Iterable<String> _directivesOf(String source) => _directive
+    .allMatches(_withoutComments(source))
+    .map((directive) => directive.group(1)!.trim())
+    .where((body) => !body.startsWith('of '));
+
+final _quote = RegExp("'''|\"\"\"|'|\"");
+
+/// [source] with its comments left out and its strings kept, so that what
+/// looks like an import inside a comment is not one.
+// ponytail: a raw string that ends in a backslash reads as an escape. No
+// directive has one.
+String _withoutComments(String source) {
+  final out = StringBuffer();
+  String? quote;
+  var index = 0;
+  while (index < source.length) {
+    if (quote != null) {
+      final closes = source.startsWith(quote, index);
+      final step = closes
+          ? quote.length
+          : (source.startsWith(r'\', index) ? 2 : 1);
+      if (closes) quote = null;
+      out.write(
+        source.substring(index, (index + step).clamp(0, source.length)),
+      );
+      index += step;
+    } else if (source.startsWith('//', index)) {
+      final end = source.indexOf('\n', index);
+      index = end < 0 ? source.length : end;
+    } else if (source.startsWith('/*', index)) {
+      final end = source.indexOf('*/', index);
+      final stop = end < 0 ? source.length : end + 2;
+      out.write('\n' * '\n'.allMatches(source.substring(index, stop)).length);
+      index = stop;
+    } else if (_quote.matchAsPrefix(source, index)?.group(0) case final open?) {
+      quote = open;
+      out.write(open);
+      index += open.length;
+    } else {
+      out.write(source[index]);
+      index++;
+    }
+  }
+  return out.toString();
+}
+
 /// The URI that each directive of [source] takes on the web: the first
 /// branch whose condition holds there, or the default one.
 Iterable<String> _webImportsOf(String source) sync* {
-  for (final directive in _directive.allMatches(source)) {
-    final body = directive.group(1)!.trim();
-    if (body.startsWith('of ')) continue;
+  for (final body in _directivesOf(source)) {
     final uri = _uri.firstMatch(body)?.group(1);
     if (uri == null) continue;
     final branch = _branch
@@ -126,14 +210,17 @@ Map<String, String> _workspacePackages(Directory root) {
 }
 
 void main() {
-  final found = nativeImportsOnTheWeb(Directory.current);
+  final found = [
+    ...nativeImportsOnTheWeb(Directory.current),
+    ...platformCodeOutsideApp(Directory.current),
+  ];
   for (final line in found) {
     stdout.writeln('FAIL $line');
   }
   if (found.isNotEmpty) {
     stdout.writeln(
-      'The web build reaches a library only for Android and iOS: choose it '
-      'with a conditional import (G-A8).',
+      'Choose the code of each platform with a conditional import, and only '
+      'in lib/app/ (G-A8).',
     );
     exitCode = 1;
   }
