@@ -25,6 +25,12 @@ const PREFIX = 'pokedex-';
 const CACHE = PREFIX + BUILD.version;
 const FILES = new Set([...BUILD.precache, ...BUILD.onDemand]);
 
+// A mark in the cache: the start of this browser is saved, every file of the
+// build that its page loaded is there. Only then are the pages of the app
+// answered from the cache: before, offline, they would get an index.html
+// without the engine to run it, and a blank screen.
+const STARTED = '.offline';
+
 // The URL of the file of the build at `path`.
 const urlOf = (path) => new URL(path, self.registration.scope).href;
 
@@ -61,6 +67,7 @@ async function install() {
   const variants = BUILD.onDemand.filter((path) => used.has(unhashed(path)));
   const cache = await caches.open(CACHE);
   await cache.addAll([...BUILD.precache, ...variants].map(urlOf));
+  if (used.has(STARTED)) await cache.put(urlOf(STARTED), new Response());
 }
 
 // No skipWaiting: a new build takes over only once no page runs the old one,
@@ -81,11 +88,19 @@ self.addEventListener('fetch', (event) => {
   if (path === null) return;
   // A page of the app: a path without an extension, as Hosting rewrites it.
   if (request.mode === 'navigate' && !path.includes('.')) {
-    event.respondWith(answer(event, 'index.html'));
+    event.respondWith(page(event));
   } else if (FILES.has(path)) {
     event.respondWith(answer(event, path));
   }
 });
+
+// The saved index.html once the start of this browser is saved; until then
+// the network's answer, or without network the page of the browser.
+async function page(event) {
+  const cache = await caches.open(CACHE);
+  if (await cache.match(urlOf(STARTED))) return answer(event, 'index.html');
+  return fetch(event.request);
+}
 
 // The saved file at `path`, or the network's answer, which is saved when it
 // is a success.
@@ -101,7 +116,8 @@ async function answer(event, path) {
 // On its first visit the page loads the engine and the compiled app before
 // this worker controls it, so the worker never sees those requests. The page
 // sends the URLs it loaded, and the files of the build among them are saved:
-// one visit is enough to open offline.
+// one visit is enough to open offline. It sends them on every visit, so the
+// start of this browser is saved as soon as all of them are.
 self.addEventListener('message', (event) => {
   const loaded = event.data?.loaded;
   if (Array.isArray(loaded)) event.waitUntil(keep(loaded));
@@ -116,4 +132,5 @@ async function keep(urls) {
     if (!(await cache.match(urlOf(path)))) missing.add(urlOf(path));
   }
   await cache.addAll([...missing]);
+  await cache.put(urlOf(STARTED), new Response());
 }
