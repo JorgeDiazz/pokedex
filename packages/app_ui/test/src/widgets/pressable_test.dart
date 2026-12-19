@@ -139,6 +139,16 @@ void main() {
       expect(undersizedControls(tester), isEmpty);
     });
 
+    testWidgets('G-U10 what an icon-only control shows in an overlay is '
+        'measured like any other control', (tester) async {
+      await tester.pumpApp(const _OpenIconOnly());
+
+      expect(
+        undersizedControls(tester, iconOnly: const {_OpenIconOnly}),
+        equals(['Inside surface: Size(16.0, 16.0)']),
+      );
+    });
+
     testWidgets('G-U10 the icon-only controls are measured by their touch '
         'area alone, and are named in one place', (tester) async {
       await tester.pumpApp(
@@ -395,4 +405,38 @@ void main() {
       expect(await tester.comesToRest(), isTrue);
     });
   });
+}
+
+/// An icon-only control whose overlay is open and holds a control of 16.
+class _OpenIconOnly extends StatefulWidget {
+  const new();
+
+  @override
+  State<_OpenIconOnly> createState() => _OpenIconOnlyState();
+}
+
+class _OpenIconOnlyState extends State<_OpenIconOnly> {
+  final _portal = OverlayPortalController()..show();
+
+  @override
+  Widget build(BuildContext context) => OverlayPortal(
+    controller: _portal,
+    overlayChildBuilder: (context) => Center(
+      child: Pressable(
+        onPressed: () {},
+        semanticLabel: 'Inside',
+        builder: (context, states) => Center(
+          child: ColoredBox(
+            color: AppColors.light.ink,
+            child: const SizedBox.square(dimension: 16),
+          ),
+        ),
+      ),
+    ),
+    child: Pressable(
+      onPressed: () {},
+      semanticLabel: 'Icon',
+      builder: (context, states) => const SizedBox.square(dimension: 48),
+    ),
+  );
 }

@@ -58,6 +58,16 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     });
 
+    testWidgets('AC-R8 what the open explanation holds is measured like any '
+        'other control, apart from its icon-only button', (tester) async {
+      await tester.pumpApp(subject());
+
+      await open(tester);
+
+      expect(tip(), findsOneWidget);
+      expect(undersizedControls(tester), isEmpty);
+    });
+
     testWidgets('AC-D6 a press opens the explanation, with the value of '
         'each ring', (tester) async {
       await tester.pumpApp(subject());
