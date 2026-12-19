@@ -40,6 +40,7 @@ dev_dependencies:
   bloc_test: ^10.0.2
   bloc_tools: ^0.1.0-dev.28
   build_runner: ^2.17.2
+  crypto: ^3.0.8
   flutter_test:
     sdk: flutter
   go_router_builder: ^4.5.5
