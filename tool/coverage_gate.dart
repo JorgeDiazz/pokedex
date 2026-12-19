@@ -56,6 +56,7 @@ const declarationOnlyFiles = <String>{
   'packages/app_ui/lib/src/tokens/app_spacing.dart',
   'packages/pokedex_data/lib/pokedex_data.dart',
   'packages/pokedex_domain/lib/pokedex_domain.dart',
+  'packages/pokedex_domain/lib/previews.dart',
   'packages/pokedex_domain/lib/src/connection_monitor.dart',
   'packages/pokedex_domain/lib/src/error_reporter.dart',
   'packages/pokedex_domain/lib/src/pokemon_repository.dart',

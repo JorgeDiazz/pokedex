@@ -23,7 +23,7 @@ Si el enunciado o la especificación ya responden una pregunta, no la hagas. Si 
 |---|---|
 | `lib/app/` | Arranque, inyección de dependencias y rutas. Es el único lugar que conoce los datos y los plugins |
 | `lib/<feature>/` | `cubit/` y `view/` de cada feature. No se importan entre sí |
-| `packages/pokedex_domain/` | Entidades, fallos tipados y contratos. Dart puro |
+| `packages/pokedex_domain/` | Entidades, fallos tipados y contratos. Dart puro. Aparte, en `previews.dart`, los Pokémon de las vistas previas |
 | `packages/pokedex_data/` | Cliente de PokéAPI, base de datos local y repositorio. Sin Flutter |
 | `packages/app_ui/` | Tokens, tema y componentes. No conoce el dominio |
 | `design/` | El prototipo aprobado y sus tokens. La interfaz se lee ahí antes de tocarla y tiene que igualarlo |
