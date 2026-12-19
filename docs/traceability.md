@@ -358,6 +358,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **9. Pantallas**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/previews/gallery_fonts_test.dart](../packages/app_ui/test/src/previews/gallery_fonts_test.dart)
   - [packages/app_ui/test/src/previews/gallery_test.dart](../packages/app_ui/test/src/previews/gallery_test.dart)
   - [packages/app_ui/test/src/theme/app_theme_test.dart](../packages/app_ui/test/src/theme/app_theme_test.dart)
   - [packages/app_ui/test/src/tokens/app_colors_test.dart](../packages/app_ui/test/src/tokens/app_colors_test.dart)
@@ -376,6 +377,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [packages/app_ui/test/src/widgets/pressable_test.dart](../packages/app_ui/test/src/widgets/pressable_test.dart)
   - [packages/app_ui/test/src/widgets/segmented_switch_test.dart](../packages/app_ui/test/src/widgets/segmented_switch_test.dart)
   - [packages/app_ui/test/src/widgets/stat_bar_test.dart](../packages/app_ui/test/src/widgets/stat_bar_test.dart)
+  - [packages/app_ui/test/src/widgets/stat_radar_fonts_test.dart](../packages/app_ui/test/src/widgets/stat_radar_fonts_test.dart)
   - [packages/app_ui/test/src/widgets/stat_radar_test.dart](../packages/app_ui/test/src/widgets/stat_radar_test.dart)
   - [packages/app_ui/test/src/widgets/state_block_test.dart](../packages/app_ui/test/src/widgets/state_block_test.dart)
 
@@ -446,6 +448,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 ### AC-M4
 
 - **8. Sistema de diseño**: con test
+  - [packages/app_ui/test/architecture/literals_test.dart](../packages/app_ui/test/architecture/literals_test.dart)
   - [packages/app_ui/test/src/previews/gallery_test.dart](../packages/app_ui/test/src/previews/gallery_test.dart)
   - [packages/app_ui/test/src/theme/app_theme_test.dart](../packages/app_ui/test/src/theme/app_theme_test.dart)
   - [packages/app_ui/test/src/tokens/app_motion_test.dart](../packages/app_ui/test/src/tokens/app_motion_test.dart)
@@ -492,6 +495,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - También lo nombran, desde fuera de sus bloques:
   - [test/app/view/app_test.dart](../test/app/view/app_test.dart)
+  - [test/l10n/fonts_test.dart](../test/l10n/fonts_test.dart)
   - [test/l10n/l10n_test.dart](../test/l10n/l10n_test.dart)
 
 ### AC-I2
