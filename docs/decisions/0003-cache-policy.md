@@ -121,11 +121,12 @@ La última fila encontró dos defectos que ningún test veía, y cada uno tiene 
 
 En un emulador de Android 16, con el APK de release: el manifiesto lleva el permiso de red, la app guarda la primera página y, cerrada y abierta otra vez en modo avión, la muestra desde la base, con el aviso de sin conexión.
 
+- Los tests con SQLite en memoria corren en el CI de Linux, que es donde corre la verificación desde el 18 de diciembre: pasan en cada pull request desde el bloque de datos.
+
 ## Por verificar durante la construcción
 
 - El mismo comportamiento ya desplegado en Firebase Hosting, en Safari, en Firefox y con varias pestañas abiertas.
-- En un simulador de iOS, guardar una página y leerla tras reiniciar: el build para el simulador compila, pero no se pudo abrir el simulador en el bloque de plataforma.
-- Que los tests con SQLite en memoria corran en el CI de macOS, donde la librería se descarga en el primer build.
+- En un simulador de iOS, guardar una página y leerla tras reiniciar. La app ya arranca en el simulador con su base persistente; falta comprobar la relectura cuando la navegación muestre el listado.
 
 ## Qué sacrificamos
 

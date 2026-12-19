@@ -13,7 +13,7 @@ El detalle está en la [decisión 0008](../docs/decisions/0008-ai-harness.md).
 
 ## Registro
 
-### Preparación, del 15 al 17 de diciembre de 2026
+### Preparación, 17 de diciembre de 2026
 
 **Delegué**
 
