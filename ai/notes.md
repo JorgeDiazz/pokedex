@@ -213,3 +213,25 @@ Cada resultado de red dice ahora cuándo empezó su petición. Está en la bitá
 **Decisiones del agente en este bloque**
 
 Las reglas del Cubit del listado, que las operaciones corran de una en una y cuándo se repite una, las decidió el agente tras la segunda revisión. Están en la bitácora, filas 107 a 111, y en la decisión 0005.
+
+### Sistema de diseño, 19 de diciembre de 2026
+
+**Delegué**
+
+- Traducir el prototipo aprobado a tokens, temas y unos treinta componentes de `app_ui`, mirando cada componente junto al prototipo antes de darlo por terminado.
+- Recortar las dos tipografías y dejar escrito cómo reproducir el recorte.
+- Dos rondas de revisión con el agente revisor que define el propio repositorio. Fue su primer uso como agente nativo.
+
+**Decidí yo**
+
+- Autorizar la descarga de las dos tipografías.
+- Que los botones de solo ícono se vean de 48 px, aunque el prototipo que aprobé tenía una marca más pequeña.
+
+**Lo que encontró la revisión**
+
+- Los tests de contraste de los componentes no podían fallar: solo usaban el tema claro.
+- Duraciones, curvas y medidas escritas a mano en los componentes, sin nada que lo impidiera.
+- Los tamaños táctiles se medían sobre el área del toque y no sobre lo que se ve.
+- El test de las tipografías comparaba con una lista de caracteres y no con la fuente.
+
+Al medir con las tipografías reales salieron dos errores más: el botón de información se encogía a 41 px con el texto al 200 %, y la portada se desbordaba.
