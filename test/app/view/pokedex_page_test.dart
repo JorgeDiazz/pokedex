@@ -443,6 +443,34 @@ void main() {
         expect(tester.widget<EntryRow>(row(3)).selected, isFalse);
       });
 
+      testWidgets('AC-R10 a detail opened with the pointer next to the list '
+          'is announced once, politely', (tester) async {
+        final announcements = <Map<Object?, Object?>>[];
+        tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler(
+          SystemChannels.accessibility,
+          (message) async {
+            final data = (message! as Map<Object?, Object?>)['data'];
+            announcements.add(data! as Map<Object?, Object?>);
+            return null;
+          },
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger
+              .setMockDecodedMessageHandler(SystemChannels.accessibility, null),
+        );
+        await pumpApp(tester, size: _wide);
+
+        await tester.tap(row(4));
+        await tester.pumpAndSettle();
+
+        expect(
+          announcements.map((it) => it['message']),
+          equals([_l10n.entryLabel('Pokemon 4', 4)]),
+        );
+        // A polite announcement carries no level: only an assertive one does.
+        expect(announcements.single['assertiveness'], isNull);
+      });
+
       testWidgets('AC-D5 the back of the system clears the selection', (
         tester,
       ) async {
