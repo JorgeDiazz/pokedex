@@ -199,6 +199,21 @@ void main() {
         );
       });
 
+      testWidgets('AC-N5 marks the notice of the storage with the icon of '
+          'what is not kept, not with the one of the connection', (
+        tester,
+      ) async {
+        await pumpBanner(tester, storage: StorageStatus.temporary);
+
+        final notice = tester.widget<ConnectionNotice>(
+          find.ancestor(
+            of: find.text(english.storageTemporary),
+            matching: find.byType(ConnectionNotice),
+          ),
+        );
+        expect(notice.icon, equals(AppIcons.unsaved));
+      });
+
       testWidgets('AC-N5 says nothing of the storage while it is '
           'persistent', (tester) async {
         await pumpBanner(tester, storage: StorageStatus.persistent);
