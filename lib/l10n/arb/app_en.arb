@@ -7,5 +7,339 @@
   "underConstruction": "Under construction",
   "@underConstruction": {
     "description": "Body of the placeholder home screen while the Pokédex is being built."
-  }
+  },
+  "pokedexCounter": "{total} Pokémon · {opened} of {total} opened",
+  "@pokedexCounter": {
+    "description": "Line under the title of the list: how many Pokémon there are and how many of them were opened, which are the ones saved for offline use.",
+    "placeholders": {
+      "total": {"type": "int"},
+      "opened": {"type": "int"}
+    }
+  },
+  "pokedexCounterUnknown": "National index",
+  "@pokedexCounterUnknown": {
+    "description": "Line under the title of the list while the total of Pokémon is not known yet."
+  },
+  "refreshList": "Refresh the list",
+  "@refreshList": {
+    "description": "Screen reader label of the button that asks for the first page of the list again."
+  },
+  "loading": "Loading…",
+  "@loading": {
+    "description": "Status that shows when a load takes longer than a second."
+  },
+  "loadingPage": "Loading {from}–{to} of {total}",
+  "@loadingPage": {
+    "description": "Foot of the list while the next page loads: the positions it brings and the total.",
+    "placeholders": {
+      "from": {"type": "int"},
+      "to": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Button that tries again what failed."
+  },
+  "listEnd": "End of the list",
+  "@listEnd": {
+    "description": "Foot of the list once every page is loaded, next to the number of Pokémon."
+  },
+  "nextPageFailed": "The next page could not be loaded. {reason}",
+  "@nextPageFailed": {
+    "description": "Foot of the list when a page after the first failed, with the reason.",
+    "placeholders": {
+      "reason": {"type": "String"}
+    }
+  },
+  "nextPageNeedsConnection": "A connection is needed to load more.",
+  "@nextPageNeedsConnection": {
+    "description": "Foot of the list when the saved pages ended and there is no connection to load more."
+  },
+  "refreshFailed": "The list could not be refreshed. {reason}",
+  "@refreshFailed": {
+    "description": "Note under the title of the list when a refresh failed. The list keeps what it showed.",
+    "placeholders": {
+      "reason": {"type": "String"}
+    }
+  },
+  "listFailureTitle": "We could not load the Pokédex",
+  "@listFailureTitle": {
+    "description": "Title of the state of a first page that failed with nothing saved."
+  },
+  "listFailureBody": "{reason} Try again in a moment.",
+  "@listFailureBody": {
+    "description": "Text of the state of a first page that failed: the reason and what to do.",
+    "placeholders": {
+      "reason": {"type": "String"}
+    }
+  },
+  "listEmptyTitle": "Nothing here yet",
+  "@listEmptyTitle": {
+    "description": "Title of the state of a list with nothing to show."
+  },
+  "listEmptyOffline": "There is no connection and this device has no saved data yet. Connect and try again.",
+  "@listEmptyOffline": {
+    "description": "Text of the empty state when there is no connection and nothing saved: the first time the app opens offline."
+  },
+  "listEmptyNoResults": "PokéAPI sent no Pokémon. Try again in a while.",
+  "@listEmptyNoResults": {
+    "description": "Text of the empty state when PokéAPI answered with no results."
+  },
+  "failureNoConnection": "There is no internet connection.",
+  "@failureNoConnection": {
+    "description": "Reason of a request that got no answer."
+  },
+  "failureTimeout": "The server took more than 10 seconds to answer.",
+  "@failureTimeout": {
+    "description": "Reason of a request that ran out of time."
+  },
+  "failureNotFound": "PokéAPI has nothing at that address.",
+  "@failureNotFound": {
+    "description": "Reason of a request for something that does not exist."
+  },
+  "failureServer": "The server answered with an error.",
+  "@failureServer": {
+    "description": "Reason of a request that the server did not fulfil."
+  },
+  "failureUnexpected": "The answer is not in the expected format.",
+  "@failureUnexpected": {
+    "description": "Reason of an answer that could not be understood."
+  },
+  "pokemonNumber": "#{number}",
+  "@pokemonNumber": {
+    "description": "The number of a Pokémon as it is shown, with its digits already padded, like #0025.",
+    "placeholders": {
+      "number": {"type": "String"}
+    }
+  },
+  "entryLabel": "{name}, number {number}",
+  "@entryLabel": {
+    "description": "What a screen reader says of a row of the list.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "number": {"type": "int"}
+    }
+  },
+  "entryLabelSaved": "{name}, number {number}, saved",
+  "@entryLabelSaved": {
+    "description": "What a screen reader says of a row whose detail is saved for offline use.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "number": {"type": "int"}
+    }
+  },
+  "missingImage": "?",
+  "@missingImage": {
+    "description": "Sign drawn in place of an image that does not exist or failed."
+  },
+  "connectionLost": "No connection · showing saved data",
+  "@connectionLost": {
+    "description": "Notice over the screens while there is no connection."
+  },
+  "connectionBack": "Connection restored",
+  "@connectionBack": {
+    "description": "What screen readers hear when the connection comes back."
+  },
+  "backToList": "Back to the list",
+  "@backToList": {
+    "description": "Button and link that leave a detail for the list."
+  },
+  "typesLabel": "Type",
+  "@typesLabel": {
+    "description": "Heading of the types of a Pokémon."
+  },
+  "heightLabel": "Height",
+  "@heightLabel": {
+    "description": "Heading of the height of a Pokémon."
+  },
+  "weightLabel": "Weight",
+  "@weightLabel": {
+    "description": "Heading of the weight of a Pokémon."
+  },
+  "metersUnit": "m",
+  "@metersUnit": {
+    "description": "Unit after the height."
+  },
+  "kilogramsUnit": "kg",
+  "@kilogramsUnit": {
+    "description": "Unit after the weight."
+  },
+  "abilitiesLabel": "Abilities",
+  "@abilitiesLabel": {
+    "description": "Heading of the abilities of a Pokémon."
+  },
+  "statsLabel": "Base stats",
+  "@statsLabel": {
+    "description": "Heading of the six base stats."
+  },
+  "statsViewLabel": "View of the stats",
+  "@statsViewLabel": {
+    "description": "What a screen reader says of the switch between bars and radar."
+  },
+  "statsBars": "Bars",
+  "@statsBars": {
+    "description": "Option of the switch that shows the stats as bars."
+  },
+  "statsRadar": "Radar",
+  "@statsRadar": {
+    "description": "Option of the switch that shows the stats as a radar."
+  },
+  "statHp": "HP",
+  "@statHp": {
+    "description": "The stat hp."
+  },
+  "statAttack": "Attack",
+  "@statAttack": {
+    "description": "The stat attack."
+  },
+  "statDefense": "Defense",
+  "@statDefense": {
+    "description": "The stat defense."
+  },
+  "statSpecialAttack": "Special attack",
+  "@statSpecialAttack": {
+    "description": "The stat special-attack."
+  },
+  "statSpecialDefense": "Special defense",
+  "@statSpecialDefense": {
+    "description": "The stat special-defense."
+  },
+  "statSpeed": "Speed",
+  "@statSpeed": {
+    "description": "The stat speed."
+  },
+  "statBarLabel": "{stat}, {value} of {maximum}",
+  "@statBarLabel": {
+    "description": "What a screen reader says of the bar of a stat.",
+    "placeholders": {
+      "stat": {"type": "String"},
+      "value": {"type": "int"},
+      "maximum": {"type": "int"}
+    }
+  },
+  "radarAxisLabel": "{stat}, {value}",
+  "@radarAxisLabel": {
+    "description": "What a screen reader says of an axis of the radar.",
+    "placeholders": {
+      "stat": {"type": "String"},
+      "value": {"type": "int"}
+    }
+  },
+  "radarAxisOverLabel": "{stat}, {value}, past the scale",
+  "@radarAxisOverLabel": {
+    "description": "What a screen reader says of an axis of the radar whose value goes past the outer ring.",
+    "placeholders": {
+      "stat": {"type": "String"},
+      "value": {"type": "int"}
+    }
+  },
+  "statsTotal": "Total",
+  "@statsTotal": {
+    "description": "Word before the sum of the stats."
+  },
+  "statsTotalLabel": "Total, {total}",
+  "@statsTotalLabel": {
+    "description": "What a screen reader says of the sum of the stats.",
+    "placeholders": {
+      "total": {"type": "int"}
+    }
+  },
+  "radarInfo": "How to read the radar",
+  "@radarInfo": {
+    "description": "What a screen reader says of the button that explains the scale of the radar."
+  },
+  "radarScaleTitle": "Radar scale",
+  "@radarScaleTitle": {
+    "description": "Title of the explanation of the scale of the radar."
+  },
+  "radarInnerRing": "inner line",
+  "@radarInnerRing": {
+    "description": "The inner ring of the radar, in its explanation."
+  },
+  "radarMiddleRing": "middle line",
+  "@radarMiddleRing": {
+    "description": "The middle ring of the radar, in its explanation."
+  },
+  "radarOuterRing": "edge",
+  "@radarOuterRing": {
+    "description": "The outer ring of the radar, in its explanation."
+  },
+  "radarOverScale": "past {ring}",
+  "@radarOverScale": {
+    "description": "Note next to the info button when a value goes past the outer ring of the radar.",
+    "placeholders": {
+      "ring": {"type": "int"}
+    }
+  },
+  "artworkLabel": "Official artwork of {name}",
+  "@artworkLabel": {
+    "description": "What a screen reader says of the large image of a Pokémon.",
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "detailFailureTitle": "We could not load this Pokémon",
+  "@detailFailureTitle": {
+    "description": "Title of the state of a detail whose request failed."
+  },
+  "detailOfflineTitle": "No connection",
+  "@detailOfflineTitle": {
+    "description": "Title of the state of a detail that is not saved, without connection."
+  },
+  "detailOfflineBody": "{name} is not saved on this device yet. The ones you opened carry a mark in the list.",
+  "@detailOfflineBody": {
+    "description": "Text of the offline state of a detail whose name is known.",
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "detailOfflineBodyUnknown": "This Pokémon is not saved on this device yet. The ones you opened carry a mark in the list.",
+  "@detailOfflineBodyUnknown": {
+    "description": "Text of the offline state of a detail whose name is not known."
+  },
+  "notFoundTitle": "That Pokémon does not exist",
+  "@notFoundTitle": {
+    "description": "Title of the state of a number that no Pokémon has."
+  },
+  "notFoundBody": "No entry in the index has that number.",
+  "@notFoundBody": {
+    "description": "Text of the state of a number that no Pokémon has."
+  },
+  "typeNormal": "Normal",
+  "@typeNormal": {"description": "The type normal."},
+  "typeFire": "Fire",
+  "@typeFire": {"description": "The type fire."},
+  "typeWater": "Water",
+  "@typeWater": {"description": "The type water."},
+  "typeElectric": "Electric",
+  "@typeElectric": {"description": "The type electric."},
+  "typeGrass": "Grass",
+  "@typeGrass": {"description": "The type grass."},
+  "typeIce": "Ice",
+  "@typeIce": {"description": "The type ice."},
+  "typeFighting": "Fighting",
+  "@typeFighting": {"description": "The type fighting."},
+  "typePoison": "Poison",
+  "@typePoison": {"description": "The type poison."},
+  "typeGround": "Ground",
+  "@typeGround": {"description": "The type ground."},
+  "typeFlying": "Flying",
+  "@typeFlying": {"description": "The type flying."},
+  "typePsychic": "Psychic",
+  "@typePsychic": {"description": "The type psychic."},
+  "typeBug": "Bug",
+  "@typeBug": {"description": "The type bug."},
+  "typeRock": "Rock",
+  "@typeRock": {"description": "The type rock."},
+  "typeGhost": "Ghost",
+  "@typeGhost": {"description": "The type ghost."},
+  "typeDragon": "Dragon",
+  "@typeDragon": {"description": "The type dragon."},
+  "typeDark": "Dark",
+  "@typeDark": {"description": "The type dark."},
+  "typeSteel": "Steel",
+  "@typeSteel": {"description": "The type steel."},
+  "typeFairy": "Fairy",
+  "@typeFairy": {"description": "The type fairy."}
 }

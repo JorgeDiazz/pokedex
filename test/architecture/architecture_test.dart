@@ -405,6 +405,46 @@ void main() {
       expect(literalSpacings(lib), isEmpty);
     });
 
+    test('G-U4 G-U7 detects the measures, durations and curves that a view '
+        'writes', () {
+      const view = 'lib/pokedex/view/pokedex_view.dart';
+      final sources = [
+        _source(
+          view,
+          'const a = Duration(milliseconds: 250);\n'
+          'final b = Curves.easeOut;\n'
+          'const c = Size(104, 38);\n'
+          'final d = BoxConstraints(maxWidth: 600);\n'
+          'final e = SizedBox(height: compact ? 36 : AppSpacing.s48);\n'
+          'static const _share = 0.45;\n'
+          'const double _width = 600;\n'
+          'final f = SizedBox(width: size.width * 0.5, height: 0);\n'
+          'final g = Size.square(AppSizes.touchTarget);\n'
+          '/// A comment with `Size(1, 2)`.\n'
+          'const h = [0, 1, 2];\n',
+        ),
+        _source('lib/pokedex/previews/a_preview.dart', 'const a = 390.0;\n'),
+        _source('packages/app_ui/lib/src/widgets/a.dart', 'const a = 4.0;\n'),
+      ];
+
+      expect(
+        literalMeasures(sources),
+        equals([
+          '$view:1 has a duration',
+          '$view:2 has a curve',
+          '$view:3 has a measure',
+          '$view:4 has a measure',
+          '$view:5 has a measure',
+          '$view:6 has a numeric constant',
+          '$view:7 has a numeric constant',
+        ]),
+      );
+    });
+
+    test('G-U4 G-U7 no view writes a measure, a duration or a curve', () {
+      expect(literalMeasures(lib), isEmpty);
+    });
+
     test('G-U5 detects the deprecated Material import', () {
       final sources = [
         _source('lib/a.dart', "import 'package:flutter/material.dart';"),

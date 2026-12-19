@@ -117,7 +117,7 @@ class StatBar extends StatefulWidget {
     required this.value,
     required this.color,
     required this.semanticLabel,
-    this.maximum = 255,
+    this.maximum = fullScale,
     this.delay = Duration.zero,
     super.key,
   });
@@ -127,6 +127,9 @@ class StatBar extends StatefulWidget {
 
   /// The value of the stat.
   final int value;
+
+  /// The highest value a base stat can have, which fills a bar by default.
+  static const fullScale = 255;
 
   /// The value that fills the whole bar.
   final int maximum;

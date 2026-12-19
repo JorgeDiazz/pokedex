@@ -38,6 +38,43 @@ void main() {
         .getTranslation()
         .x;
 
+    testWidgets('AC-U3 sits in the middle of the height it gets, with its '
+        'backdrop at the top', (tester) async {
+      const height = 500.0;
+      await tester.pumpApp(
+        SizedBox(
+          width: 390,
+          height: height,
+          child: StateBlock(
+            motif: StateMotifKind.offline,
+            motifText: '#',
+            title: 'No connection',
+            body: 'Gengar is not saved on this device yet.',
+            backdrop: const ColoredBox(color: Color(0xFF00FF00)),
+            action: AppButton(label: 'Retry', onPressed: () {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final motif = tester.getTopLeft(find.byType(StateMotif)).dy;
+      final action = tester.getBottomLeft(find.byType(AppButton)).dy;
+      final backdrop = tester
+          .getTopLeft(
+            find.descendant(
+              of: find.byType(StateBlock),
+              matching: find.byType(ColoredBox),
+            ),
+          )
+          .dy;
+
+      expect(
+        (motif - testMargin) - (height + testMargin - action),
+        closeTo(AppSpacing.s28 - AppSpacing.s40, 1),
+      );
+      expect(backdrop - testMargin, equals(AppSpacing.s8));
+    });
+
     testWidgets('AC-U3 shows its motif, what happened, what to do and its '
         'action', (tester) async {
       await tester.pumpApp(subject());

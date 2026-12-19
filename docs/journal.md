@@ -234,6 +234,16 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 115 | Ningún valor visual se escribe a mano en un componente: un test de `app_ui` rechaza duraciones, curvas, colores, espaciados, radios, tamaños de letra y medidas literales fuera de los tokens | La revisión sembró cada uno a mano y toda la verificación siguió en verde. Las vistas previas quedan fuera de esa regla: solo montan un componente y la app no las importa | Lo encontró el agente revisor | AC-M4, G-U4, [convenciones](conventions.md) |
 | 116 | El contraste, los tamaños táctiles y el texto al 200 % se comprueban en los dos temas y midiendo lo que se dibuja en pantalla, con las tipografías reales | Con solo el tema claro, el chip de tipo podía usar la tinta equivocada sin que ningún test fallara; en oscuro quedaba texto claro sobre amarillo, ilegible. Midiendo la caja del toque, un botón de 36 px dentro de 48 pasaba | Lo encontró el agente revisor | AC-U4, AC-R8 |
 
+## 19 de diciembre de 2026: pantallas
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 117 | Las pantallas se arman solo con los componentes de `app_ui` y leen sus Cubits del árbol. No crean repositorios ni tienen lógica de negocio | Así la regla de cada estado vive una sola vez, en el Cubit, y cada pantalla se prueba con un Cubit de verdad sobre dobles de los contratos | Agente | [0005](decisions/0005-state-with-cubit.md), G-A3 |
+| 118 | Al volver la red, una imagen solo se vuelve a pedir si falló por falta de conexión | Se reintentaban también las que no existen y las que dieron error de servidor: en una prueba, las cargas pasaron de 12 a 24 | Agente revisor | AC-O10, [0005](decisions/0005-state-with-cubit.md) |
+| 119 | El tamaño táctil y el texto mínimo se comprueban en cada pantalla y estado, en vertical y apaisado, teléfono y ancho, y en los dos temas | Solo se comprobaban la lista con datos y el detalle cargado: en el pie, en la nota de actualizar y en los estados del detalle sobrevivían botones de 36 px y textos de 6 px | Agente revisor | AC-R8, G-U10 |
+| 120 | Las vistas tienen la misma regla que los componentes: ninguna medida, duración ni curva escrita a mano | La revisión encontró catorce medidas escritas a mano en las vistas que el test de arquitectura no veía | Agente revisor | G-U4 |
+| 121 | La fila del listado se marca con un solo tipo y las habilidades no dicen cuál es oculta, aunque el prototipo aprobado muestra las dos cosas | El contrato del dominio no trae esos datos: ningún criterio los nombraba, y la revisión del contrato no los vio. Se añaden en un bloque propio, con una migración de la base | Lo encontró el agente que construyó las pantallas | `design/README.md` |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

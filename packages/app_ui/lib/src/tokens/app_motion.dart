@@ -59,6 +59,10 @@ enum AppMotion {
   /// How far, in logical pixels, a small entrance rises.
   static const double rise = 12;
 
+  /// How small an image starts when it arrives, before it grows to its
+  /// size.
+  static const double arrival = 0.6;
+
   /// How long a placeholder stays hidden: a load shorter than this never
   /// shows one.
   static const hold = Duration(milliseconds: 150);

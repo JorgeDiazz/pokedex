@@ -1,0 +1,208 @@
+import 'dart:convert';
+
+import 'package:app_ui/app_ui.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/l10n/preview_localizations.dart';
+
+/// The screens every state is measured on: a phone, the same phone on its
+/// side and a wide window (AC-R8).
+const screens = [
+  ('a phone', Size(390, 844)),
+  ('a phone on its side', Size(844, 390)),
+  ('a wide screen', Size(1280, 800)),
+];
+
+/// Loads the fonts of the design for the tests of a file.
+///
+/// The other tests draw with the font of the tests, whose square letters are
+/// much wider than the condensed faces of the design: a text that shrinks to
+/// its width shrinks there far more than a person ever sees. Fonts load for
+/// a whole file of tests, so the checks of the screens live apart.
+Future<void> loadAppFonts() async {
+  final manifest = jsonDecode(
+    await rootBundle.loadString('FontManifest.json'),
+  ) as List<dynamic>;
+  for (final entry in manifest.cast<Map<String, dynamic>>()) {
+    final family = entry['family'] as String;
+    if (!family.startsWith('packages/app_ui/')) continue;
+    final loader = FontLoader(family);
+    for (final font in (entry['fonts'] as List).cast<Map<String, dynamic>>()) {
+      loader.addFont(rootBundle.load(font['asset'] as String));
+    }
+    await loader.load();
+  }
+}
+
+/// Draws [screen], which is [size], in the light theme and in the dark one,
+/// with the text at [textScale], and checks each time that nothing
+/// overflows, that every control is 48 by 48 or more, both where it answers
+/// and what it draws, and labelled, and that no text is drawn under its
+/// least size (AC-R8, G-U10).
+Future<void> checkScreen(
+  WidgetTester tester,
+  Widget Function() screen,
+  Size size, {
+  double textScale = 1,
+}) async {
+  final localizations = previewLocalizations();
+  final handle = tester.ensureSemantics();
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  for (final theme in [AppTheme.light, AppTheme.dark]) {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        locale: localizations.locale,
+        localizationsDelegates: localizations.localizationsDelegates,
+        supportedLocales: localizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child ?? const SizedBox.shrink(),
+        ),
+        home: Align(alignment: Alignment.topLeft, child: screen()),
+      ),
+    );
+    await tester.pump(AppMotion.hold);
+    await tester.pump(AppMotion.longest);
+
+    expect(tester.takeException(), isNull, reason: theme.brightness.name);
+    expect(undersizedControls(tester), isEmpty, reason: theme.brightness.name);
+    expect(smallDrawnText(tester), isEmpty, reason: theme.brightness.name);
+    expect(
+      overlappingTexts(tester, find.byType(StatRadar)),
+      isEmpty,
+      reason: theme.brightness.name,
+    );
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+  }
+  handle.dispose();
+}
+
+/// One line per control on screen whose touch area, or the surface that it
+/// draws, is smaller than 48 on either side, after every scale above it
+/// (AC-R8, G-U10).
+///
+/// It measures as `app_ui` measures its components: the surface is the
+/// largest fill or outline that the control paints, or its share of the
+/// outline around it. The icon buttons are measured like any other control.
+List<String> undersizedControls(WidgetTester tester) => [
+  for (final element in find.byType(Pressable).evaluate())
+    for (final (part, size) in [
+      ('touch area', _rectOf(element).size),
+      ('surface', _surface(element).size),
+    ])
+      if (size.width < AppSizes.touchTarget - _rounding ||
+          size.height < AppSizes.touchTarget - _rounding)
+        '${(element.widget as Pressable).semanticLabel} $part: $size',
+];
+
+/// One line per text on screen that is drawn smaller than the least size of
+/// its pane: 12 px, or 11 px in a compact one, after the text scaler and
+/// every scale above it (AC-R8).
+List<String> smallDrawnText(WidgetTester tester) => [
+  for (final element in find.byType(RichText).evaluate())
+    if (element.renderObject case final RenderParagraph paragraph)
+      for (final (text, size) in _runsOf(paragraph.text))
+        if (_drawnSize(paragraph, size) case final drawn
+            when drawn < _leastSizeAt(element) - _rounding)
+          '"$text" is drawn at ${drawn.toStringAsFixed(1)} px',
+];
+
+/// One line per pair of texts under [within] that overlap on the screen,
+/// like the figure of an axis of the radar and the name over it (AC-R8).
+List<String> overlappingTexts(WidgetTester tester, Finder within) {
+  final texts = [
+    for (final element
+        in find
+            .descendant(of: within, matching: find.byType(RichText))
+            .evaluate())
+      if (element.renderObject case final RenderParagraph paragraph)
+        (paragraph.text.toPlainText(), _rectOf(element).deflate(_rounding)),
+  ];
+  return [
+    for (final (index, (text, rect)) in texts.indexed)
+      for (final (other, otherRect) in texts.skip(index + 1))
+        if (rect.overlaps(otherRect)) '"$text" overlaps "$other"',
+  ];
+}
+
+/// What a size may lose to rounding, after the scales of a layout.
+const _rounding = 0.01;
+
+Rect _surface(Element control) {
+  final painted = <Rect>[];
+  void visit(Element element) {
+    if (element.widget is Pressable && element != control) return;
+    if (_paints(element.widget)) painted.add(_rectOf(element));
+    element.visitChildren(visit);
+  }
+
+  visit(control);
+  if (painted.isNotEmpty) {
+    return painted.reduce(
+      (largest, rect) => _area(rect) > _area(largest) ? rect : largest,
+    );
+  }
+  Rect? outline;
+  control.visitAncestorElements((ancestor) {
+    if (_outlines(ancestor.widget)) outline = _rectOf(ancestor);
+    return outline == null;
+  });
+  return outline?.intersect(_rectOf(control)) ?? Rect.zero;
+}
+
+bool _paints(Widget widget) => switch (widget) {
+  ColoredBox(:final color) => color.a > 0,
+  DecoratedBox(decoration: BoxDecoration(:final color, :final gradient)) =>
+    (color?.a ?? 0) > 0 || gradient != null || _outlines(widget),
+  DecoratedBox(decoration: ShapeDecoration(:final color, :final shape)) =>
+    (color?.a ?? 0) > 0 ||
+        (shape is OutlinedBorder && shape.side.style != BorderStyle.none),
+  _ => false,
+};
+
+bool _outlines(Widget widget) =>
+    widget is DecoratedBox &&
+    widget.decoration is BoxDecoration &&
+    (widget.decoration as BoxDecoration).border != null;
+
+double _area(Rect rect) => rect.width * rect.height;
+
+Rect _rectOf(Element element) {
+  final box = element.findRenderObject()! as RenderBox;
+  return MatrixUtils.transformRect(
+    box.getTransformTo(null),
+    Offset.zero & box.size,
+  );
+}
+
+double _leastSizeAt(Element element) =>
+    element.getInheritedWidgetOfExactType<AppDensity>()?.compact ?? false
+    ? AppTextStyles.compactMinimumSize
+    : AppTextStyles.minimumSize;
+
+double _drawnSize(RenderParagraph paragraph, double size) =>
+    paragraph.textScaler.scale(size) *
+    MatrixUtils.transformRect(
+      paragraph.getTransformTo(null),
+      const Rect.fromLTWH(0, 0, 1, 1),
+    ).height;
+
+List<(String, double)> _runsOf(InlineSpan span, [double inherited = 14]) {
+  final size = span.style?.fontSize ?? inherited;
+  return [
+    if (span case TextSpan(:final text?) when text.trim().isNotEmpty)
+      (text, size),
+    if (span case TextSpan(:final children?))
+      for (final child in children) ..._runsOf(child, size),
+  ];
+}

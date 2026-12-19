@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,13 +13,20 @@ import 'package:material_ui/material_ui.dart';
 final class ThemedPreview extends MultiPreview {
   /// Creates the pair of previews called [name], in the [group] of its
   /// family of components.
-  const new({required this.name, required this.group});
+  ///
+  /// A screen of the app passes its [localizations], since its texts come
+  /// from its translations; the components of this package take theirs by
+  /// parameter and need none.
+  const new({required this.name, required this.group, this.localizations});
 
   /// The name of the component.
   final String name;
 
   /// The family the component belongs to.
   final String group;
+
+  /// The translations the previews run with.
+  final PreviewLocalizations? localizations;
 
   @override
   List<Preview> get previews => [
@@ -26,6 +36,7 @@ final class ThemedPreview extends MultiPreview {
         name: '$name · ${brightness.name}',
         brightness: brightness,
         theme: appPreviewTheme,
+        localizations: localizations,
       ),
   ];
 }
@@ -108,6 +119,24 @@ class PreviewSprite extends StatelessWidget {
       painter: _SpritePainter(color, AppColors.of(context).ink),
     ),
   );
+}
+
+/// The figure of a [PreviewSprite] in the color of [type], as the bytes of a
+/// PNG of [side] pixels: for a preview whose images arrive as bytes, like
+/// the ones a repository loads.
+Future<Uint8List> previewSpriteBytes(AppType type, {int side = 96}) async {
+  final recorder = ui.PictureRecorder();
+  _SpritePainter(
+    AppTypePalette.light[type].accent,
+    AppColors.light.ink,
+  ).paint(Canvas(recorder), Size.square(side.toDouble()));
+  final image = await recorder.endRecording().toImage(side, side);
+  try {
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    return data?.buffer.asUint8List() ?? Uint8List(0);
+  } finally {
+    image.dispose();
+  }
 }
 
 class _SpritePainter extends CustomPainter {

@@ -71,6 +71,8 @@ enum AppMetrics {
     skeletonNumber: 44,
     skeletonGap: 8,
     skeletonName: 24,
+    skeletonChip: 104,
+    skeletonMetric: Size(110, 50),
     radarNameGap: 7,
     radarFigureGap: 3,
   ),
@@ -100,6 +102,8 @@ enum AppMetrics {
     skeletonNumber: 44,
     skeletonGap: 5,
     skeletonName: 16,
+    skeletonChip: 72,
+    skeletonMetric: Size(110, 26),
     radarNameGap: 6,
     radarFigureGap: 1,
   );
@@ -128,6 +132,8 @@ enum AppMetrics {
     required this.skeletonNumber,
     required this.skeletonGap,
     required this.skeletonName,
+    required this.skeletonChip,
+    required this.skeletonMetric,
     required this.radarNameGap,
     required this.radarFigureGap,
   });
@@ -205,6 +211,12 @@ enum AppMetrics {
 
   /// The height of the placeholder of the name of a row that loads.
   final double skeletonName;
+
+  /// The width of the placeholder of a type chip.
+  final double skeletonChip;
+
+  /// The size of the placeholder of a measure, like the height.
+  final Size skeletonMetric;
 
   /// The gap between the value of an axis of the radar and its name.
   final double radarNameGap;

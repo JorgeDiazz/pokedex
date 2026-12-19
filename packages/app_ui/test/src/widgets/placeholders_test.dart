@@ -212,4 +212,49 @@ void main() {
       );
     });
   });
+
+  group(DataSkeleton, () {
+    List<Size> sizesOf(WidgetTester tester) {
+      final blocks = find.byType(Skeleton);
+      return [
+        for (var index = 0; index < blocks.evaluate().length; index++)
+          tester.getSize(blocks.at(index)),
+      ];
+    }
+
+    testWidgets('AC-D2 has the shape of the data of a detail: two types, two '
+        'measures, a heading and six stats as wide as the data', (
+      tester,
+    ) async {
+      await tester.pumpApp(const SizedBox(width: 350, child: DataSkeleton()));
+      await tester.pump(AppMotion.hold);
+
+      final sizes = sizesOf(tester);
+      expect(sizes, hasLength(11));
+      expect(
+        sizes.take(2).map((size) => size.height),
+        everyElement(AppMetrics.regular.chipHeight),
+      );
+      expect(
+        sizes.skip(5).map((size) => (size.width, size.height)),
+        everyElement(equals((350.0, AppMetrics.regular.statTrack))),
+      );
+    });
+
+    testWidgets('AC-D2 takes the compact sizes in a pane with little height', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        const AppDensity(
+          compact: true,
+          child: SizedBox(width: 350, child: DataSkeleton()),
+        ),
+      );
+      await tester.pump(AppMotion.hold);
+
+      final sizes = sizesOf(tester);
+      expect(sizes.first.height, equals(AppMetrics.compact.chipHeight));
+      expect(sizes.last.height, equals(AppMetrics.compact.statTrack));
+    });
+  });
 }

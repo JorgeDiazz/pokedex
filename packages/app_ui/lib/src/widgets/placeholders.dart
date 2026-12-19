@@ -160,6 +160,76 @@ class SkeletonRow extends StatelessWidget {
   }
 }
 
+/// The placeholders of the data of a detail while it comes: two types, two
+/// measures, the heading of the stats and the six stats, each as wide as
+/// the data (AC-D2).
+///
+/// It pulses on its own clock and, like every placeholder, waits before it
+/// shows. In a compact pane it takes the compact sizes.
+class DataSkeleton extends StatelessWidget {
+  /// Creates the placeholders.
+  const new({super.key});
+
+  static const _heading = 0.6;
+  static const _stats = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = AppMetrics.of(context);
+    final compact = metrics == AppMetrics.compact;
+    final gap = SizedBox(
+      height: compact ? AppSpacing.blockCompact : AppSpacing.block,
+    );
+    final metric = Expanded(
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Skeleton(
+          width: metrics.skeletonMetric.width,
+          height: metrics.skeletonMetric.height,
+        ),
+      ),
+    );
+    return SkeletonPulse(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Skeleton(width: metrics.skeletonChip, height: metrics.chipHeight),
+              const SizedBox(width: AppSpacing.s8),
+              Skeleton(width: metrics.skeletonChip, height: metrics.chipHeight),
+            ],
+          ),
+          gap,
+          Row(
+            children: [
+              metric,
+              const SizedBox(width: AppSpacing.s16),
+              metric,
+            ],
+          ),
+          gap,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FractionallySizedBox(
+              widthFactor: _heading,
+              child: Skeleton(height: metrics.labelGap + AppSpacing.s8),
+            ),
+          ),
+          for (var index = 0; index < _stats; index++)
+            Padding(
+              padding: EdgeInsets.symmetric(
+                vertical: (metrics.statHeight - metrics.statTrack) / 2,
+              ),
+              child: Skeleton(height: metrics.statTrack),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// The text that says that something is loading. It waits a second before
 /// it shows: most loads end sooner and never need it.
 ///
