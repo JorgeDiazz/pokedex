@@ -24,6 +24,10 @@ const _precache = [
   'index.html',
 ];
 
+/// What the worker saves once the start of this browser is saved: every file
+/// of the build that the page loaded is in the cache.
+const _offline = '.offline';
+
 /// A URL of another origin, where nothing answers: the API, for the worker.
 const _api = 'http://localhost:1/api/v2/pokemon/25';
 
@@ -97,6 +101,20 @@ Future<ServiceWorkerRegistration> _register(String script) async {
   return registration;
 }
 
+/// Tells the worker of [registration] that the page loaded [files] of the
+/// build, as the bootstrap does after the first frame, and waits until it has
+/// saved the start of this browser in [cache].
+Future<void> _saveStart(
+  ServiceWorkerRegistration registration,
+  String cache, [
+  List<String> files = const [],
+]) async {
+  registration.active!.postMessage(
+    {'loaded': files.map(_url).toList()}.jsify(),
+  );
+  await _eventually(() async => (await _saved(cache)).contains(_offline));
+}
+
 /// What [page] gets when it asks for [url].
 Future<String> _fetch(HTMLIFrameElement page, String url) async {
   final response = await page.contentWindow!.fetch(url.toJS).toDart;
@@ -144,8 +162,10 @@ void main() {
       expect(await _saved(cache), unorderedEquals(_precache));
     });
 
-    test('AC-O11 answers a deep link with the saved index.html', () async {
-      await _register('service_worker.js');
+    test('AC-O11 answers a deep link with the saved index.html once the '
+        'start of this browser is saved', () async {
+      final registration = await _register('service_worker.js');
+      await _saveStart(registration, cache);
       // The network has no page at that path: only the worker can answer.
       await _seed(cache, _url('index.html'), '<title>saved</title>');
 
@@ -154,9 +174,21 @@ void main() {
       expect(page.contentDocument!.title, equals('saved'));
     });
 
+    test('AC-O11 leaves a page to the network until the start of this '
+        'browser is saved, so that offline it is the page of the browser and '
+        'not an app without its engine', () async {
+      await _register('service_worker.js');
+      await _seed(cache, _url('index.html'), '<title>saved</title>');
+
+      final page = await open('pokemon/25');
+
+      expect(page.contentDocument!.title, isNot(equals('saved')));
+    });
+
     test('AC-O11 leaves to the network a page whose name has an extension, '
         'as Hosting does', () async {
-      await _register('service_worker.js');
+      final registration = await _register('service_worker.js');
+      await _saveStart(registration, cache);
       await _seed(cache, _url('index.html'), '<title>saved</title>');
 
       final page = await open('missing.txt');
@@ -225,13 +257,10 @@ void main() {
         }.jsify(),
       );
 
-      // The files are saved in the order they were loaded.
-      await _eventually(
-        () async => (await _saved(cache)).contains('canvaskit/skwasm.js'),
-      );
+      await _eventually(() async => (await _saved(cache)).contains(_offline));
       expect(
         await _saved(cache),
-        unorderedEquals([..._precache, 'canvaskit/skwasm.js']),
+        unorderedEquals([..._precache, 'canvaskit/skwasm.js', _offline]),
       );
     });
 
@@ -265,6 +294,17 @@ void main() {
         await _savedText(cache, _url('canvaskit/skwasm.js')),
         isNot(equals('// Earlier.')),
       );
+    });
+
+    test('AC-O11 counts as saved the start of a new build when the start of '
+        'the earlier one was', () async {
+      const earlier = 'pokedex-0000000000000000';
+      await _seed(earlier, _url('canvaskit/skwasm.js'), '// Earlier.');
+      await _seed(earlier, _url(_offline), '');
+
+      await _register('service_worker.js');
+
+      expect(await _saved(cache), contains(_offline));
     });
 
     test('AC-O11 takes over with a new build only once no page runs the '
