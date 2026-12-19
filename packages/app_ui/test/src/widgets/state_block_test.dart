@@ -204,6 +204,20 @@ void main() {
     Widget subject(StateMotifKind kind, {String text = '#'}) =>
         StateMotif(kind: kind, text: text, size: 100);
 
+    for (final size in [100.0, 230.0]) {
+      testWidgets('AC-U3 draws its numerals of ${size.round()} px closer by '
+          'a hundredth of their size, as the prototype does', (tester) async {
+        await tester.pumpApp(
+          StateMotif(kind: StateMotifKind.notFound, text: '#0', size: size),
+        );
+
+        expect(
+          tester.widget<Text>(find.text('#0')).style?.letterSpacing,
+          closeTo(-0.01 * size, 1e-9),
+        );
+      });
+    }
+
     testWidgets('AC-U3 a failure is the number sign and dashes', (
       tester,
     ) async {
