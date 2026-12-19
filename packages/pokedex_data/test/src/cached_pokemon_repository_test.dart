@@ -87,7 +87,10 @@ class _FakePokeApi implements PokeApiClient {
         PokemonTypeSlot(type: NamedResource(name: type)),
     ],
     abilities: const [
-      PokemonAbilitySlot(ability: NamedResource(name: 'static')),
+      PokemonAbilitySlot(
+        ability: NamedResource(name: 'static'),
+        isHidden: false,
+      ),
     ],
     stats: const [
       PokemonStatSlot(baseStat: 35, stat: NamedResource(name: 'hp')),
@@ -358,7 +361,7 @@ void main() {
         expect((await listing()).isKnownEmpty, isTrue);
       });
 
-      test('AC-L15 marks the row of a Pokémon with its first type once its '
+      test('AC-L15 marks the row of a Pokémon with its types once its '
           'detail is saved, and counts it as opened', () async {
         api.types = ['fire', 'flying'];
         await repository.ensurePage(0);
@@ -370,7 +373,10 @@ void main() {
 
         expect(listings.first.entries[5].types, isEmpty);
         expect(listings.first.openedCount, equals(0));
-        expect(listings.last.entries[5].types, equals([PokemonType.fire]));
+        expect(
+          listings.last.entries[5].types,
+          equals([PokemonType.fire, PokemonType.flying]),
+        );
         expect(listings.last.openedCount, equals(1));
       });
 
@@ -1624,7 +1630,7 @@ void main() {
               weightKilograms: 6.9,
               abilities: const [
                 PokemonAbility(name: 'overgrow', isHidden: false),
-                PokemonAbility(name: 'chlorophyll', isHidden: false),
+                PokemonAbility(name: 'chlorophyll', isHidden: true),
               ],
               stats: const PokemonStats(
                 hp: 45,

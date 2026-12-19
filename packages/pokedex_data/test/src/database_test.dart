@@ -42,7 +42,7 @@ PokemonDetail _detail(
   weightKilograms: 6,
   abilities: const [
     PokemonAbility(name: 'static', isHidden: false),
-    PokemonAbility(name: 'lightning-rod', isHidden: false),
+    PokemonAbility(name: 'lightning-rod', isHidden: true),
   ],
   stats: const PokemonStats(
     hp: 35,
@@ -239,8 +239,8 @@ void main() {
         );
       });
 
-      test('AC-L15 marks an entry with the first type of its detail as soon '
-          'as the detail is saved', () async {
+      test('AC-L15 marks an entry with the types of its detail as soon as '
+          'the detail is saved', () async {
         await savePage(0, _entries(1));
         final listings = emissionsOf(database.watchListing());
         await pumpEventQueue();
@@ -254,7 +254,9 @@ void main() {
         expect(listings.first.entries[3], equals(_entry(4)));
         expect(
           listings.last.entries[3],
-          equals(_entry(4, types: const [PokemonType.fire])),
+          equals(
+            _entry(4, types: const [PokemonType.fire, PokemonType.flying]),
+          ),
         );
         expect(
           listings.last.entries.where((entry) => entry.types.isNotEmpty),
@@ -532,6 +534,7 @@ void main() {
             'height_meters',
             'weight_kilograms',
             'abilities',
+            'hidden_abilities',
             'hp',
             'attack',
             'defense',

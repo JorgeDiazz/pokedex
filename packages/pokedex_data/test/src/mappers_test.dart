@@ -110,7 +110,7 @@ void main() {
               weightKilograms: 6.9,
               abilities: const [
                 PokemonAbility(name: 'overgrow', isHidden: false),
-                PokemonAbility(name: 'chlorophyll', isHidden: false),
+                PokemonAbility(name: 'chlorophyll', isHidden: true),
               ],
               stats: const PokemonStats(
                 hp: 45,
