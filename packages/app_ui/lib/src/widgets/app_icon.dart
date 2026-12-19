@@ -18,7 +18,10 @@ enum AppIcons {
   refresh,
 
   /// Waves crossed out: there is no connection.
-  offline;
+  offline,
+
+  /// The mark of what is saved, crossed out: nothing is kept.
+  unsaved;
 
   Path get _path => switch (this) {
     back =>
@@ -62,6 +65,15 @@ enum AppIcons {
         ..relativeCubicTo(3, -3, 8, -3, 11, 0)
         ..moveTo(10, 16)
         ..relativeCubicTo(1.2, -1.2, 2.8, -1.2, 4, 0)
+        ..moveTo(4, 3)
+        ..relativeLineTo(16, 18),
+    unsaved =>
+      Path()
+        ..moveTo(5, 11)
+        ..relativeLineTo(5, 5)
+        ..relativeLineTo(9, -10)
+        ..moveTo(4, 21)
+        ..lineTo(20, 21)
         ..moveTo(4, 3)
         ..relativeLineTo(16, 18),
   };

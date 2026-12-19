@@ -36,4 +36,9 @@ jobs:
           # Flutter 3.50.3, pinned for the project in .fvmrc (G-P2).
           flutter-version-file: .fvmrc
           cache: true
+      # The tests of the code only for the web run on Chrome, which the
+      # runner brings. Without it the check fails anyway, later and less
+      # clearly.
+      - name: Chrome is installed
+        run: google-chrome --version
       - run: tool/check.sh

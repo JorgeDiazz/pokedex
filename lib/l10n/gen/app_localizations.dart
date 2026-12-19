@@ -191,6 +191,12 @@ abstract class AppLocalizations {
   /// **'There is no connection and this device has no saved data yet. Connect and try again.'**
   String get listEmptyOffline;
 
+  /// Text of the empty state without connection while the storage is temporary: it promises nothing saved.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no connection, and this device cannot keep data right now. Connect and try again.'**
+  String get listEmptyOfflineTemporary;
+
   /// Text of the empty state when PokéAPI answered with no results.
   ///
   /// In en, this message translates to:
@@ -262,6 +268,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connection restored'**
   String get connectionBack;
+
+  /// Notice over the screens without connection while the storage is temporary: what shows lives only until the app closes.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection · showing what you opened in this session'**
+  String get connectionLostTemporary;
+
+  /// Notice over the screens while the storage of the device could not open and the data lives in memory.
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot keep data · nothing is kept after you close the app'**
+  String get storageTemporary;
 
   /// Button and link that leave a detail for the list.
   ///
@@ -460,6 +478,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This Pokémon is not saved on this device yet. The ones you opened carry a mark in the list.'**
   String get detailOfflineBodyUnknown;
+
+  /// Text of the offline state of a detail whose name is known, while the storage is temporary.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was not opened in this session, and this device cannot keep data right now.'**
+  String detailOfflineBodyTemporary(String name);
+
+  /// Text of the offline state of a detail whose name is not known, while the storage is temporary.
+  ///
+  /// In en, this message translates to:
+  /// **'This Pokémon was not opened in this session, and this device cannot keep data right now.'**
+  String get detailOfflineBodyTemporaryUnknown;
 
   /// Title of the state of a number that no Pokémon has.
   ///

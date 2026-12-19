@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tool/web_imports.dart';
 import 'rules.dart';
 
 /// Packages that any file of `lib/` may import.
@@ -18,13 +19,18 @@ const _sharedPackages = {
 };
 
 /// Packages that only `lib/app/` may import: the data layer, the platform
-/// plugins and the navigation.
+/// plugins, the navigation, and the HTTP client and the database that the
+/// composition builds for each platform.
 const _appOnlyPackages = {
   'connectivity_plus',
+  'drift',
   'drift_flutter',
+  'fetch_client',
   'flutter_web_plugins',
   'go_router',
+  'http',
   'pokedex_data',
+  'sqlite3',
 };
 
 /// What a Cubit may not import: it only knows `package:bloc` and the domain.
@@ -57,6 +63,7 @@ const _httpAndDatabaseImports = [
   'dart:io',
   'package:drift/',
   'package:drift_flutter/',
+  'package:fetch_client/',
   'package:http/',
   'package:sqlite3/',
 ];
@@ -260,6 +267,15 @@ void main() {
 
     test('G-A5 no widget or Cubit imports an HTTP client or a database', () {
       expect(forbiddenImports(outsideApp, _httpAndDatabaseImports), isEmpty);
+    });
+
+    test('G-A8 nothing that the web build reaches imports a library only '
+        'for Android and iOS', () {
+      expect(nativeImportsOnTheWeb(root), isEmpty);
+    });
+
+    test('G-A8 no code chooses its platform outside lib/app', () {
+      expect(platformCodeOutsideApp(root), isEmpty);
     });
 
     test('G-A6 app_ui depends only on Flutter and material_ui', () {

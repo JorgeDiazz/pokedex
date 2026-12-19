@@ -29,6 +29,7 @@ const Map<String, Map<String, Widget Function()>> gallery = {
     'entry_rows': entryRowsPreview,
     'list_footers': listFootersPreview,
     'connection_notice': connectionNoticePreview,
+    'storage_notice': storageNoticePreview,
     'compact_list': compactListPreview,
   },
   'detail': {

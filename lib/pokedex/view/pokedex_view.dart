@@ -414,6 +414,9 @@ class _Block extends StatelessWidget {
       motifText: l10n.pokemonNumber(empty ? l10n.digits(0) : ''),
       title: empty ? l10n.listEmptyTitle : l10n.listFailureTitle,
       body: switch (state.pageFailure) {
+        NoConnection()
+            when context.read<StorageStatus?>() == StorageStatus.temporary =>
+          l10n.listEmptyOfflineTemporary,
         NoConnection() => l10n.listEmptyOffline,
         final failure? => l10n.listFailureBody(l10n.reason(failure)),
         null => l10n.listEmptyNoResults,

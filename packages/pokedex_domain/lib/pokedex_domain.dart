@@ -11,3 +11,4 @@ export 'src/pokedex_listing.dart';
 export 'src/pokemon_detail.dart';
 export 'src/pokemon_repository.dart';
 export 'src/pokemon_type.dart';
+export 'src/storage_status.dart';

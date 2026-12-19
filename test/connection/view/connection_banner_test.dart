@@ -41,7 +41,11 @@ void main() {
       announcements = [];
     });
 
-    Future<void> pumpBanner(WidgetTester tester, {Locale? locale}) async {
+    Future<void> pumpBanner(
+      WidgetTester tester, {
+      Locale? locale,
+      StorageStatus? storage,
+    }) async {
       tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler(
         SystemChannels.accessibility,
         (message) async {
@@ -60,17 +64,20 @@ void main() {
         now: () => now,
       );
       addTearDown(cubit.close);
-      await tester.pumpWidget(
-        BlocProvider.value(
-          value: cubit,
-          child: MaterialApp(
-            theme: AppTheme.light,
-            locale: locale,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: const ConnectionBanner(child: content),
-          ),
+      final app = BlocProvider.value(
+        value: cubit,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ConnectionBanner(child: content),
         ),
+      );
+      await tester.pumpWidget(
+        storage == null
+            ? app
+            : RepositoryProvider.value(value: storage, child: app),
       );
     }
 
@@ -176,6 +183,55 @@ void main() {
         isSemantics(isLiveRegion: true),
       );
       handle.dispose();
+    });
+
+    group('while the storage is temporary', () {
+      final english = lookupAppLocalizations(const Locale('en'));
+
+      testWidgets('AC-N5 tells over the content that nothing is kept after '
+          'the app closes', (tester) async {
+        await pumpBanner(tester, storage: StorageStatus.temporary);
+
+        expect(find.text(english.storageTemporary), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.byKey(const ValueKey('content'))).dy,
+          greaterThan(0),
+        );
+      });
+
+      testWidgets('AC-N5 marks the notice of the storage with the icon of '
+          'what is not kept, not with the one of the connection', (
+        tester,
+      ) async {
+        await pumpBanner(tester, storage: StorageStatus.temporary);
+
+        final notice = tester.widget<ConnectionNotice>(
+          find.ancestor(
+            of: find.text(english.storageTemporary),
+            matching: find.byType(ConnectionNotice),
+          ),
+        );
+        expect(notice.icon, equals(AppIcons.unsaved));
+      });
+
+      testWidgets('AC-N5 says nothing of the storage while it is '
+          'persistent', (tester) async {
+        await pumpBanner(tester, storage: StorageStatus.persistent);
+
+        expect(find.text(english.storageTemporary), findsNothing);
+      });
+
+      testWidgets('AC-O1 does not promise saved data without connection', (
+        tester,
+      ) async {
+        await pumpBanner(tester, storage: StorageStatus.temporary);
+
+        monitor.statuses.add(ConnectionStatus.offline);
+        await tester.pumpAndSettle();
+
+        expect(find.text(english.connectionLostTemporary), findsOneWidget);
+        expect(find.text(english.connectionLost), findsNothing);
+      });
     });
   });
 }

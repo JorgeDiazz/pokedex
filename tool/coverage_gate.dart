@@ -11,6 +11,8 @@ import 'dart:io';
 
 import 'package:yaml/yaml.dart';
 
+import 'web_imports.dart';
+
 /// Minimum line coverage, in percent, of the packages that need more than
 /// [defaultMinimum].
 const packageMinimums = <String, int>{
@@ -58,6 +60,7 @@ const declarationOnlyFiles = <String>{
   'packages/pokedex_domain/lib/src/error_reporter.dart',
   'packages/pokedex_domain/lib/src/pokemon_repository.dart',
   'packages/pokedex_domain/lib/src/pokemon_type.dart',
+  'packages/pokedex_domain/lib/src/storage_status.dart',
 };
 
 /// What the gate found in one package: its line coverage and why it fails.
@@ -197,8 +200,15 @@ Verdict _checkPackage(
       if (!sourceFiles.contains(file))
         '$file is declaration-only but does not exist',
   ];
+  final webFiles = sourceFiles.where(_webOnly.hasMatch).toList();
+  final untested = _untestedWebFiles(packageDir, webFiles);
   final required = sourceFiles
-      .where((file) => !declarationOnly.contains(file) && !_isExcluded(file))
+      .where(
+        (file) =>
+            !declarationOnly.contains(file) &&
+            !_isExcluded(file) &&
+            !webFiles.contains(file),
+      )
       .toList();
   final report = File('$packageDir/coverage/lcov.info');
   if (!report.existsSync() && required.isNotEmpty) {
@@ -206,6 +216,7 @@ Verdict _checkPackage(
       coverage: 'no report',
       failures: [
         ...stale,
+        ...untested,
         'there is no coverage/lcov.info; run the tests with coverage',
       ],
     );
@@ -218,8 +229,43 @@ Verdict _checkPackage(
   );
   return (
     coverage: verdict.coverage,
-    failures: [...stale, ...verdict.failures],
+    failures: [...stale, ...untested, ...verdict.failures],
   );
+}
+
+/// Why a file only for the web fails the gate.
+const _noBrowserTest =
+    'runs only on the web and no browser test imports it: '
+    'test/**/*_web_test.dart';
+
+/// Code that compiles only for the web, by its path inside the package.
+final _webOnly = RegExp(r'_web\.dart$');
+
+/// One failure for each of [webFiles] that no browser test of the package at
+/// [packageDir] imports.
+///
+/// That code does not compile on the VM, where the coverage is measured, and
+/// Chrome measures none. So instead of coverage each file needs a test named
+/// after it, `test/**/*_web_test.dart`, which `tool/check.sh` runs on Chrome,
+/// and that test has to import it.
+List<String> _untestedWebFiles(String packageDir, List<String> webFiles) {
+  if (webFiles.isEmpty) return [];
+  final pubspec = File('$packageDir/pubspec.yaml');
+  final name = pubspec.existsSync()
+      ? (loadYaml(pubspec.readAsStringSync()) as YamlMap)['name'] as String
+      : packageDir.split('/').last;
+  final tests = Directory('$packageDir/test');
+  final imports = {
+    if (tests.existsSync())
+      for (final file in tests.listSync(recursive: true).whereType<File>())
+        if (file.path.endsWith('_web_test.dart'))
+          ...importsOf(file.readAsStringSync()),
+  };
+  return [
+    for (final file in webFiles)
+      if (!imports.contains('package:$name/${file.substring(4)}'))
+        '$file $_noBrowserTest',
+  ];
 }
 
 void main() {

@@ -51,6 +51,20 @@ golden_tests() {
   [[ "$ran" == true ]] || fail 'no golden test ran'
 }
 
+# The Chrome that runs the tests of the code only for the web: the one in
+# CHROME_EXECUTABLE, which Flutter reads too, or the first one installed.
+chrome_path() {
+  if [[ -n "${CHROME_EXECUTABLE:-}" ]]; then
+    [[ -x "$CHROME_EXECUTABLE" ]] && echo "$CHROME_EXECUTABLE"
+    return
+  fi
+  local name mac='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+  for name in google-chrome google-chrome-stable chromium chromium-browser; do
+    command -v "$name" && return
+  done
+  [[ -x "$mac" ]] && echo "$mac"
+}
+
 # G-P2: the project is pinned to one Flutter version.
 pinned=$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' .fvmrc)
 [[ "$(flutter --version)" == *"Flutter $pinned "* ]] ||
@@ -145,19 +159,53 @@ step 'Tests'
 # is the same on every system (G-T3).
 test_args=(--test-randomize-ordering-seed random --reporter failures-only)
 test_args+=(--exclude-tags golden)
+# G-T9: every run also writes a report, where the skipped tests show.
+reports=$PWD/build/test_reports
+rm -rf "$reports"
+mkdir -p "$reports"
 for package in . packages/*/; do
   (
     cd "$package"
     # A package that only declares has nothing to run; the coverage gate
     # fails it as soon as it gets a file with code and no test.
     [[ -d test ]] || exit 0
+    report=json:$reports/$(basename "$(pwd)").json
     if grep -q 'sdk: flutter' pubspec.yaml; then
-      flutter test --coverage "${test_args[@]}"
+      flutter test --coverage "${test_args[@]}" --file-reporter "$report"
     else
-      dart test --coverage-path=coverage/lcov.info "${test_args[@]}"
+      dart test --coverage-path=coverage/lcov.info "${test_args[@]}" \
+        --file-reporter "$report"
     fi
   )
 done
+
+step 'Tests on Chrome'
+# The code that compiles only for the web, lib/**/*_web.dart, is tested on
+# Chrome by the tests named after it, test/**/*_web_test.dart, whatever
+# platform their @TestOn names. The run on the VM skips them, and Chrome
+# measures no coverage: the gate asks each of those files for a browser test
+# that imports it instead (AC-E11).
+web_code=$(find lib -name '*_web.dart' | sort)
+browser_tests=$(find test -name '*_web_test.dart' | sort)
+if [[ -z "$web_code" ]]; then
+  echo 'No code only for the web: nothing to run on Chrome.'
+elif [[ -z "$browser_tests" ]]; then
+  fail 'there is no test of the code only for the web to run on Chrome:
+  name it test/**/*_web_test.dart'
+else
+  chrome=$(chrome_path) ||
+    fail 'the tests of the code only for the web need Chrome: install it,
+  or set CHROME_EXECUTABLE to its executable'
+  # One path per word: test files have no spaces in their names.
+  # shellcheck disable=SC2086
+  CHROME_EXECUTABLE=$chrome flutter test --platform chrome "${test_args[@]}" \
+    --file-reporter "json:$reports/chrome.json" $browser_tests
+fi
+
+step 'Skipped tests'
+# G-T9: a skipped test passes without testing anything, on the VM and on
+# Chrome alike.
+dart run tool/skipped_tests.dart "$reports"/*.json || fail 'skipped tests'
 
 if [[ "$goldens" == true ]]; then
   step 'Golden tests'

@@ -14,6 +14,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_domain/test/src/pokedex_listing_test.dart](../packages/pokedex_domain/test/src/pokedex_listing_test.dart)
+  - [test/app/app_scope_test.dart](../test/app/app_scope_test.dart)
+  - [test/app/dependencies_test.dart](../test/app/dependencies_test.dart)
 
 ### AC-L2
 
@@ -146,6 +148,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
   - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
+  - [test/platform/platform_io_test.dart](../test/platform/platform_io_test.dart)
+  - [test/platform/platform_web_test.dart](../test/platform/platform_web_test.dart)
 
 ### AC-L15
 
@@ -174,6 +178,9 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [packages/app_ui/test/src/widgets/detail_data_test.dart](../packages/app_ui/test/src/widgets/detail_data_test.dart)
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
   - [packages/pokedex_domain/test/src/pokemon_detail_test.dart](../packages/pokedex_domain/test/src/pokemon_detail_test.dart)
+  - [test/app/app_scope_test.dart](../test/app/app_scope_test.dart)
+  - [test/app/dependencies_test.dart](../test/app/dependencies_test.dart)
+  - [test/app/pokemon_detail_scope_test.dart](../test/app/pokemon_detail_scope_test.dart)
 
 ### AC-D2
 
@@ -243,6 +250,9 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - También lo nombran, desde fuera de sus bloques:
   - [packages/app_ui/test/src/widgets/connection_notice_test.dart](../packages/app_ui/test/src/widgets/connection_notice_test.dart)
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [test/app/app_scope_test.dart](../test/app/app_scope_test.dart)
+  - [test/app/connectivity_monitor_test.dart](../test/app/connectivity_monitor_test.dart)
+  - [test/app/dependencies_test.dart](../test/app/dependencies_test.dart)
 
 ### AC-O2
 
@@ -313,12 +323,18 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [packages/app_ui/test/src/widgets/image_loader_test.dart](../packages/app_ui/test/src/widgets/image_loader_test.dart)
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
   - [packages/pokedex_domain/test/src/network_attempt_test.dart](../packages/pokedex_domain/test/src/network_attempt_test.dart)
+  - [test/app/app_scope_test.dart](../test/app/app_scope_test.dart)
+  - [test/app/connectivity_monitor_test.dart](../test/app/connectivity_monitor_test.dart)
+  - [test/app/dependencies_test.dart](../test/app/dependencies_test.dart)
   - [test/pokedex/view/pokedex_view_test.dart](../test/pokedex/view/pokedex_view_test.dart)
   - [test/pokemon_detail/view/pokemon_detail_view_test.dart](../test/pokemon_detail/view/pokemon_detail_view_test.dart)
 
 ### AC-O11
 
 - **13. Web sin conexión**: pendiente
+
+- También lo nombran, desde fuera de sus bloques:
+  - [test/platform/web_database_files_test.dart](../test/platform/web_database_files_test.dart)
 
 ### AC-O12
 
@@ -343,6 +359,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 ### AC-R1
 
 - **1. Andamiaje**: con test
+  - [test/app/bootstrap_test.dart](../test/app/bootstrap_test.dart)
   - [test/main_test.dart](../test/main_test.dart)
 
 ### AC-R2
@@ -441,7 +458,9 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-U2
 
-- **12. Plataforma**: pendiente
+- **12. Plataforma**: con test
+  - [test/platform/app_identity_test.dart](../test/platform/app_identity_test.dart)
+  - [test/tool/icons_test.dart](../test/tool/icons_test.dart)
 
 ### AC-U3
 
@@ -565,6 +584,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_domain/test/src/cancellation_signal_test.dart](../packages/pokedex_domain/test/src/cancellation_signal_test.dart)
+  - [test/app/pokemon_detail_scope_test.dart](../test/app/pokemon_detail_scope_test.dart)
   - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
 
 ### AC-N2
@@ -580,7 +600,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-N3
 
-- **12. Plataforma**: pendiente
+- **12. Plataforma**: con test
+  - [test/platform/android_manifest_test.dart](../test/platform/android_manifest_test.dart)
 
 ### AC-N4
 
@@ -591,6 +612,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [test/app/connectivity_monitor_test.dart](../test/app/connectivity_monitor_test.dart)
 
 ### AC-N5
 
@@ -599,9 +621,14 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [test/app/error_reporting_test.dart](../test/app/error_reporting_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/connection_notice_test.dart](../packages/app_ui/test/src/widgets/connection_notice_test.dart)
   - [packages/app_ui/test/src/widgets/image_loader_test.dart](../packages/app_ui/test/src/widgets/image_loader_test.dart)
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [test/app/app_scope_test.dart](../test/app/app_scope_test.dart)
+  - [test/app/dependencies_test.dart](../test/app/dependencies_test.dart)
+  - [test/app/view/app_test.dart](../test/app/view/app_test.dart)
   - [test/connection/cubit/connection_cubit_test.dart](../test/connection/cubit/connection_cubit_test.dart)
+  - [test/connection/view/connection_banner_test.dart](../test/connection/view/connection_banner_test.dart)
   - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
   - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
 

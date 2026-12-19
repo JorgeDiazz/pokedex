@@ -178,6 +178,7 @@ void main() {
       double textScale = 1,
       Offset? tapPosition,
       bool openFirst = false,
+      StorageStatus storage = StorageStatus.persistent,
     }) async {
       tester.view
         ..physicalSize = size
@@ -211,6 +212,7 @@ void main() {
           providers: [
             RepositoryProvider<PokemonRepository>.value(value: repository),
             RepositoryProvider<ConnectionMonitor>.value(value: monitor),
+            RepositoryProvider<StorageStatus>.value(value: storage),
           ],
           child: BlocProvider<PokemonDetailCubit>.value(
             value: cubit,
@@ -615,6 +617,26 @@ void main() {
         reason: 'the block made way for the detail',
       );
       expect(find.byType(Poster), findsOneWidget);
+    });
+
+    testWidgets('AC-O3 the offline state does not promise saved details '
+        'while the storage is temporary', (tester) async {
+      repository.failure = const NoConnection();
+
+      await pumpDetail(tester, entry: _entry, storage: StorageStatus.temporary);
+
+      final block = tester.widget<StateBlock>(find.byType(StateBlock));
+      expect(block.body, equals(l10n.detailOfflineBodyTemporary('Charizard')));
+    });
+
+    testWidgets('AC-O3 the offline state of an unknown Pokémon does not '
+        'promise saved details while the storage is temporary', (tester) async {
+      repository.failure = const NoConnection();
+
+      await pumpDetail(tester, storage: StorageStatus.temporary);
+
+      final block = tester.widget<StateBlock>(find.byType(StateBlock));
+      expect(block.body, equals(l10n.detailOfflineBodyTemporaryUnknown));
     });
 
     testWidgets('AC-O3 the offline state draws the silhouette of a sprite '

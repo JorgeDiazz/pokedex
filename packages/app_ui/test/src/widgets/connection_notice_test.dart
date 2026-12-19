@@ -36,6 +36,25 @@ void main() {
       expect(height(tester), greaterThan(30));
     });
 
+    testWidgets('AC-N5 draws the icon it is given, for a notice that is '
+        'not about the connection', (tester) async {
+      await tester.pumpApp(
+        const SizedBox(
+          width: 390,
+          child: ConnectionNotice(
+            visible: true,
+            message: message,
+            icon: AppIcons.unsaved,
+          ),
+        ),
+      );
+
+      expect(
+        tester.widget<AppIcon>(find.byType(AppIcon)).icon,
+        equals(AppIcons.unsaved),
+      );
+    });
+
     testWidgets('AC-R9 tells screen readers its message when it appears and '
         'when it changes', (tester) async {
       final handle = tester.ensureSemantics();

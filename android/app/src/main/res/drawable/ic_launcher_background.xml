@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tool/icons.dart: run it instead of editing this file. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="-7.56"
+                android:startY="10.8"
+                android:endX="115.56"
+                android:endY="97.2">
+                <item android:offset="0.22" android:color="#FF7BD26B" />
+                <item android:offset="0.78" android:color="#FFC891EC" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

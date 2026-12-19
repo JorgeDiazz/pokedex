@@ -15,6 +15,7 @@ Si un cambio contradice una regla o un [criterio de aceptación](01-acceptance.m
 | G-A5 | Ningún widget ni Cubit usa directamente un cliente HTTP o la base de datos. Toda lectura pasa por el repositorio | 0001, P-3 | Test de arquitectura sobre los imports de `lib/` |
 | G-A6 | `app_ui` depende solo de Flutter y de `material_ui`. No conoce el dominio ni los datos, y sus componentes reciben por parámetro todo texto visible | 0001 | Test de arquitectura que lee su `pubspec.yaml` |
 | G-A7 | Las features de `lib/` no se importan entre sí ni importan las rutas. Se componen en `lib/app/`, y avisan una selección con una función que `lib/app/` conecta a la navegación | 0001 | Test de arquitectura sobre los imports de `lib/` |
+| G-A8 | Lo que el build de Web alcanza desde `lib/main.dart`, tomando la rama de Web de cada import condicional, no importa librerías que solo existen en Android e iOS: `dart:io`, `dart:ffi`, el SQLite nativo de `drift` o el cliente HTTP de `dart:io`. El análisis y los tests corren en la máquina virtual, donde todas existen, y no lo ven | [0001](../docs/decisions/0001-architecture.md), [0003](../docs/decisions/0003-cache-policy.md) | `tool/web_imports.dart`, que el test de arquitectura corre sobre la app |
 
 ## Datos
 
@@ -55,6 +56,7 @@ Si un cambio contradice una regla o un [criterio de aceptación](01-acceptance.m
 | G-T6 | La cobertura no baja de 100 % en `pokedex_domain` y `pokedex_data` ni de 90 % en la app y `app_ui`, y ningún archivo queda por debajo de 80 % | AC-E11 | `tool/check.sh` falla por debajo del mínimo |
 | G-T7 | La prueba de punta a punta usa una API falsa incluida en el repositorio, nunca la real | AC-E10 | Revisión de código. La prueba pasa sin conexión |
 | G-T8 | Los golden y los tests de widgets corren con las animaciones apagadas, para capturar cada pantalla en reposo | 0010 | Configuración común de los tests |
+| G-T9 | Ningún test se salta. Un test saltado pasa sin probar nada, en la máquina virtual y en Chrome. Los golden que una corrida deja fuera por su etiqueta, y los archivos cuyo `@TestOn` no es la plataforma de la corrida, no cuentan como saltados: no llegan a cargarse | Decisión de Jorge | `tool/check.sh` da a cada corrida de tests un reporte y `tool/skipped_tests.dart` falla si alguno nombra un test saltado |
 
 ## Proceso
 

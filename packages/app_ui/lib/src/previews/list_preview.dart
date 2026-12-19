@@ -157,6 +157,18 @@ Widget connectionNoticePreview() => PreviewFrame(
   ),
 );
 
+/// The notice of a storage that keeps nothing.
+@ThemedPreview(name: 'Storage notice', group: 'List')
+Widget storageNoticePreview() => PreviewFrame(
+  builder: (context, palette) => const ConnectionNotice(
+    visible: true,
+    icon: AppIcons.unsaved,
+    message:
+        'Este dispositivo no puede guardar datos · nada se conserva al cerrar '
+        'la app',
+  ),
+);
+
 /// The list with little height: a phone on its side.
 @ThemedPreview(name: 'Compact list', group: 'List')
 Widget compactListPreview() => PreviewFrame(

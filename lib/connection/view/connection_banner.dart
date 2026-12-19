@@ -14,6 +14,11 @@ import 'package:pokedex_domain/pokedex_domain.dart';
 /// It reads the [ConnectionCubit] from the tree. When the connection comes
 /// back the notice goes and screen readers hear that it came back (AC-R9).
 ///
+/// While the [StorageStatus] in the tree is temporary, a second notice
+/// stays over the first: the device cannot keep data, so nothing outlives
+/// the app, and the notice without connection promises no saved data
+/// (decision 0003). Without a status in the tree, the storage persists.
+///
 /// It goes over everything that the notice concerns, both panes included,
 /// so it takes the top of the safe area itself.
 class ConnectionBanner extends StatelessWidget {
@@ -41,11 +46,20 @@ class ConnectionBanner extends StatelessWidget {
         ),
         builder: (context, status) => Column(
           children: [
+            if (_isTemporary(context))
+              ConnectionNotice(
+                visible: true,
+                icon: AppIcons.unsaved,
+                message: context.l10n.storageTemporary,
+              ),
             ConnectionNotice(
               visible: status == ConnectionStatus.offline,
-              message: status == ConnectionStatus.offline
-                  ? context.l10n.connectionLost
-                  : context.l10n.connectionBack,
+              message: switch (status) {
+                ConnectionStatus.online => context.l10n.connectionBack,
+                ConnectionStatus.offline when _isTemporary(context) =>
+                  context.l10n.connectionLostTemporary,
+                ConnectionStatus.offline => context.l10n.connectionLost,
+              },
             ),
             Expanded(
               child: MediaQuery.removePadding(
@@ -60,3 +74,6 @@ class ConnectionBanner extends StatelessWidget {
     ),
   );
 }
+
+bool _isTemporary(BuildContext context) =>
+    context.read<StorageStatus?>() == StorageStatus.temporary;

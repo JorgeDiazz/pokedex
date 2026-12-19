@@ -8,7 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// and the traceability with the code in `traceability_exit`. Generating the
 /// test databases of drift writes the file `regenerated` of the package, if
 /// any, over the one that is versioned, and exporting its schema ends with
-/// the code in `schema_exit`.
+/// the code in `schema_exit`. The search for skipped tests ends with the
+/// code in `skipped_exit`.
 const _program = r'''
 #!/bin/sh
 name=$(basename "$0")
@@ -23,6 +24,8 @@ case "$name $*" in
     if [ -f golden_exit ]; then exit "$(cat golden_exit)"; fi ;;
   'dart run tool/traceability.dart'*)
     if [ -f traceability_exit ]; then exit "$(cat traceability_exit)"; fi ;;
+  'dart run tool/skipped_tests.dart'*)
+    if [ -f skipped_exit ]; then exit "$(cat skipped_exit)"; fi ;;
   'dart run drift_dev make-migrations')
     if [ -f schema_exit ]; then exit "$(cat schema_exit)"; fi ;;
   'dart run drift_dev schema generate'*)
@@ -70,17 +73,21 @@ void main() {
     tearDown(() => sandbox.deleteSync(recursive: true));
 
     /// Runs the script with [option] on a machine whose system is [on].
-    ProcessResult check({String? option, String on = 'Darwin'}) =>
-        Process.runSync(
-          '${sandbox.path}/tool/check.sh',
-          [?option],
-          environment: {
-            'PATH': '${sandbox.path}/bin:/usr/bin:/bin',
-            'SANDBOX': sandbox.path,
-            'SYSTEM': on,
-          },
-          includeParentEnvironment: false,
-        );
+    ProcessResult check({
+      String? option,
+      String on = 'Darwin',
+      String? chrome,
+    }) => Process.runSync(
+      '${sandbox.path}/tool/check.sh',
+      [?option],
+      environment: {
+        'PATH': '${sandbox.path}/bin:/usr/bin:/bin',
+        'SANDBOX': sandbox.path,
+        'SYSTEM': on,
+        'CHROME_EXECUTABLE': ?chrome,
+      },
+      includeParentEnvironment: false,
+    );
 
     /// What the script called, as `directory/ program arguments`.
     List<String> calls() {
@@ -146,6 +153,107 @@ void main() {
         ]) {
           expect(calls(), contains(contains(step)));
         }
+      });
+    });
+
+    group('the code only for the web', () {
+      /// A Chrome that the check can find: it never starts.
+      String chrome() {
+        write('bin/chrome', '#!/bin/sh\n');
+        Process.runSync('chmod', ['+x', '${sandbox.path}/bin/chrome']);
+        return '${sandbox.path}/bin/chrome';
+      }
+
+      void writeWebCode() =>
+          write('lib/app/platform_web.dart', 'void main() {}\n');
+
+      // Found by its name, whatever its @TestOn says.
+      void writeWebTest() => write(
+        'test/app/platform_web_test.dart',
+        "@TestOn('chrome')\nlibrary;\n",
+      );
+
+      test('G-P1 is tested on Chrome by every test named after it', () {
+        writeWebCode();
+        writeWebTest();
+        final run =
+            '/ flutter test --platform chrome '
+            '--test-randomize-ordering-seed random '
+            '--reporter failures-only --exclude-tags golden '
+            '--file-reporter json:${sandbox.path}/build/test_reports/chrome.json '
+            'test/app/platform_web_test.dart';
+
+        final result = check(on: 'Linux', chrome: chrome());
+
+        expectPassed(result);
+        expect(
+          calls().where((call) => call.contains(' --platform chrome ')),
+          equals([run]),
+        );
+      });
+
+      test('G-P1 fails the check when no test of it runs on Chrome', () {
+        writeWebCode();
+        write('test/app/platform_test.dart', "@TestOn('browser')\nlibrary;\n");
+
+        final result = check(on: 'Linux', chrome: chrome());
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('no test of the code only for the web'));
+        expect(calls(), everyElement(isNot(contains('--platform chrome'))));
+      });
+
+      test('G-P1 fails the check when Chrome is missing', () {
+        writeWebCode();
+        writeWebTest();
+
+        final result = check(
+          on: 'Linux',
+          chrome: '${sandbox.path}/bin/no_chrome',
+        );
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('need Chrome'));
+        expect(calls(), everyElement(isNot(contains('--platform chrome'))));
+      });
+
+      test('G-P1 says so when there is none to test on Chrome', () {
+        final result = check(on: 'Linux');
+
+        expectPassed(result);
+        expect(result.stdout, contains('No code only for the web'));
+        expect(calls(), everyElement(isNot(contains('--platform chrome'))));
+      });
+    });
+
+    group('the skipped tests', () {
+      test('G-T9 are looked for in a report of every run of the tests', () {
+        final result = check(on: 'Linux');
+
+        expectPassed(result);
+        expect(testRuns(), isNotEmpty);
+        expect(
+          testRuns(),
+          everyElement(contains(' --file-reporter json:${sandbox.path}/build')),
+        );
+        expect(
+          calls(),
+          contains(
+            startsWith(
+              '/ dart run tool/skipped_tests.dart '
+              '${sandbox.path}/build/test_reports/',
+            ),
+          ),
+        );
+      });
+
+      test('G-T9 fail the check', () {
+        write('skipped_exit', '1');
+
+        final result = check(on: 'Linux');
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('skipped tests'));
       });
     });
 

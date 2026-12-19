@@ -244,6 +244,16 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 120 | Las vistas tienen la misma regla que los componentes: ninguna medida, duración ni curva escrita a mano | La revisión encontró catorce medidas escritas a mano en las vistas que el test de arquitectura no veía | Agente revisor | G-U4 |
 | 121 | La fila del listado se marca con un solo tipo y las habilidades no dicen cuál es oculta, aunque el prototipo aprobado muestra las dos cosas | El contrato del dominio no trae esos datos: ningún criterio los nombraba, y la revisión del contrato no los vio. Se añaden en un bloque propio, con una migración de la base | Lo encontró el agente que construyó las pantallas | `design/README.md` |
 
+## 19 de diciembre de 2026: plataforma y composición
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 122 | Las dependencias reales se arman en un solo lugar de `lib/app/`: base de datos, cliente HTTP, repositorio, monitor de conexión y un reloj único. El aviso de conexión se crea antes que nada | Ningún bloque del plan lo nombraba, y sin él la app no guardaba nada de verdad | Agente, al ampliar el bloque 12 | [0001](decisions/0001-architecture.md), [0005](decisions/0005-state-with-cubit.md) |
+| 123 | En Web las peticiones salen con un cliente que nunca usa la caché HTTP del navegador (`fetch_client`) | El cliente estándar del navegador no deja elegir el modo de caché, y PokéAPI declara 24 horas: un "actualizar" podía responderse sin tocar la red. Comprobado en Chrome con una build de producción | Agente | [0003](decisions/0003-cache-policy.md), AC-L14 |
+| 124 | Si el almacenamiento persistente no abre, la app sigue con una base en memoria, pero lo dice: un aviso permanente en pantalla, el reporte por el canal de errores y un plazo de 30 segundos para abrir | La primera versión caía a memoria sin que nadie se enterara: el aviso se escribía donde producción no lo muestra, y "sin conexión" seguía prometiendo datos guardados | Lo encontró el agente revisor. La decisión fue del agente | [0003](decisions/0003-cache-policy.md), AC-O2 |
+| 125 | Ningún test puede saltarse, el código de plataforma solo vive en `lib/app/` y una comprobación sigue las importaciones por la rama web | La revisión encontró tres formas de que los tests de navegador no corrieran sin que nada fallara | Agente revisor | G-A8, AC-E11 |
+| 126 | Flutter 3.50.3 no mide cobertura del código de la app en Chrome; cada archivo web debe tener un test de navegador que lo importe | Se probaron los dos caminos y ninguno reporta las líneas de la app. En un paquete de Dart puro sí funciona, y es lo que lo cambiaría | Agente | [0007](decisions/0007-toolchain-and-testing.md) |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

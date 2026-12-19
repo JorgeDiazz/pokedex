@@ -435,9 +435,15 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
         motif: StateMotifKind.offline,
         motifText: l10n.pokemonNumber(''),
         title: l10n.detailOfflineTitle,
-        body: name == null
-            ? l10n.detailOfflineBodyUnknown
-            : l10n.detailOfflineBody(name),
+        body: switch ((
+          name,
+          context.read<StorageStatus?>() == StorageStatus.temporary,
+        )) {
+          (null, false) => l10n.detailOfflineBodyUnknown,
+          (final name?, false) => l10n.detailOfflineBody(name),
+          (null, true) => l10n.detailOfflineBodyTemporaryUnknown,
+          (final name?, true) => l10n.detailOfflineBodyTemporary(name),
+        },
         attempt: _failedRetries,
         padding: _stateBlockPadding,
         backdrop: _silhouette(state.entry?.spriteUrl),

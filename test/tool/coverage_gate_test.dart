@@ -286,6 +286,58 @@ void main() {
       );
     });
 
+    test('AC-E11 fails a file only for the web that no browser test '
+        'imports', () {
+      writeWorkspace([]);
+      write('lib/app/sown_web.dart', '');
+      write(
+        'test/app/sown_test.dart',
+        "import 'package:app/app/sown_web.dart';",
+      );
+
+      const untested =
+          'lib/app/sown_web.dart runs only on the web and no browser test '
+          'imports it: test/**/*_web_test.dart';
+
+      expect(
+        failures(),
+        equals({
+          'app': [untested],
+        }),
+      );
+    });
+
+    test('AC-E11 takes a file only for the web that a browser test imports '
+        'as tested, without coverage of the VM', () {
+      writeWorkspace(['packages/one']);
+      write('lib/app/platform_web.dart', '');
+      write(
+        'test/platform/platform_web_test.dart',
+        "@TestOn('browser')\nlibrary;\n\n"
+            "import 'package:app/app/platform_web.dart';",
+      );
+      write('packages/one/pubspec.yaml', 'name: one\n');
+      write('packages/one/lib/src/storage_web.dart', '');
+      write(
+        'packages/one/test/src/storage_web_test.dart',
+        "import 'package:one/src/storage_web.dart';",
+      );
+
+      expect(failures(), isEmpty);
+    });
+
+    test('AC-E11 does not take as a browser test one that names the file '
+        'only in a comment', () {
+      writeWorkspace([]);
+      write('lib/app/platform_web.dart', '');
+      write(
+        'test/platform/platform_web_test.dart',
+        "// import 'package:app/app/platform_web.dart';\nvoid main() {}\n",
+      );
+
+      expect(failures().keys, equals(['app']));
+    });
+
     test('AC-E11 fails a package with code and no report', () {
       writeWorkspace(['packages/one']);
       File('${root.path}/packages/one/coverage/lcov.info').deleteSync();
