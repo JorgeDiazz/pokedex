@@ -262,6 +262,26 @@ void main() {
       repository.gate!.complete();
     });
 
+    testWidgets('AC-D2 the placeholders of the stats take the whole width of '
+        'the data, as the bars they stand for', (tester) async {
+      repository.gate = Completer();
+
+      await pumpDetail(tester, entry: _entry);
+      await tester.pump(AppMotion.hold);
+
+      final skeletons = find.byType(Skeleton);
+      final widths = [
+        for (var index = 0; index < skeletons.evaluate().length; index++)
+          tester.getSize(skeletons.at(index)).width,
+      ];
+      expect(widths, hasLength(greaterThan(6)));
+      expect(
+        widths.skip(widths.length - 6),
+        everyElement(equals(_phone.width - AppSpacing.gutter * 2)),
+      );
+      repository.gate!.complete();
+    });
+
     testWidgets('AC-D1 shows the name, number, artwork, types, height in '
         'meters, weight in kilograms, abilities and the six stats', (
       tester,
