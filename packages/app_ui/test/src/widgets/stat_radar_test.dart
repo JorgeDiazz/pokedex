@@ -201,6 +201,42 @@ void main() {
       expect(await tester.comesToRest(), isTrue);
     });
 
+    for (final (compact, width, scale) in [
+      (false, 350.0, 1.0),
+      (false, 350.0, 2.0),
+      (false, 600.0, 2.0),
+      (true, 350.0, 1.0),
+      (true, 350.0, 2.0),
+    ]) {
+      testWidgets('AC-R8 its info button at 48 overlaps no value nor name of '
+          'an axis${compact ? ', compact,' : ''} $width wide with the text '
+          'at ${scale * 100} %', (tester) async {
+        await tester.pumpApp(
+          textScale: scale,
+          AppDensity(
+            compact: compact,
+            child: subject(
+              width: width,
+              values: const [255, 84, 78, 100, 85, 160],
+            ),
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(
+          textsUnder(
+            tester,
+            find.byType(InfoTip),
+            find.descendant(
+              of: find.byType(StatRadar),
+              matching: find.byType(RichText),
+            ),
+          ).where((line) => !line.startsWith('i:') && !line.startsWith('OVER')),
+          isEmpty,
+        );
+      });
+    }
+
     testWidgets('AC-R8 its info button is a control of 48', (tester) async {
       await tester.pumpApp(subject());
 

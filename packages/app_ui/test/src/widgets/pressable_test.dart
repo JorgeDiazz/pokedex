@@ -139,40 +139,25 @@ void main() {
       expect(undersizedControls(tester), isEmpty);
     });
 
-    testWidgets('G-U10 what an icon-only control shows in an overlay is '
-        'measured like any other control', (tester) async {
-      await tester.pumpApp(const _OpenIconOnly());
+    testWidgets('AC-R8 G-U10 the icon button and the info button are seen '
+        'at 48 by 48, like every other control', (tester) async {
+      for (final theme in testThemes) {
+        await tester.pumpApp(
+          Column(
+            children: [
+              AppIconButton(
+                icon: AppIcons.refresh,
+                semanticLabel: 'Refresh',
+                onPressed: () {},
+              ),
+              const InfoTip(semanticLabel: 'Scale', title: 'Scale', rows: []),
+            ],
+          ),
+          theme: theme.data,
+        );
 
-      expect(
-        undersizedControls(tester, iconOnly: const {_OpenIconOnly}),
-        equals(['Inside surface: Size(16.0, 16.0)']),
-      );
-    });
-
-    testWidgets('G-U10 the icon-only controls are measured by their touch '
-        'area alone, and are named in one place', (tester) async {
-      await tester.pumpApp(
-        Column(
-          children: [
-            AppIconButton(
-              icon: AppIcons.refresh,
-              semanticLabel: 'Refresh',
-              onPressed: () {},
-            ),
-            const InfoTip(semanticLabel: 'Scale', title: 'Scale', rows: []),
-          ],
-        ),
-      );
-
-      expect(iconOnlyControls, equals({AppIconButton, InfoTip}));
-      expect(undersizedControls(tester), isEmpty);
-      expect(
-        undersizedControls(tester, iconOnly: const {}),
-        equals([
-          'Refresh surface: Size(0.0, 0.0)',
-          'Scale surface: Size(26.0, 26.0)',
-        ]),
-      );
+        expect(undersizedControls(tester), isEmpty, reason: theme.name);
+      }
     });
 
     testWidgets('G-U10 a transparent fill is not a surface that is seen', (
@@ -309,6 +294,46 @@ void main() {
       expect(seen.last, contains(WidgetState.focused));
     });
 
+    for (final (circular, shape) in [(false, 'square'), (true, 'round')]) {
+      testWidgets(
+        'AC-R5 draws its focus ring around a $shape control as $shape',
+        (tester) async {
+          final focusNode = FocusNode();
+          addTearDown(focusNode.dispose);
+          await tester.pumpApp(
+            Pressable(
+              onPressed: () {},
+              focusNode: focusNode,
+              circular: circular,
+              builder: (context, states) =>
+                  const SizedBox.square(dimension: 48),
+            ),
+          );
+          FocusManager.instance.highlightStrategy =
+              FocusHighlightStrategy.alwaysTraditional;
+          addTearDown(
+            () => FocusManager.instance.highlightStrategy =
+                FocusHighlightStrategy.automatic,
+          );
+
+          focusNode.requestFocus();
+          await tester.pump();
+
+          expect(
+            tester.renderObject(
+              find
+                  .descendant(
+                    of: find.byType(Pressable),
+                    matching: find.byType(CustomPaint),
+                  )
+                  .first,
+            ),
+            circular ? (paints..circle()) : (paints..rect()),
+          );
+        },
+      );
+    }
+
     testWidgets('AC-R5 shows no focus ring for a touch', (tester) async {
       final focusNode = FocusNode();
       addTearDown(focusNode.dispose);
@@ -405,38 +430,4 @@ void main() {
       expect(await tester.comesToRest(), isTrue);
     });
   });
-}
-
-/// An icon-only control whose overlay is open and holds a control of 16.
-class _OpenIconOnly extends StatefulWidget {
-  const new();
-
-  @override
-  State<_OpenIconOnly> createState() => _OpenIconOnlyState();
-}
-
-class _OpenIconOnlyState extends State<_OpenIconOnly> {
-  final _portal = OverlayPortalController()..show();
-
-  @override
-  Widget build(BuildContext context) => OverlayPortal(
-    controller: _portal,
-    overlayChildBuilder: (context) => Center(
-      child: Pressable(
-        onPressed: () {},
-        semanticLabel: 'Inside',
-        builder: (context, states) => Center(
-          child: ColoredBox(
-            color: AppColors.light.ink,
-            child: const SizedBox.square(dimension: 16),
-          ),
-        ),
-      ),
-    ),
-    child: Pressable(
-      onPressed: () {},
-      semanticLabel: 'Icon',
-      builder: (context, states) => const SizedBox.square(dimension: 48),
-    ),
-  );
 }

@@ -2,6 +2,7 @@ import 'package:app_ui/app_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/controls.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -27,6 +28,42 @@ void main() {
         )
         .transform
         .entry(0, 0);
+
+    for (final (width, scale) in [(390.0, 1.0), (390.0, 2.0), (1000.0, 2.0)]) {
+      testWidgets('AC-R8 its action at 48 overlaps neither the title nor the '
+          'counter, $width wide with the text at ${scale * 100} %', (
+        tester,
+      ) async {
+        await tester.pumpApp(
+          textScale: scale,
+          SizedBox(
+            width: width,
+            child: Masthead(
+              title: 'Pokédex',
+              counter: '1351 Pokémon · 8 of 1351 opened',
+              action: AppIconButton(
+                icon: AppIcons.refresh,
+                semanticLabel: 'Refresh',
+                onPressed: () {},
+              ),
+            ),
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(
+          textsUnder(
+            tester,
+            find.byType(AppIconButton),
+            find.descendant(
+              of: find.byType(Masthead),
+              matching: find.byType(RichText),
+            ),
+          ),
+          isEmpty,
+        );
+      });
+    }
 
     testWidgets('AC-L15 shows the title and the counter of what has been '
         'opened, in capitals', (tester) async {

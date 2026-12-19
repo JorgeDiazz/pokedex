@@ -2,6 +2,7 @@ import 'package:app_ui/app_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/controls.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -320,6 +321,44 @@ void main() {
           ),
         )
         .opacity;
+
+    for (final (width, scale) in [(390.0, 1.0), (390.0, 2.0), (1000.0, 2.0)]) {
+      testWidgets('AC-R8 its way back at 48 does not overlap its title, '
+          '$width wide with the text at ${scale * 100} %', (tester) async {
+        await tester.pumpApp(
+          textScale: scale,
+          SizedBox(
+            width: width,
+            child: Builder(
+              builder: (context) => PosterBar(
+                title: '#0006 Charizard',
+                collapsed: true,
+                primary: fire,
+                leading: AppIconButton(
+                  icon: AppIcons.back,
+                  semanticLabel: 'Back to the list',
+                  color: PosterBar.foregroundOf(context, fire),
+                  onPressed: () {},
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(
+          textsUnder(
+            tester,
+            find.byType(AppIconButton),
+            find.descendant(
+              of: find.byType(PosterBar),
+              matching: find.byType(RichText),
+            ),
+          ),
+          isEmpty,
+        );
+      });
+    }
 
     testWidgets('is 56 tall and holds the way back', (tester) async {
       await tester.pumpApp(subject(collapsed: false));

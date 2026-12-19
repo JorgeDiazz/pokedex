@@ -59,7 +59,7 @@ void main() {
     });
 
     testWidgets('AC-R8 what the open explanation holds is measured like any '
-        'other control, apart from its icon-only button', (tester) async {
+        'other control', (tester) async {
       await tester.pumpApp(subject());
 
       await open(tester);
