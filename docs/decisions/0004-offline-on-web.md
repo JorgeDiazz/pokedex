@@ -35,23 +35,47 @@ Las pantallas no piden bytes. Usan un proveedor de imágenes de Flutter que `lib
 
 ## Arranque sin conexión: decisión
 
-- Opción 2. Al instalarse, el service worker guarda el arranque de la app según el manifiesto del build: `index.html`, los archivos de entrada y los recursos. El motor gráfico y los dos archivos de la base de datos se guardan la primera vez que el navegador los pide, para no descargar 36 MB de variantes que ese navegador no usa. En la primera visita esos archivos se piden antes de que el service worker controle la página, así que la página le avisa cuáles cargó y él los guarda. Comprobado: con ese aviso basta una visita para poder recargar sin conexión; sin él hacían falta dos. Todo se sirve primero desde la caché, con las cabeceras con que llegó. Cualquier navegación, por ejemplo abrir `/pokemon/25`, se responde con el `index.html` guardado. El manifiesto no trae una huella del build completo, así que el nombre de la caché sale de una huella del propio manifiesto, calculada al construir: un despliegue nuevo la reemplaza.
+- Opción 2: `tool/service_worker.js`. `tool/service_worker.dart` lo escribe en el build como `service_worker.js`, con la lista de archivos que trae el `precache_manifest.json`, y los dos flujos que compilan Web lo corren justo después del build. Sus reglas:
+  - **Al instalarse guarda lo que la app necesita para arrancar en cualquier navegador**: `index.html`, el arranque, los recursos con sus fuentes, el manifiesto, los íconos y los dos archivos de la base de datos. En el build del 19 de diciembre son 23 archivos y 1,5 MB.
+  - **Lo demás lo guarda la primera vez que se pide**: el motor gráfico y la app compilada, de los que cada navegador carga una variante (Chrome, `skwasm` y `main.dart.wasm`; con WebAssembly pero sin los decodificadores de Chrome, `skwasm_heavy`; sin WebAssembly, `canvaskit` o el de Chromium, y `main.dart.js`), y las licencias, que ninguna pantalla muestra. Las variantes `wimp` y `webparagraph` solo se cargan con opciones que la app no usa.
+  - **Primera visita.** La página carga el motor y la app compilada antes de que el service worker la controle, así que él no ve esas peticiones. Tras el primer frame, la página registra el service worker y le manda la lista de lo que cargó; él guarda lo que sea del build. Los dos archivos de la base se guardan al instalar y no cuando se piden: todo navegador los usa, y `sqlite3.wasm` lo pide el worker de la base, una petición que no está en la lista de la página.
+  - **Qué responde.** Todo archivo del build se sirve primero desde la caché, con las cabeceras con que llegó. Una navegación a una ruta sin extensión, como `/pokemon/25`, se responde con el `index.html` guardado, igual que la reescritura de Hosting; con extensión, va a la red. Nada más pasa por la caché: ni las peticiones de otros orígenes, como la API y los sprites, que pide la app y guarda la base local ([0003](0003-cache-policy.md)), ni un archivo que no sea del build.
+  - **Un build nuevo.** La caché se llama `pokedex-` más una huella de los archivos del build, con su ruta y su huella del manifiesto, y del propio service worker. El de un build nuevo se instala con su propia caché y espera: toma el control solo cuando ninguna pestaña corre el anterior, así una página nunca mezcla archivos de dos builds. Al tomarlo borra las cachés de los builds anteriores. Al instalarse también pide las variantes del motor y de la app compilada que el navegador usó con el build anterior, reconocidas por su nombre sin la huella: el build nuevo abre sin conexión aunque ninguna página suya haya corrido todavía.
+  - **Registro.** El arranque de `web/flutter_bootstrap.js` llama al cargador de Flutter sin `serviceWorkerSettings`: el service worker de Flutter solo se desregistra, y en el mismo alcance se llevaría el de la app.
 - El build de Web se hace siempre con `--no-web-resources-cdn` y `--web-content-hash`, para que el motor gráfico viaje con la app y no dependa de un tercero en tiempo de ejecución.
 - La fuente de la app, Recursive ([0009](0009-visual-design.md)), se empaqueta como recurso. No se usa `google_fonts`, que por defecto la descarga en tiempo de ejecución.
 - El demo se publica en Firebase Hosting con reescritura a `index.html` de las rutas sin extensión: así recargar una URL de detalle funciona, y un archivo que ya no existe es un 404 y no la app. Lleva las cabeceras de aislamiento que pide la base de datos (0003), en todas las rutas y desde el primer despliegue.
 - Se intenta el build con `--wasm`, que en Chrome corre más rápido y en otros navegadores cae a JavaScript solo.
 
+## Verificado en Chrome
+
+19 de diciembre de 2026, en Chrome 159 sin interfaz, sobre el emulador de Firebase Hosting con `firebase.json`, con el build de release con `--wasm`, `--no-web-resources-cdn` y `--web-content-hash` y el service worker del generador. En la base de este bloque las rutas todavía muestran una página provisional, así que la prueba conectó el listado y el detalle a las rutas en una copia local que no se sube. Sin red quiere decir el emulador detenido y Chrome sin red en la página y en el service worker.
+
+| Caso | Resultado |
+|---|---|
+| Primera visita con red | El service worker se instala, guarda los 23 archivos del arranque y, con el aviso de la página, `skwasm.js`, `skwasm.wasm`, `main.dart.mjs` y `main.dart.wasm`: 27 archivos |
+| Recargar `/` sin red | Abre con el listado guardado, sus sprites y el aviso de sin conexión. Todo lo del origen llega del service worker, y la página sigue aislada entre orígenes: las respuestas guardadas conservan sus cabeceras |
+| Abrir `/pokemon/25` sin red | Abre el detalle guardado de Pikachu, con su imagen |
+| PokéAPI y los sprites | Con red, ninguna de sus 15 respuestas la dio el service worker. Sin red, una petición a la API falla en la red. Ninguna caché guarda una URL de otro origen |
+| Un build nuevo | Al recargar con red se instala y espera, con su caché de 27 archivos, que incluye las variantes del build anterior, mientras la pestaña sigue en el anterior. Al cerrarla y abrir otra visita, ya sin red, toma el control, abre la app nueva y borra la caché anterior |
+| Tamaño de la primera visita | Sin service worker, 3,15 MB del origen: 2,76 la página y 0,39 los workers. Con él, 2,12 MB más. De ellos 2 MB son archivos que la página ya tenía (el motor que vuelve a pedir el aviso y los dos de la base): el emulador no responde a las peticiones condicionales y los manda enteros. Lo que el arranque no había pedido son unos 0,1 MB |
+| Servidores externos | La app no pide nada fuera de su origen, PokéAPI y el servidor de sprites: ninguna fuente |
+| Sin red en las herramientas de Chrome | La señal de conexión del navegador pasa a sin red y el aviso de AC-O1 aparece sin que falle ninguna petición |
+| `--wasm` | Chrome corre `main.dart.wasm` con `skwasm`, y la base abre y guarda |
+
+Con las herramientas de Chrome conectadas a los workers de la página, una recarga deja la base esperando 30 segundos y la app cae a la base en memoria: el depurador mantiene vivo el worker anterior de la base, que conserva su candado. Sin conectarlas, la recarga abre enseguida. Lo tiene que saber cualquier prueba automática de una recarga.
+
 ## Por verificar durante la construcción
 
-- Que la app en ejecución no pida fuentes ni otros recursos a servidores externos: ningún texto de la interfaz debe usar un carácter que falte en la fuente empaquetada. Se revisa en la pestaña de red de Chrome.
-- Lo ya comprobado en Chrome en local ([0003](0003-cache-policy.md)), repetido sobre Firebase Hosting: el manifiesto incluye los dos archivos de la base de datos, las cabeceras de aislamiento no bloquean la API ni los sprites, y la app recarga sin conexión.
-- Que el modo sin conexión de las herramientas de Chrome se refleje en la señal de conexión del sistema. Si no, el aviso de AC-O1 aparece solo cuando falla una petición.
-- Que el build con `--wasm` corra con todas las dependencias. Si alguna falla, se publica el build de JavaScript y se anota cuál fue.
+- Lo mismo sobre Firebase Hosting real, donde el sitio sí revalida por ETag: cuánto suma de verdad la primera visita, y que la app recarga sin conexión.
+- Safari y Firefox, que cargan otras variantes del motor, y varias pestañas abiertas a la vez.
 
 ## Qué sacrificamos
 
 - Las imágenes ocupan espacio en nuestra base y no aprovechan la caché del navegador.
 - Un service worker escrito a mano es código propio que mantener, y un error en él puede dejar sirviendo una versión vieja.
+- Un despliegue se ve cuando ninguna pestaña corre el build anterior: recargar la única pestaña abierta no basta, hay que cerrarla o abrir otra visita.
+- La primera visita descarga además lo que el arranque no pidió y vuelve a pedir lo que la página cargó antes de que el service worker la controlara.
 
 ## Qué nos haría cambiar
 
