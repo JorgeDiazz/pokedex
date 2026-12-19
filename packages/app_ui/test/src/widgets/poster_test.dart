@@ -315,6 +315,35 @@ void main() {
       expect(focusNode.hasFocus, isTrue);
     });
 
+    testWidgets('AC-R5 its name shows the focus ring while the keyboard has '
+        'put the focus on it', (tester) async {
+      final focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      await tester.pumpApp(subject(nameFocusNode: focusNode));
+      Iterable<CustomPainter?> rings() => tester
+          .widgetList<CustomPaint>(
+            find.ancestor(
+              of: find.byType(FitText).last,
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .map((paint) => paint.foregroundPainter)
+          .whereType<FocusRingPainter>();
+
+      expect(rings(), isEmpty);
+
+      focusNode.requestFocus();
+      await tester.pump();
+
+      expect(rings(), hasLength(1));
+    });
+
     testWidgets('AC-R8 a long name at 200 % shrinks to the width, compact '
         'or not', (tester) async {
       for (final compact in [false, true]) {
