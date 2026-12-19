@@ -326,3 +326,20 @@ Al levantar el emulador de Hosting, un revisor hizo sin querer una consulta de s
 **Lo que decidió el agente**
 
 Un criterio nuevo, AC-R10, para el anuncio del detalle a los lectores de pantalla: el comportamiento ya estaba, pero ningún criterio lo pedía.
+
+### Golden de pantallas, 19 de diciembre de 2026
+
+**Delegué**
+
+- Las imágenes golden de cada pantalla y estado en tres tamaños y dos temas, y la skill para actualizarlas.
+- Una revisión y dos reverificaciones.
+
+**Lo que encontraron los golden**
+
+Dos errores de diseño en el teléfono apaisado: el interruptor de barras y radar partía las palabras, y la página de dirección no encontrada dejaba su botón fuera de la pantalla.
+
+**Lo que encontró la revisión**
+
+- Tres estados que no se veían en su imagen.
+- Un dato de prueba que mostraba a Charizard con un solo tipo.
+- Una frase de la skill que afirmaba algo falso sobre lo que detectan las imágenes de CI: el revisor lo comprobó cambiando una letra.

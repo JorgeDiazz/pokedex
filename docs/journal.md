@@ -291,6 +291,14 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 142 | Nuevo criterio AC-R10: con dos paneles, el detalle abierto con el puntero se anuncia una vez a los lectores de pantalla, sin mover el foco | El anuncio existía, pero su test citaba un criterio que hablaba de otra cosa. Se escribió el criterio que le corresponde | Agente, tras la revisión | AC-R10 |
 | 143 | La lista es de una sola columna | La decisión 0006 hablaba de una rejilla que agrega columnas, pero ningún criterio la pide y el prototipo aprobado es de una columna. Se corrigió la decisión | Agente | [0006](decisions/0006-navigation-and-layout.md) |
 
+## 19 de diciembre de 2026: golden de pantallas
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 144 | Cada pantalla tiene sus golden en tres tamaños, teléfono vertical, el mismo apaisado y ventana ancha, en claro y en oscuro, y cada estado deja a la vista lo que lo define | La primera versión dejaba el pie de tres estados fuera de la imagen en el teléfono apaisado: un pie equivocado pasaba sin que nada lo viera | Lo encontró el agente revisor | AC-E4, [0007](decisions/0007-toolchain-and-testing.md) |
+| 145 | Las vistas previas y los golden toman cada Pokémon de un único juego de datos | Una vista previa daba a Charizard un solo tipo y quedó así en seis imágenes, mientras otras lo mostraban con dos | Agente revisor | AC-E7 |
+| 146 | Una comprobación nueva rechaza una palabra partida en cualquier pantalla | Los golden mostraron que el interruptor de barras y radar partía las palabras en el teléfono apaisado | Agente | AC-R8 |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.
