@@ -46,8 +46,7 @@ Cada diferencia tiene su razón en un criterio, en una regla o en una decisión 
 | Un sprite que llega crece y aparece | Solo crece | Ninguna fila anima su opacidad (G-U6) |
 | Actualizar vacía la lista y muestra el esqueleto | La lista se queda mientras la regla barre, y vuelve al inicio cuando llega la primera página. Si falla, una nota bajo el título dice por qué | Lo guardado sigue a la vista mientras se actualiza (AC-L14) |
 | No hay gesto de deslizar para actualizar | En móvil lo hay, sin indicador redondo: la regla bajo el título barre, como con el botón | Lo pide AC-L14. Un indicador redondo no pertenece al diseño |
-| Una habilidad oculta lleva la etiqueta "oculta" | No la lleva | El dominio no guarda si una habilidad es oculta |
 | Con el puntero, el arte y el número gigante se desplazan un poco | No se mueven con el puntero; el número sí acompaña al desplazamiento | Pide un parámetro del afiche que no existe todavía |
+| En horizontal compacto, el arte cuelga sobre el inicio de los datos | En un teléfono ancho, los datos empiezan pasado el arte | El arte tapaba las primeras letras de los datos y, al 200 %, el botón del radar (AC-R8) |
 | En horizontal compacto, el total del radar va en la esquina | Va bajo el radar, como en las demás vistas | El componente del total es uno solo |
-| El lomo y el número de una fila marcada llevan los colores de sus dos tipos | Llevan solo el del primero | El listado guarda solo el primer tipo de cada fila. Ampliar el contrato es un bloque aparte |
 | Sin conexión, la silueta del sprite aparece también al llegar por un enlace directo | Solo aparece cuando la fila o el detalle guardado dan la dirección del sprite | La dirección la arma la capa de datos a partir del id, y la pantalla no la conoce de otro modo (AC-L4) |
