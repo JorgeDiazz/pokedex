@@ -1,17 +1,95 @@
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// One line per control on screen that is drawn smaller than [minimum] on
-/// either side (G-U10).
+/// The controls that draw only a glyph on a touch area that stays
+/// transparent: they answer on 48 by 48, but what is seen of them is
+/// smaller. `AppIconButton` draws an icon of 24, and `InfoTip` a round mark
+/// of 26.
 ///
-/// Every control of the package is a [Pressable], and the box of a
-/// [Pressable] is the one it draws on.
+/// Whether they must show a surface of 48 is still to be decided (AC-R8).
+/// Until then [undersizedControls] measures only their touch area. Taking
+/// one out of this set makes it measure what the control draws, like every
+/// other control.
+const iconOnlyControls = <Type>{AppIconButton, InfoTip};
+
+/// One line per control on screen whose touch area, or the surface that it
+/// draws, is smaller than [minimum] on either side (AC-R8, G-U10).
+///
+/// The surface is the largest fill or outline that the control paints; a
+/// transparent fill is not seen, so it does not count. An option with no
+/// surface of its own, like one of a segmented switch, is seen as its share
+/// of the outline around it. A control that draws neither has a surface of
+/// nothing. The controls in [iconOnly] are measured by their touch area
+/// alone.
 List<String> undersizedControls(
   WidgetTester tester, {
   double minimum = AppSizes.touchTarget,
+  Set<Type> iconOnly = iconOnlyControls,
 }) => [
   for (final element in find.byType(Pressable).evaluate())
-    if (tester.getSize(find.byWidget(element.widget)) case final size
-        when size.width < minimum || size.height < minimum)
-      '${(element.widget as Pressable).semanticLabel}: $size',
+    for (final (part, size) in [
+      ('touch area', element.size ?? Size.zero),
+      if (!_isIconOnly(element, iconOnly)) ('surface', _surface(element).size),
+    ])
+      if (size.width < minimum || size.height < minimum)
+        '${(element.widget as Pressable).semanticLabel} $part: $size',
 ];
+
+bool _isIconOnly(Element control, Set<Type> iconOnly) {
+  var found = false;
+  control.visitAncestorElements((ancestor) {
+    found = iconOnly.contains(ancestor.widget.runtimeType);
+    return !found && ancestor.widget is! Pressable;
+  });
+  return found;
+}
+
+/// The box that [control] is seen as, in the coordinates of the screen.
+Rect _surface(Element control) {
+  final painted = <Rect>[];
+  void visit(Element element) {
+    if (element.widget is Pressable && element != control) return;
+    if (_paints(element.widget)) painted.add(_rectOf(element));
+    element.visitChildren(visit);
+  }
+
+  visit(control);
+  if (painted.isNotEmpty) {
+    return painted.reduce(
+      (largest, rect) => _area(rect) > _area(largest) ? rect : largest,
+    );
+  }
+  Rect? outline;
+  control.visitAncestorElements((ancestor) {
+    if (_outlines(ancestor.widget)) outline = _rectOf(ancestor);
+    return outline == null;
+  });
+  return outline?.intersect(_rectOf(control)) ?? Rect.zero;
+}
+
+/// Whether [widget] paints a fill that is seen, or an outline.
+bool _paints(Widget widget) => switch (widget) {
+  ColoredBox(:final color) => color.a > 0,
+  DecoratedBox(decoration: BoxDecoration(:final color, :final gradient)) =>
+    (color?.a ?? 0) > 0 || gradient != null || _outlines(widget),
+  DecoratedBox(decoration: ShapeDecoration(:final color, :final shape)) =>
+    (color?.a ?? 0) > 0 ||
+        (shape is OutlinedBorder && shape.side.style != BorderStyle.none),
+  _ => false,
+};
+
+bool _outlines(Widget widget) =>
+    widget is DecoratedBox &&
+    widget.decoration is BoxDecoration &&
+    (widget.decoration as BoxDecoration).border != null;
+
+double _area(Rect rect) => rect.width * rect.height;
+
+Rect _rectOf(Element element) {
+  final box = element.findRenderObject()! as RenderBox;
+  return MatrixUtils.transformRect(
+    box.getTransformTo(null),
+    Offset.zero & box.size,
+  );
+}

@@ -34,7 +34,10 @@ void main() {
       onHighlightChanged: onHighlightChanged,
       builder: (context, states) {
         seen.add(states);
-        return SizedBox.square(dimension: side);
+        return ColoredBox(
+          color: AppColors.light.ink,
+          child: SizedBox.square(dimension: side),
+        );
       },
     );
 
@@ -68,10 +71,117 @@ void main() {
     ) async {
       await tester.pumpApp(SizedBox.square(dimension: 40, child: subject()));
 
-      expect(undersizedControls(tester), equals(['Open: Size(40.0, 40.0)']));
+      expect(
+        undersizedControls(tester),
+        equals([
+          'Open touch area: Size(40.0, 40.0)',
+          'Open surface: Size(40.0, 40.0)',
+        ]),
+      );
       await expectLater(
         tester,
         doesNotMeetGuideline(androidTapTargetGuideline),
+      );
+    });
+
+    testWidgets('G-U10 detects a control that draws a surface smaller than '
+        'its touch area of 48', (tester) async {
+      await tester.pumpApp(
+        Pressable(
+          onPressed: () {},
+          semanticLabel: 'Open',
+          builder: (context, states) => Center(
+            child: ColoredBox(
+              color: AppColors.light.ink,
+              child: const SizedBox(width: 120, height: 36),
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        undersizedControls(tester),
+        equals(['Open surface: Size(120.0, 36.0)']),
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    });
+
+    testWidgets('G-U10 detects a control that draws no surface at all', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        Pressable(
+          onPressed: () {},
+          semanticLabel: 'Open',
+          builder: (context, states) => const SizedBox.square(dimension: 48),
+        ),
+      );
+
+      expect(
+        undersizedControls(tester),
+        equals(['Open surface: Size(0.0, 0.0)']),
+      );
+    });
+
+    testWidgets('G-U10 an option without a surface of its own is seen as its '
+        'share of the outline around it', (tester) async {
+      await tester.pumpApp(
+        DecoratedBox(
+          decoration: BoxDecoration(border: Border.all()),
+          child: Pressable(
+            onPressed: () {},
+            semanticLabel: 'Open',
+            builder: (context, states) => const SizedBox.square(dimension: 48),
+          ),
+        ),
+      );
+
+      expect(undersizedControls(tester), isEmpty);
+    });
+
+    testWidgets('G-U10 the icon-only controls are measured by their touch '
+        'area alone, and are named in one place', (tester) async {
+      await tester.pumpApp(
+        Column(
+          children: [
+            AppIconButton(
+              icon: AppIcons.refresh,
+              semanticLabel: 'Refresh',
+              onPressed: () {},
+            ),
+            const InfoTip(semanticLabel: 'Scale', title: 'Scale', rows: []),
+          ],
+        ),
+      );
+
+      expect(iconOnlyControls, equals({AppIconButton, InfoTip}));
+      expect(undersizedControls(tester), isEmpty);
+      expect(
+        undersizedControls(tester, iconOnly: const {}),
+        equals([
+          'Refresh surface: Size(0.0, 0.0)',
+          'Scale surface: Size(26.0, 26.0)',
+        ]),
+      );
+    });
+
+    testWidgets('G-U10 a transparent fill is not a surface that is seen', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        Pressable(
+          onPressed: () {},
+          semanticLabel: 'Open',
+          builder: (context, states) => ColoredBox(
+            color: AppColors.light.ink.withValues(alpha: 0),
+            child: const SizedBox.square(dimension: 48),
+          ),
+        ),
+      );
+
+      expect(
+        undersizedControls(tester),
+        equals(['Open surface: Size(0.0, 0.0)']),
       );
     });
 
