@@ -95,19 +95,27 @@ void main() {
       );
     });
 
-    testWidgets('AC-U4 writes over the field with the ink before the types '
-        'are known and with the text color of the type after', (tester) async {
-      await tester.pumpApp(subject());
-      final before = tester.widget<Text>(find.text('CHARIZARD')).style?.color;
+    for (final theme in testThemes) {
+      final fire = theme.palette[AppType.fire];
+      final flying = theme.palette[AppType.flying];
+      testWidgets('AC-U4 writes over the field with the ink before the types '
+          'are known and with the text color of the type after,'
+          ' in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(subject(), theme: theme.data);
+        final before = tester.widget<Text>(find.text('CHARIZARD')).style?.color;
 
-      await tester.pumpApp(subject(primary: fire, secondary: flying));
+        await tester.pumpApp(
+          subject(primary: fire, secondary: flying),
+          theme: theme.data,
+        );
 
-      expect(before, equals(AppColors.light.ink));
-      expect(
-        tester.widget<Text>(find.text('CHARIZARD')).style?.color,
-        equals(fire.onField),
-      );
-    });
+        expect(before, equals(theme.colors.ink));
+        expect(
+          tester.widget<Text>(find.text('CHARIZARD')).style?.color,
+          equals(fire.onField),
+        );
+      });
+    }
 
     testWidgets('AC-M2 the color floods the field in 400 ms when the types '
         'arrive', (tester) async {
@@ -147,20 +155,22 @@ void main() {
       expect(await tester.comesToRest(), isTrue);
     });
 
-    testWidgets('goes back to the neutral field when the types go away', (
-      tester,
-    ) async {
-      await tester.pumpApp(subject(primary: fire));
-      await tester.pumpAndSettle();
+    for (final theme in testThemes) {
+      final fire = theme.palette[AppType.fire];
+      testWidgets('goes back to the neutral field when the types go away,'
+          ' in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(subject(primary: fire), theme: theme.data);
+        await tester.pumpAndSettle();
 
-      await tester.pumpApp(subject());
+        await tester.pumpApp(subject(), theme: theme.data);
 
-      expect(
-        tester.widget<Text>(find.text('CHARIZARD')).style?.color,
-        equals(AppColors.light.ink),
-      );
-      expect(await tester.comesToRest(), isTrue);
-    });
+        expect(
+          tester.widget<Text>(find.text('CHARIZARD')).style?.color,
+          equals(theme.colors.ink),
+        );
+        expect(await tester.comesToRest(), isTrue);
+      });
+    }
 
     testWidgets('AC-M1 the artwork dissolves over the sprite and settles on '
         'a spring', (tester) async {
@@ -340,23 +350,31 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('AC-U4 what sits on the bar uses the text color of the '
-        'type, or the ink while there is none', (tester) async {
-      await tester.pumpApp(subject(collapsed: true));
-      final before = tester.widget<AppIcon>(find.byType(AppIcon)).color;
+    for (final theme in testThemes) {
+      final fire = theme.palette[AppType.fire];
+      testWidgets('AC-U4 what sits on the bar uses the text color of the '
+          'type, or the ink while there is none, in the ${theme.name} theme', (
+        tester,
+      ) async {
+        await tester.pumpApp(subject(collapsed: true), theme: theme.data);
+        final before = tester.widget<AppIcon>(find.byType(AppIcon)).color;
 
-      await tester.pumpApp(subject(collapsed: true, primary: fire));
+        await tester.pumpApp(
+          subject(collapsed: true, primary: fire),
+          theme: theme.data,
+        );
 
-      expect(before, equals(AppColors.light.ink));
-      expect(
-        tester.widget<AppIcon>(find.byType(AppIcon)).color,
-        equals(fire.onField),
-      );
-      expect(
-        tester.widget<Text>(find.text('#0006 CHARIZARD')).style?.color,
-        equals(fire.onField),
-      );
-    });
+        expect(before, equals(theme.colors.ink));
+        expect(
+          tester.widget<AppIcon>(find.byType(AppIcon)).color,
+          equals(fire.onField),
+        );
+        expect(
+          tester.widget<Text>(find.text('#0006 CHARIZARD')).style?.color,
+          equals(fire.onField),
+        );
+      });
+    }
 
     testWidgets('AC-M5 under reduced motion its title does not rise', (
       tester,

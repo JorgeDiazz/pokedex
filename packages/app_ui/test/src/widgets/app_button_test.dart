@@ -35,55 +35,61 @@ void main() {
       });
     }
 
-    testWidgets('the filled button is a block of ink with the text in '
-        'paper', (tester) async {
-      await tester.pumpApp(AppButton(label: 'Retry', onPressed: () {}));
+    for (final theme in testThemes) {
+      testWidgets('the filled button is a block of ink with the text in '
+          'paper, in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(
+          AppButton(label: 'Retry', onPressed: () {}),
+          theme: theme.data,
+        );
 
-      final box = tester.widget<Container>(
-        find.descendant(
-          of: find.byType(AppButton),
-          matching: find.byType(Container),
-        ),
-      );
+        final box = tester.widget<Container>(
+          find.descendant(
+            of: find.byType(AppButton),
+            matching: find.byType(Container),
+          ),
+        );
 
-      expect(
-        (box.decoration! as BoxDecoration).color,
-        equals(AppColors.light.ink),
-      );
-      expect(
-        tester.widget<Text>(find.text('RETRY')).style?.color,
-        equals(AppColors.light.paper),
-      );
-    });
+        expect(
+          (box.decoration! as BoxDecoration).color,
+          equals(theme.colors.ink),
+        );
+        expect(
+          tester.widget<Text>(find.text('RETRY')).style?.color,
+          equals(theme.colors.paper),
+        );
+      });
 
-    testWidgets('the outlined button is an outline of ink with the text in '
-        'ink', (tester) async {
-      await tester.pumpApp(
-        AppButton(
-          label: 'Retry',
-          variant: AppButtonVariant.outlined,
-          onPressed: () {},
-        ),
-      );
+      testWidgets('the outlined button is an outline of ink with the '
+          'text in ink, in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(
+          AppButton(
+            label: 'Retry',
+            variant: AppButtonVariant.outlined,
+            onPressed: () {},
+          ),
+          theme: theme.data,
+        );
 
-      final decoration =
-          tester
-                  .widget<Container>(
-                    find.descendant(
-                      of: find.byType(AppButton),
-                      matching: find.byType(Container),
-                    ),
-                  )
-                  .decoration!
-              as BoxDecoration;
+        final decoration =
+            tester
+                    .widget<Container>(
+                      find.descendant(
+                        of: find.byType(AppButton),
+                        matching: find.byType(Container),
+                      ),
+                    )
+                    .decoration!
+                as BoxDecoration;
 
-      expect(decoration.color, isNull);
-      expect(decoration.border?.top.color, equals(AppColors.light.ink));
-      expect(
-        tester.widget<Text>(find.text('RETRY')).style?.color,
-        equals(AppColors.light.ink),
-      );
-    });
+        expect(decoration.color, isNull);
+        expect(decoration.border?.top.color, equals(theme.colors.ink));
+        expect(
+          tester.widget<Text>(find.text('RETRY')).style?.color,
+          equals(theme.colors.ink),
+        );
+      });
+    }
 
     testWidgets('while busy it shows a spinner, keeps its size and does not '
         'answer', (tester) async {
@@ -103,23 +109,27 @@ void main() {
       expect(presses, isZero);
     });
 
-    testWidgets('a disabled button is paler than an enabled one', (
-      tester,
-    ) async {
-      await tester.pumpApp(const AppButton(label: 'Retry', onPressed: null));
+    for (final theme in testThemes) {
+      testWidgets('a disabled button is paler than an enabled one, in the '
+          '${theme.name} theme', (tester) async {
+        await tester.pumpApp(
+          const AppButton(label: 'Retry', onPressed: null),
+          theme: theme.data,
+        );
 
-      final box = tester.widget<Container>(
-        find.descendant(
-          of: find.byType(AppButton),
-          matching: find.byType(Container),
-        ),
-      );
+        final box = tester.widget<Container>(
+          find.descendant(
+            of: find.byType(AppButton),
+            matching: find.byType(Container),
+          ),
+        );
 
-      expect(
-        (box.decoration! as BoxDecoration).color,
-        equals(AppColors.light.inkSoft),
-      );
-    });
+        expect(
+          (box.decoration! as BoxDecoration).color,
+          equals(theme.colors.inkSoft),
+        );
+      });
+    }
 
     testWidgets('AC-R8 a long label at 200 % does not overflow', (
       tester,

@@ -9,7 +9,6 @@ import '../../helpers/pump_app.dart';
 void main() {
   group(EntryRow, () {
     final fire = AppTypePalette.light[AppType.fire];
-    final flying = AppTypePalette.light[AppType.flying];
 
     Widget subject({
       TypeColors? mark,
@@ -107,69 +106,86 @@ void main() {
       expect(presses, equals(1));
     });
 
-    testWidgets('a row that is not saved has no mark', (tester) async {
-      await tester.pumpApp(subject());
+    for (final theme in testThemes) {
+      testWidgets('a row that is not saved has no mark,'
+          ' in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(subject(), theme: theme.data);
 
-      expect(icons(tester), isEmpty);
-      expect(spine(), findsNothing);
-      expect(
-        tester.widget<Text>(find.text('#0006')).style?.color,
-        equals(AppColors.light.inkSoft),
-      );
-    });
+        expect(icons(tester), isEmpty);
+        expect(spine(), findsNothing);
+        expect(
+          tester.widget<Text>(find.text('#0006')).style?.color,
+          equals(theme.colors.inkSoft),
+        );
+      });
+    }
 
-    testWidgets('AC-L15 a saved row is marked with the color of its type '
-        'and with two signs that are not color: a spine and a check', (
-      tester,
-    ) async {
-      await tester.pumpApp(subject(mark: fire, secondMark: flying));
+    for (final theme in testThemes) {
+      final fire = theme.palette[AppType.fire];
+      final flying = theme.palette[AppType.flying];
+      testWidgets('AC-L15 a saved row is marked with the color of its type '
+          'and with two signs that are not color: a spine and a check,'
+          ' in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(
+          subject(mark: fire, secondMark: flying),
+          theme: theme.data,
+        );
 
-      final gradient =
-          (tester.widget<DecoratedBox>(spine()).decoration as BoxDecoration)
-                  .gradient!
-              as LinearGradient;
+        final gradient =
+            (tester.widget<DecoratedBox>(spine()).decoration as BoxDecoration)
+                    .gradient!
+                as LinearGradient;
 
-      expect(icons(tester), equals([AppIcons.saved]));
-      expect(gradient.colors.first, equals(fire.accent));
-      expect(gradient.colors.last, equals(flying.accent));
-      expect(tester.getSize(spine()), const Size(AppSizes.rule, 88));
-    });
+        expect(icons(tester), equals([AppIcons.saved]));
+        expect(gradient.colors.first, equals(fire.accent));
+        expect(gradient.colors.last, equals(flying.accent));
+        expect(tester.getSize(spine()), const Size(AppSizes.rule, 88));
+      });
+    }
 
-    testWidgets('AC-U4 the number of a saved row uses the text color of '
-        'its type', (tester) async {
-      await tester.pumpApp(subject(mark: fire));
+    for (final theme in testThemes) {
+      final fire = theme.palette[AppType.fire];
+      testWidgets('AC-U4 the number of a saved row uses the text color of '
+          'its type, in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(subject(mark: fire), theme: theme.data);
 
-      expect(
-        tester.widget<Text>(find.text('#0006')).style?.color,
-        equals(fire.onAccent),
-      );
-    });
+        expect(
+          tester.widget<Text>(find.text('#0006')).style?.color,
+          equals(fire.onAccent),
+        );
+      });
+    }
 
-    testWidgets('AC-R3 the selected row is a block of ink with an arrow', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpApp(subject(selected: true, mark: fire));
+    for (final theme in testThemes) {
+      final fire = theme.palette[AppType.fire];
+      testWidgets('AC-R3 the selected row is a block of ink with an arrow,'
+          ' in the ${theme.name} theme', (tester) async {
+        final handle = tester.ensureSemantics();
+        await tester.pumpApp(
+          subject(selected: true, mark: fire),
+          theme: theme.data,
+        );
 
-      final box = tester.widget<AnimatedContainer>(
-        find.descendant(
-          of: find.byType(EntryRow),
-          matching: find.byType(AnimatedContainer),
-        ),
-      );
+        final box = tester.widget<AnimatedContainer>(
+          find.descendant(
+            of: find.byType(EntryRow),
+            matching: find.byType(AnimatedContainer),
+          ),
+        );
 
-      expect((box.decoration! as BoxDecoration).color, AppColors.light.ink);
-      expect(icons(tester), equals([AppIcons.forward]));
-      expect(
-        tester.widget<Text>(find.text('CHARIZARD')).style?.color,
-        equals(AppColors.light.paper),
-      );
-      expect(
-        tester.getSemantics(find.bySemanticsLabel('Charizard, number 6')),
-        isSemantics(isSelected: true, hasSelectedState: true),
-      );
-      handle.dispose();
-    });
+        expect((box.decoration! as BoxDecoration).color, theme.colors.ink);
+        expect(icons(tester), equals([AppIcons.forward]));
+        expect(
+          tester.widget<Text>(find.text('CHARIZARD')).style?.color,
+          equals(theme.colors.paper),
+        );
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Charizard, number 6')),
+          isSemantics(isSelected: true, hasSelectedState: true),
+        );
+        handle.dispose();
+      });
+    }
 
     testWidgets('AC-M4 the spine draws itself in 400 ms when the row '
         'becomes saved in front of the user', (tester) async {

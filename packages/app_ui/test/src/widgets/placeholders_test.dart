@@ -15,14 +15,18 @@ void main() {
       .color;
 
   group(Skeleton, () {
-    testWidgets('has the size it is given and the color next to the paper', (
-      tester,
-    ) async {
-      await tester.pumpApp(const Skeleton(width: 104, height: 38));
+    for (final theme in testThemes) {
+      testWidgets('has the size it is given and the color next to the paper,'
+          ' in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(
+          const Skeleton(width: 104, height: 38),
+          theme: theme.data,
+        );
 
-      expect(tester.getSize(find.byType(Skeleton)), const Size(104, 38));
-      expect(colorOf(tester), equals(AppColors.light.paperDim));
-    });
+        expect(tester.getSize(find.byType(Skeleton)), const Size(104, 38));
+        expect(colorOf(tester), equals(theme.colors.paperDim));
+      });
+    }
 
     testWidgets('AC-M5 stays still without a pulse over it', (tester) async {
       await tester.pumpApp(const Skeleton(width: 10, height: 10));
@@ -48,40 +52,47 @@ void main() {
       expect(visibility().visible, isTrue);
     });
 
-    testWidgets('AC-M4 breathes between two surface tones, 900 ms each '
-        'way', (tester) async {
-      await tester.pumpApp(subject, reducedMotion: false);
+    for (final theme in testThemes) {
+      testWidgets('AC-M4 breathes between two surface tones, 900 ms each '
+          'way, in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(subject, reducedMotion: false, theme: theme.data);
 
-      final atRest = colorOf(tester);
-      await tester.pump(AppMotion.standard.pulse);
-      final atPeak = colorOf(tester);
-      await tester.pump(AppMotion.standard.pulse);
+        final atRest = colorOf(tester);
+        await tester.pump(AppMotion.standard.pulse);
+        final atPeak = colorOf(tester);
+        await tester.pump(AppMotion.standard.pulse);
 
-      expect(atRest, equals(AppColors.light.paperDim));
-      expect(atPeak, equals(AppColors.light.paperDeep));
-      expect(colorOf(tester), equals(AppColors.light.paperDim));
-    });
+        expect(atRest, equals(theme.colors.paperDim));
+        expect(atPeak, equals(theme.colors.paperDeep));
+        expect(colorOf(tester), equals(theme.colors.paperDim));
+      });
+    }
 
-    testWidgets('AC-M5 does not pulse under reduced motion', (tester) async {
-      await tester.pumpApp(subject);
+    for (final theme in testThemes) {
+      testWidgets('AC-M5 does not pulse under reduced motion,'
+          ' in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(subject, theme: theme.data);
 
-      await tester.pump(AppMotion.standard.pulse);
+        await tester.pump(AppMotion.standard.pulse);
 
-      expect(colorOf(tester), equals(AppColors.light.paperDim));
-      expect(await tester.comesToRest(), isTrue);
-    });
+        expect(colorOf(tester), equals(theme.colors.paperDim));
+        expect(await tester.comesToRest(), isTrue);
+      });
+    }
 
-    testWidgets('AC-M5 stops pulsing when the system starts to ask for less '
-        'motion', (tester) async {
-      await tester.pumpApp(subject, reducedMotion: false);
-      await tester.pump(AppMotion.standard.pulse);
+    for (final theme in testThemes) {
+      testWidgets('AC-M5 stops pulsing when the system starts to ask for less '
+          'motion, in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(subject, reducedMotion: false, theme: theme.data);
+        await tester.pump(AppMotion.standard.pulse);
 
-      await tester.pumpApp(subject);
-      await tester.pump();
+        await tester.pumpApp(subject, theme: theme.data);
+        await tester.pump();
 
-      expect(colorOf(tester), equals(AppColors.light.paperDim));
-      expect(await tester.comesToRest(), isTrue);
-    });
+        expect(colorOf(tester), equals(theme.colors.paperDim));
+        expect(await tester.comesToRest(), isTrue);
+      });
+    }
   });
 
   group(SkeletonRow, () {

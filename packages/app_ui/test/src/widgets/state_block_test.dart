@@ -128,32 +128,38 @@ void main() {
       expect(await tester.comesToRest(), isTrue);
     });
 
-    testWidgets('draws its backdrop behind, at the top, and hides it from '
-        'screen readers', (tester) async {
-      await tester.pumpApp(
-        subject(
-          motif: StateMotifKind.offline,
-          backdrop: const Silhouette(
-            child: ColoredBox(color: Color(0xFF00FF00), key: ValueKey('back')),
+    for (final theme in testThemes) {
+      testWidgets('draws its backdrop behind, at the top, and hides it from '
+          'screen readers, in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(
+          subject(
+            motif: StateMotifKind.offline,
+            backdrop: const Silhouette(
+              child: ColoredBox(
+                color: Color(0xFF00FF00),
+                key: ValueKey('back'),
+              ),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+          theme: theme.data,
+        );
+        await tester.pumpAndSettle();
 
-      final backdrop = tester.getRect(find.byKey(const ValueKey('back')));
+        final backdrop = tester.getRect(find.byKey(const ValueKey('back')));
 
-      expect(backdrop.width, equals(backdrop.height));
-      expect(
-        backdrop.top,
-        lessThan(
-          tester.getRect(find.text('WE COULD NOT LOAD THE POKÉDEX')).top,
-        ),
-      );
-      expect(
-        tester.widget<ColorFiltered>(find.byType(ColorFiltered)).colorFilter,
-        equals(ColorFilter.mode(AppColors.light.paperDeep, BlendMode.srcIn)),
-      );
-    });
+        expect(backdrop.width, equals(backdrop.height));
+        expect(
+          backdrop.top,
+          lessThan(
+            tester.getRect(find.text('WE COULD NOT LOAD THE POKÉDEX')).top,
+          ),
+        );
+        expect(
+          tester.widget<ColorFiltered>(find.byType(ColorFiltered)).colorFilter,
+          equals(ColorFilter.mode(theme.colors.paperDeep, BlendMode.srcIn)),
+        );
+      });
+    }
 
     testWidgets('AC-R8 at 200 %, in a narrow pane and compact, nothing '
         'overflows', (tester) async {
@@ -211,32 +217,41 @@ void main() {
       expect(await tester.comesToRest(), isTrue);
     });
 
-    testWidgets('AC-U3 an empty list is the digits in outline', (tester) async {
-      await tester.pumpApp(subject(StateMotifKind.empty, text: '#0000'));
+    for (final theme in testThemes) {
+      testWidgets('AC-U3 an empty list is the digits in outline,'
+          ' in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(
+          subject(StateMotifKind.empty, text: '#0000'),
+          theme: theme.data,
+        );
 
-      final paint = tester.widget<Text>(find.text('#0000')).style?.foreground;
+        final paint = tester.widget<Text>(find.text('#0000')).style?.foreground;
 
-      expect(paint?.style, equals(PaintingStyle.stroke));
-      expect(paint?.color.toARGB32(), equals(AppColors.light.ink.toARGB32()));
-    });
+        expect(paint?.style, equals(PaintingStyle.stroke));
+        expect(paint?.color.toARGB32(), equals(theme.colors.ink.toARGB32()));
+      });
+    }
 
-    testWidgets('AC-U3 a number that does not exist is struck through, and '
-        'the line draws itself', (tester) async {
-      await tester.pumpApp(
-        subject(StateMotifKind.notFound, text: '#99999'),
-        reducedMotion: false,
-      );
+    for (final theme in testThemes) {
+      testWidgets('AC-U3 a number that does not exist is struck through, and '
+          'the line draws itself, in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(
+          subject(StateMotifKind.notFound, text: '#99999'),
+          reducedMotion: false,
+          theme: theme.data,
+        );
 
-      expect(
-        tester.widget<Text>(find.text('#99999')).style?.color,
-        equals(AppColors.light.inkSoft),
-      );
-      expect(tester.hasRunningAnimations, isTrue);
+        expect(
+          tester.widget<Text>(find.text('#99999')).style?.color,
+          equals(theme.colors.inkSoft),
+        );
+        expect(tester.hasRunningAnimations, isTrue);
 
-      await tester.pump(AppMotion.longest);
+        await tester.pump(AppMotion.longest);
 
-      expect(await tester.comesToRest(), isTrue);
-    });
+        expect(await tester.comesToRest(), isTrue);
+      });
+    }
 
     testWidgets('AC-M4 the dots of no connection light up once, in 900 ms, '
         'and stop', (tester) async {

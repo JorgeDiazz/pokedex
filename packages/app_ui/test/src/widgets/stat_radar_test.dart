@@ -157,20 +157,28 @@ void main() {
       expect(find.text('OVER 150'), findsNothing);
     });
 
-    testWidgets('AC-D6 a value over the outer ring is noted next to the '
-        'info button, and its figure is inverted', (tester) async {
-      await tester.pumpApp(subject(values: const [106, 110, 90, 130, 90, 154]));
+    for (final theme in testThemes) {
+      testWidgets(
+        'AC-D6 a value over the outer ring is noted next to the '
+        'info button, and its figure is inverted, in the ${theme.name} theme',
+        (tester) async {
+          await tester.pumpApp(
+            subject(values: const [106, 110, 90, 130, 90, 154]),
+            theme: theme.data,
+          );
 
-      expect(find.text('OVER 150'), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.text('154')).style?.color,
-        equals(AppColors.light.paper),
+          expect(find.text('OVER 150'), findsOneWidget);
+          expect(
+            tester.widget<Text>(find.text('154')).style?.color,
+            equals(theme.colors.paper),
+          );
+          expect(
+            tester.widget<Text>(find.text('130')).style?.color,
+            equals(theme.colors.ink),
+          );
+        },
       );
-      expect(
-        tester.widget<Text>(find.text('130')).style?.color,
-        equals(AppColors.light.ink),
-      );
-    });
+    }
 
     testWidgets('AC-M2 the shape grows while the figures count up, and '
         'all of it ends within 900 ms', (tester) async {

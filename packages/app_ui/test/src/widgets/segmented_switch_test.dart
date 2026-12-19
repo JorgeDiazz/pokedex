@@ -42,24 +42,25 @@ void main() {
       expect(changes, equals([_View.radar]));
     });
 
-    testWidgets('AC-D6 shows the option it is given as the chosen one', (
-      tester,
-    ) async {
-      await tester.pumpApp(subject());
-      final before = tester.widget<Text>(find.text('RADAR')).style?.color;
+    for (final theme in testThemes) {
+      testWidgets('AC-D6 shows the option it is given as the chosen one,'
+          ' in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(subject(), theme: theme.data);
+        final before = tester.widget<Text>(find.text('RADAR')).style?.color;
 
-      await tester.pumpApp(subject(selected: _View.radar));
+        await tester.pumpApp(subject(selected: _View.radar), theme: theme.data);
 
-      expect(before, equals(AppColors.light.ink));
-      expect(
-        tester.widget<Text>(find.text('RADAR')).style?.color,
-        equals(AppColors.light.paper),
-      );
-      expect(
-        tester.widget<Text>(find.text('BARS')).style?.color,
-        equals(AppColors.light.ink),
-      );
-    });
+        expect(before, equals(theme.colors.ink));
+        expect(
+          tester.widget<Text>(find.text('RADAR')).style?.color,
+          equals(theme.colors.paper),
+        );
+        expect(
+          tester.widget<Text>(find.text('BARS')).style?.color,
+          equals(theme.colors.ink),
+        );
+      });
+    }
 
     testWidgets('a press on the chosen option changes nothing', (tester) async {
       await tester.pumpApp(subject());

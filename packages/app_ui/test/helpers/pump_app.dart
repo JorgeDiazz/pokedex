@@ -5,6 +5,32 @@ import 'package:material_ui/material_ui.dart';
 /// The room that [testApp] leaves around what it shows.
 const testMargin = 8.0;
 
+/// A theme of the app with the colors that it carries.
+typedef TestTheme = ({
+  String name,
+  ThemeData data,
+  AppColors colors,
+  AppTypePalette palette,
+});
+
+/// Both themes of the app. A test that checks a color runs in each: the two
+/// themes share some colors, so a component that takes the wrong role can
+/// still pass in one of them (AC-U4).
+final testThemes = <TestTheme>[
+  (
+    name: 'light',
+    data: AppTheme.light,
+    colors: AppColors.light,
+    palette: AppTypePalette.light,
+  ),
+  (
+    name: 'dark',
+    data: AppTheme.dark,
+    colors: AppColors.dark,
+    palette: AppTypePalette.dark,
+  ),
+];
+
 /// Puts [child] under the theme and the settings of a test.
 ///
 /// By default the system asks for less motion, so every component is at

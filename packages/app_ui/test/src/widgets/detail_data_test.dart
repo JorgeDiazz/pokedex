@@ -15,20 +15,33 @@ void main() {
       expect(find.text('FIRE'), findsOneWidget);
     });
 
-    testWidgets('AC-U4 writes over the color of the type with the text '
-        'color of that type', (tester) async {
-      await tester.pumpApp(TypeChip(label: 'Fire', colors: fire));
+    for (final theme in testThemes) {
+      for (final type in AppType.values) {
+        testWidgets('AC-U4 writes over the color of ${type.name} with the '
+            'text color of that type, in the ${theme.name} theme', (
+          tester,
+        ) async {
+          final colors = theme.palette[type];
+          await tester.pumpApp(
+            TypeChip(label: type.name, colors: colors),
+            theme: theme.data,
+          );
 
-      final style = tester.widget<Text>(find.text('FIRE')).style;
-      final box = tester.widget<Container>(find.byType(Container));
+          final drawn = tester
+              .widget<Text>(find.text(type.name.toUpperCase()))
+              .style
+              ?.color;
+          final box = tester.widget<Container>(find.byType(Container)).color;
 
-      expect(box.color, equals(fire.accent));
-      expect(style?.color, equals(fire.onAccent));
-      expect(
-        contrastRatio(fire.onAccent, fire.accent),
-        greaterThanOrEqualTo(minimumContrast),
-      );
-    });
+          expect(box, equals(colors.accent));
+          expect(drawn, equals(colors.onAccent));
+          expect(
+            contrastRatio(drawn ?? colors.accent, box ?? colors.onAccent),
+            greaterThanOrEqualTo(minimumContrast),
+          );
+        });
+      }
+    }
 
     testWidgets('is 38 tall, and 24 when compact', (tester) async {
       await tester.pumpApp(TypeChip(label: 'Fire', colors: fire));
@@ -135,17 +148,23 @@ void main() {
       expect(find.byType(Container), findsNothing);
     });
 
-    testWidgets('shows its tag in capitals, inside an outline', (tester) async {
-      await tester.pumpApp(const Ability(name: 'Solar Power', tag: 'hidden'));
+    for (final theme in testThemes) {
+      testWidgets('shows its tag in capitals, inside an outline,'
+          ' in the ${theme.name} theme', (tester) async {
+        await tester.pumpApp(
+          const Ability(name: 'Solar Power', tag: 'hidden'),
+          theme: theme.data,
+        );
 
-      final box = tester.widget<Container>(find.byType(Container));
+        final box = tester.widget<Container>(find.byType(Container));
 
-      expect(find.text('HIDDEN'), findsOneWidget);
-      expect(
-        (box.decoration! as BoxDecoration).border?.top.color,
-        equals(AppColors.light.inkSoft),
-      );
-    });
+        expect(find.text('HIDDEN'), findsOneWidget);
+        expect(
+          (box.decoration! as BoxDecoration).border?.top.color,
+          equals(theme.colors.inkSoft),
+        );
+      });
+    }
 
     testWidgets('screen readers get the name and the tag together', (
       tester,
