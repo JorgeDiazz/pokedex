@@ -265,6 +265,45 @@ void main() {
       );
     });
 
+    for (final (layout, landscape, size, expected) in [
+      // At the side: as wide as 60 % of the height, its middle at 46 % of
+      // the height and hanging 13.3 % of the width past the end.
+      (
+        'at the side of a pane',
+        true,
+        const Size(396, 520),
+        const Rect.fromLTWH(396 * 1.133 - 312, 520 * 0.46 - 156, 312, 312),
+      ),
+      // Over the data: 78 % of the width up to 300, in the middle, hanging
+      // 48 under the field.
+      (
+        'over the data',
+        false,
+        const Size(390, 473),
+        const Rect.fromLTWH(45, 473 + 48 - 300, 300, 300),
+      ),
+    ]) {
+      testWidgets('draws its artwork where the prototype puts it, $layout', (
+        tester,
+      ) async {
+        await tester.pumpApp(subject(landscape: landscape, size: size));
+        final poster = tester.getRect(find.byType(Poster));
+
+        final drawn = tester
+            .getRect(find.byKey(const ValueKey('sprite')))
+            .shift(-poster.topLeft);
+
+        for (final (side, value, at) in [
+          ('left', drawn.left, expected.left),
+          ('top', drawn.top, expected.top),
+          ('right', drawn.right, expected.right),
+          ('bottom', drawn.bottom, expected.bottom),
+        ]) {
+          expect(value, closeTo(at, 0.5), reason: side);
+        }
+      });
+    }
+
     testWidgets('AC-R5 its name can take the keyboard focus', (tester) async {
       final focusNode = FocusNode();
       addTearDown(focusNode.dispose);
