@@ -63,11 +63,11 @@ Las fechas se guardan en milisegundos. Las columnas de fecha de `drift` guardan 
 
 ## En Web
 
-- La carpeta `web/` lleva `sqlite3.wasm` y `drift_worker.js`, tomados de la release de `drift` que coincide con la versión instalada.
+- La carpeta `web/` lleva `sqlite3.wasm` y `drift_worker.js`, tomados de la versión de `drift` que la app resuelve. El paquete de `drift` en pub.dev trae los mismos dos archivos que su release en GitHub, así que se copian de ahí, sin descargar nada más. Un test compara los de `web/` con los del paquete, byte a byte: subir `drift` sin actualizarlos lo pone en rojo.
 - El hosting envía las cabeceras de aislamiento de origen, con las que Chrome guarda la base en el sistema de archivos privado del navegador. Sin ellas `drift` usa IndexedDB, más lento y sin garantía de que una escritura quede guardada si la pestaña se cierra enseguida.
 - Las cabeceras van en todas las rutas y desde el primer despliegue. Una sola carga sin ellas haría que `drift` abriera el otro almacén, vacío, y el usuario vería desaparecer sus datos.
 - Esas cabeceras exigen que todo recurso de otro origen se pida con CORS. La API y el servidor de imágenes lo permiten, y la app no carga nada más de fuera ([0004](0004-offline-on-web.md)).
-- **La caché HTTP del navegador no cuenta.** PokéAPI responde con `cache-control: public, max-age=86400` y el cliente HTTP del navegador pide con el modo de caché por defecto, así que en Web el navegador puede responder una petición sin que salga del equipo: actualizar no traería nada nuevo y avisaría que la red llegó estando sin conexión. La base local es la única caché: en Web la app le entrega al repositorio un cliente que se salta la caché HTTP. El paquete de datos lo exige en la documentación del constructor de su cliente; el cliente se arma en el bloque de plataforma, y hasta entonces queda por verificar en Chrome.
+- **La caché HTTP del navegador no cuenta.** PokéAPI responde con `cache-control: public, max-age=86400` y el cliente HTTP del navegador pide con el modo de caché por defecto, así que en Web el navegador puede responder una petición sin que salga del equipo: actualizar no traería nada nuevo y avisaría que la red llegó estando sin conexión. La base local es la única caché: en Web la app le entrega al repositorio un cliente que pide con el modo `no-store`, que ni lee ni escribe la caché del navegador. El cliente de `http` no deja elegir ese modo, así que el de Web es el de `fetch_client` ([0007](0007-toolchain-and-testing.md)). En Android e iOS el cliente de `dart:io` no tiene caché. El paquete de datos lo exige en la documentación del constructor de su cliente, y la composición de `lib/app/` lo cumple: un test en Chrome comprueba el modo del cliente de Web.
 
 ## Verificado en Chrome
 
@@ -85,13 +85,44 @@ Prueba desechable del 17 de diciembre de 2026, con Chrome 159 y una app mínima 
 
 Dos cosas que enseñó la prueba:
 
-- Si el worker de la base no carga, la primera consulta se queda esperando sin dar error. Por eso la apertura lleva un tiempo máximo: si se agota, la app arranca con una base en memoria y lo reporta.
+- Si el worker de la base no carga, la primera consulta se queda esperando sin dar error. Por eso la apertura lleva un tiempo máximo.
 - Algunos navegadores embebidos no dejan que un worker haga peticiones, y ahí la base no abre. La verificación manual en Web se hace en Chrome.
+
+## Cuando el almacén no abre
+
+Decisión de Jorge del 18 de diciembre de 2026, tras la revisión del bloque de plataforma: la app sigue funcionando con red sobre una base en memoria, pero nadie se queda sin saberlo.
+
+- **Cuándo.** Se cae a memoria solo cuando abrir la base del dispositivo falla con un error, o a los 30 segundos de espera. La primera visita a Web descarga cerca de 1,1 MB de worker y WebAssembly antes de abrir, y 10 segundos no le alcanzaban a una conexión lenta.
+- **Memoria que elige el navegador.** Si `drift` guarda en memoria por su cuenta, porque el navegador no le ofrece almacén, cuenta igual.
+- **Reporte.** Se avisa por el `ErrorReporter` de la app, que escribe en todos los modos de build. `log()` de `dart:developer` no escribe nada en un build de release.
+- **Estado y aviso.** El árbol recibe el estado del almacenamiento, persistente o temporal, que es un tipo del dominio. Mientras es temporal, sobre todas las pantallas queda un aviso fijo, hecho con los mismos componentes que el de conexión y con su propio ícono, la marca de guardado tachada, que dice que este dispositivo no puede guardar datos y que nada se conserva al cerrar la app, en español y en inglés.
+- **Textos sin conexión.** Mientras el almacenamiento es temporal ninguno promete datos guardados: el aviso de conexión dice que muestra lo abierto en esta sesión, y el listado vacío y el detalle sin conexión, que el dispositivo no puede guardar datos ahora.
+- **Lo que no cambia.** La base del dispositivo que no abrió se deja como está: cerrar una que espera para siempre esperaría también. Lo guardado en esa sesión se pierde al cerrar la app, que es lo que el aviso dice.
+
+## Verificado con la app real
+
+En el bloque de plataforma, el 18 de diciembre de 2026, con la composición real y una pantalla de verificación que no se versiona. En Chrome 159, sobre el build de release con `--wasm`, servido por el emulador de Firebase Hosting con las cabeceras de `firebase.json`:
+
+| Caso | Resultado |
+|---|---|
+| Almacén que elige `drift` | `opfsLocks`, con la página aislada entre orígenes. La base vive en el sistema de archivos privado del navegador, en `drift_db/pokedex/database` |
+| Primera apertura | Una sola petición a `GET /pokemon?limit=20&offset=0`, guardada: 20 entradas y un total de 1.351 |
+| Recargar | La página guardada aparece sin ninguna petición a PokéAPI, porque está vigente |
+| Actualizar con red, dentro de las 24 horas | Sale una petición real: Chrome la manda con `cache-control: no-cache` y la respuesta trae otra fecha y otro `cf-ray` que la primera |
+| Actualizar con el modo sin conexión de Chrome | Falla con `ERR_INTERNET_DISCONNECTED` en lugar de responder desde la caché del navegador, aunque la respuesta anterior seguía vigente para él. Lo guardado sigue en pantalla y aparece el aviso |
+| Modo sin conexión de las herramientas de Chrome | Se refleja en la señal del sistema: el monitor pasa a "sin conexión" sin que haga falta una petición ([0004](0004-offline-on-web.md)) |
+| Recargar con PokéAPI inalcanzable | La app abre con lo guardado. Recargar la pestaña entera sin red necesita el service worker, que llega con su propio bloque (AC-O11) |
+| Enlace directo a `/pokemon/25` | Abre el mismo almacén, aislada entre orígenes |
+| Worker de la base que nunca responde | La pantalla de arranque sigue a los 25 segundos. A los 30 la apertura se rinde, lo reporta por el `ErrorReporter`, y la app arranca con una base en memoria y el aviso de almacenamiento temporal sobre todas las pantallas. Sin conexión, el aviso de conexión dice que muestra lo abierto en esta sesión |
+
+La última fila encontró dos defectos que ningún test veía, y cada uno tiene ahora el suyo: SQLite en WebAssembly no abre ni una base en memoria sin un sistema de archivos virtual registrado, y los avisos sobre el router, sin un `Material` encima, salían con el subrayado amarillo que lo delata. Se corrigieron y se volvió a comprobar en Chrome.
+
+En un emulador de Android 16, con el APK de release: el manifiesto lleva el permiso de red, la app guarda la primera página y, cerrada y abierta otra vez en modo avión, la muestra desde la base, con el aviso de sin conexión.
 
 ## Por verificar durante la construcción
 
-- En Chrome, con el cliente que se salta la caché HTTP: que actualizar haga siempre una petición real, también dentro de las 24 horas que PokéAPI declara, y que sin conexión falle en lugar de responder desde la caché del navegador.
 - El mismo comportamiento ya desplegado en Firebase Hosting, en Safari, en Firefox y con varias pestañas abiertas.
+- En un simulador de iOS, guardar una página y leerla tras reiniciar: el build para el simulador compila, pero no se pudo abrir el simulador en el bloque de plataforma.
 - Que los tests con SQLite en memoria corran en el CI de macOS, donde la librería se descarga en el primer build.
 
 ## Qué sacrificamos
