@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -127,7 +128,22 @@ class _PokedexPageState extends State<PokedexPage> {
     _returnFocus = keyboard ? FocusManager.instance.primaryFocus : null;
     _focusPending = keyboard;
     _takeoff = _wide && !_reduced ? _takeoffOf(entry) : null;
+    if (_wide && !keyboard) _announce(entry);
     PokemonRoute(id: entry.id).go(context);
+  }
+
+  /// Tells a screen reader, politely and once, which detail opened next to
+  /// the list: nothing moves on screen and the focus stays on the row
+  /// (AC-R10). From the keyboard the focus goes to its name, which says it.
+  void _announce(PokedexEntry entry) {
+    final l10n = context.l10n;
+    unawaited(
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        l10n.entryLabel(l10n.readableName(entry.name), entry.id),
+        Directionality.of(context),
+      ),
+    );
   }
 
   /// Goes back to the list: the back button, Escape, the back of the system
