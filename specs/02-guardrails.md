@@ -56,6 +56,7 @@ Si un cambio contradice una regla o un [criterio de aceptación](01-acceptance.m
 | G-T6 | La cobertura no baja de 100 % en `pokedex_domain` y `pokedex_data` ni de 90 % en la app y `app_ui`, y ningún archivo queda por debajo de 80 % | AC-E11 | `tool/check.sh` falla por debajo del mínimo |
 | G-T7 | La prueba de punta a punta usa una API falsa incluida en el repositorio, nunca la real | AC-E10 | Revisión de código. La prueba pasa sin conexión |
 | G-T8 | Los golden y los tests de widgets corren con las animaciones apagadas, para capturar cada pantalla en reposo | 0010 | Configuración común de los tests |
+| G-T9 | Ningún test se salta. Un test saltado pasa sin probar nada, en la máquina virtual y en Chrome. Los golden que una corrida deja fuera por su etiqueta, y los archivos cuyo `@TestOn` no es la plataforma de la corrida, no cuentan como saltados: no llegan a cargarse | Decisión de Jorge | `tool/check.sh` da a cada corrida de tests un reporte y `tool/skipped_tests.dart` falla si alguno nombra un test saltado |
 
 ## Proceso
 

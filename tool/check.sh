@@ -159,16 +159,22 @@ step 'Tests'
 # is the same on every system (G-T3).
 test_args=(--test-randomize-ordering-seed random --reporter failures-only)
 test_args+=(--exclude-tags golden)
+# G-T9: every run also writes a report, where the skipped tests show.
+reports=$PWD/build/test_reports
+rm -rf "$reports"
+mkdir -p "$reports"
 for package in . packages/*/; do
   (
     cd "$package"
     # A package that only declares has nothing to run; the coverage gate
     # fails it as soon as it gets a file with code and no test.
     [[ -d test ]] || exit 0
+    report=json:$reports/$(basename "$(pwd)").json
     if grep -q 'sdk: flutter' pubspec.yaml; then
-      flutter test --coverage "${test_args[@]}"
+      flutter test --coverage "${test_args[@]}" --file-reporter "$report"
     else
-      dart test --coverage-path=coverage/lcov.info "${test_args[@]}"
+      dart test --coverage-path=coverage/lcov.info "${test_args[@]}" \
+        --file-reporter "$report"
     fi
   )
 done
@@ -193,8 +199,13 @@ else
   # One path per word: test files have no spaces in their names.
   # shellcheck disable=SC2086
   CHROME_EXECUTABLE=$chrome flutter test --platform chrome "${test_args[@]}" \
-    $browser_tests
+    --file-reporter "json:$reports/chrome.json" $browser_tests
 fi
+
+step 'Skipped tests'
+# G-T9: a skipped test passes without testing anything, on the VM and on
+# Chrome alike.
+dart run tool/skipped_tests.dart "$reports"/*.json || fail 'skipped tests'
 
 if [[ "$goldens" == true ]]; then
   step 'Golden tests'
