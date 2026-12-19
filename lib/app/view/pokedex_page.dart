@@ -172,10 +172,10 @@ class _PokedexPageState extends State<PokedexPage> {
     if (_focusPending) _afterFrame(_focusDetail);
   }
 
-  /// Moves the focus to the first control of the detail, once it has one.
+  /// Moves the focus to the name of the detail, once it shows one.
   void _focusDetail() {
     if (!_focusPending) return;
-    if (_detail.currentState?.focusFirstControl() ?? false) {
+    if (_detail.currentState?.focusName() ?? false) {
       _focusPending = false;
     }
   }
@@ -379,9 +379,16 @@ class _Detail extends StatefulWidget {
 class _DetailState extends State<_Detail> {
   final _focus = FocusNode(skipTraversal: true);
 
-  /// Moves the focus to the control of the detail that is read first, and
-  /// tells whether there was one.
-  bool focusFirstControl() {
+  /// Moves the focus to the name of the Pokémon, which a screen reader
+  /// reads as the heading of the detail, or, in a detail that shows a state
+  /// instead of its poster, to its first control. Tells whether there was
+  /// either (AC-R5, decision 0006).
+  bool focusName() {
+    final name = _nameFocus();
+    if (name != null) {
+      name.requestFocus();
+      return true;
+    }
     final controls = _focus.traversalDescendants.toList()
       ..sort((a, b) {
         final byTop = a.rect.top.compareTo(b.rect.top);
@@ -390,6 +397,38 @@ class _DetailState extends State<_Detail> {
     if (controls.isEmpty) return false;
     controls.first.requestFocus();
     return true;
+  }
+
+  /// The focus of the name on the poster: the only one in it that can take
+  /// the focus.
+  FocusNode? _nameFocus() {
+    Element? poster;
+    void findPoster(Element element) {
+      if (poster != null) return;
+      if (element.widget is Poster) {
+        poster = element;
+      } else {
+        element.visitChildren(findPoster);
+      }
+    }
+
+    FocusNode? name;
+    void findName(Element element) {
+      if (name != null) return;
+      if (element.widget is Focus) {
+        element.visitChildren((child) {
+          final node = Focus.maybeOf(child, createDependency: false);
+          if (node != null && node.canRequestFocus && !node.skipTraversal) {
+            name ??= node;
+          }
+        });
+      }
+      element.visitChildren(findName);
+    }
+
+    context.visitChildElements(findPoster);
+    poster?.visitChildren(findName);
+    return name;
   }
 
   @override
