@@ -1,9 +1,9 @@
 name: End to end
 
-# The end-to-end flow on Chrome, against the fake API of integration_test/
-# (AC-E10). It runs for the pull requests that can change the app; the
-# rest are checked by ci.yml. The flow on iOS and Android runs on the
-# machine of whoever changes the app (decision 0007).
+# The end-to-end flow against the fake API of integration_test/ (AC-E10),
+# on Chrome and on an Android emulator, for the pull requests that can
+# change the app; the rest are checked by ci.yml. iOS has its own workflow,
+# e2e-ios.yml, off the pull requests (decision 0007).
 on:
   pull_request:
     paths:
@@ -13,6 +13,7 @@ on:
       - packages/*/pubspec.yaml
       - packages/app_ui/assets/**
       - web/**
+      - android/**
       # The flow and what decides how it runs.
       - integration_test/**
       - test_driver/**
@@ -45,3 +46,44 @@ jobs:
           flutter-version-file: .fvmrc
           cache: true
       - run: tool/check.sh --e2e
+
+  android:
+    name: tool/check.sh --e2e on an Android emulator
+    # It does not block yet: a failure shows on this job and the workflow
+    # still passes. It blocks after ten green runs in a row (decision 0007).
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          # Flutter 3.50.3, pinned for the project in .fvmrc (G-P2).
+          flutter-version-file: .fvmrc
+          cache: true
+      # The Linux runners have KVM, which runs the emulator at the speed of
+      # the machine; this rule lets the user of the runner open it.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # The action installs the system image, creates the emulator, waits
+      # until it has booted and runs the script on it.
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          # The image made for automated tests: no apps of a phone, the
+          # fastest to boot. 30 is its oldest API level, and the lightest.
+          api-level: 30
+          target: aosp_atd
+          arch: x86_64
+          profile: pixel_6
+          # A profile build is the smaller and the faster on an emulator.
+          script: tool/check.sh --e2e emulator-5554 --profile
