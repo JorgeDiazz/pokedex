@@ -144,6 +144,10 @@ void main() {
       expect(AppCurves.exit, equals(const Cubic(0.3, 0, 0.8, 0.15)));
       expect(AppCurves.move, equals(const Cubic(0.2, 0, 0, 1)));
       expect(AppCurves.pop, equals(Curves.easeOutBack));
+      expect(AppCurves.pulse, equals(Curves.easeInOut));
+      expect(AppCurves.count, equals(Curves.easeOutCubic));
+      expect(AppCurves.press, equals(Curves.easeOut));
+      expect(AppCurves.fade, equals(Curves.linear));
     });
   });
 
