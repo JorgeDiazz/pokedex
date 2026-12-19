@@ -1,5 +1,6 @@
 import 'package:app_ui/src/previews/controls_preview.dart';
 import 'package:app_ui/src/previews/detail_preview.dart';
+import 'package:app_ui/src/previews/images_preview.dart';
 import 'package:app_ui/src/previews/list_preview.dart';
 import 'package:app_ui/src/previews/states_preview.dart';
 import 'package:app_ui/src/previews/stats_preview.dart';
@@ -43,6 +44,7 @@ const Map<String, Map<String, Widget Function()>> gallery = {
     'stat_radar_over_scale': statRadarOverScalePreview,
     'compact_stats': compactStatsPreview,
   },
+  'images': {'image_loader': imageLoaderPreview},
   'states': {
     'failure_state': failureStatePreview,
     'empty_state': emptyStatePreview,

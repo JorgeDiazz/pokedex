@@ -18,6 +18,7 @@ export 'src/widgets/detail_data.dart';
 export 'src/widgets/entrance.dart';
 export 'src/widgets/entry_row.dart';
 export 'src/widgets/fit_text.dart';
+export 'src/widgets/image_loader.dart';
 export 'src/widgets/info_tip.dart';
 export 'src/widgets/list_footer.dart';
 export 'src/widgets/masthead.dart';
