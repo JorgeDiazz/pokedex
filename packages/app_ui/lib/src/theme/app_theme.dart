@@ -13,18 +13,16 @@ import 'package:material_ui/material_ui.dart';
 /// brand color, no splash and no elevation.
 abstract final class AppTheme {
   /// The theme for [Brightness.light].
-  static final ThemeData light = _build(
-    Brightness.light,
-    AppColors.light,
-    AppTypePalette.light,
-  );
+  ///
+  /// It is built on each read: a theme takes the platform that runs when it
+  /// is built, and one kept from the first read would keep that platform,
+  /// in a test of another platform too.
+  static ThemeData get light =>
+      _build(Brightness.light, AppColors.light, AppTypePalette.light);
 
-  /// The theme for [Brightness.dark].
-  static final ThemeData dark = _build(
-    Brightness.dark,
-    AppColors.dark,
-    AppTypePalette.dark,
-  );
+  /// The theme for [Brightness.dark], built on each read like [light].
+  static ThemeData get dark =>
+      _build(Brightness.dark, AppColors.dark, AppTypePalette.dark);
 
   static const _square = RoundedRectangleBorder();
   static const _target = Size.square(AppSizes.touchTarget);

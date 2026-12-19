@@ -1,5 +1,4 @@
 import 'package:app_ui/app_ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/l10n/l10n.dart';
@@ -19,10 +18,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            // A theme fixes its platform when it is built: `AppTheme.light`
-            // was built once, for the platform of the first test. This one
-            // follows each variant, as the theme of a device does.
-            theme: AppTheme.light.copyWith(platform: defaultTargetPlatform),
+            theme: AppTheme.light,
             locale: english,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
