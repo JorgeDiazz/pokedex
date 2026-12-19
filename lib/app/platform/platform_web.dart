@@ -24,7 +24,10 @@ http.Client createHttpClient() =>
 /// what failed to load.
 QueryExecutor openMemoryDatabase() => DatabaseConnection.delayed(
   Future(() async {
-    final sqlite3 = await WasmSqlite3.loadFromUrl(Uri.parse('sqlite3.wasm'));
+    final sqlite3 = await WasmSqlite3.loadFromUrl(Uri.parse('sqlite3.wasm'))
+      // SQLite on WebAssembly has no file system of its own: without one it
+      // cannot open even a database in memory.
+      ..registerVirtualFileSystem(InMemoryFileSystem(), makeDefault: true);
     return DatabaseConnection(WasmDatabase.inMemory(sqlite3));
   }),
 );
