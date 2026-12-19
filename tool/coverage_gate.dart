@@ -58,6 +58,7 @@ const declarationOnlyFiles = <String>{
   'packages/pokedex_domain/lib/src/error_reporter.dart',
   'packages/pokedex_domain/lib/src/pokemon_repository.dart',
   'packages/pokedex_domain/lib/src/pokemon_type.dart',
+  'packages/pokedex_domain/lib/src/storage_status.dart',
 };
 
 /// What the gate found in one package: its line coverage and why it fails.
