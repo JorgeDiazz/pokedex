@@ -205,3 +205,83 @@ List<String> literalSpacings(Iterable<Source> sources) {
   }
   return found.toList();
 }
+
+final _durationOrCurve = {
+  RegExp(r'\bDuration\('): 'a duration',
+  RegExp(r'\bCurves\.\w+'): 'a curve',
+};
+
+/// A call or an argument of a view whose numbers are measures.
+final _viewMeasure = RegExp(
+  r'\bSize(?:\.\w+)?\(|\bBoxConstraints(?:\.\w+)?\('
+  r'|\b(?:width|height|minWidth|maxWidth|minHeight|maxHeight|dimension'
+  '|widthFactor|heightFactor):',
+);
+
+/// A constant that a view declares with a number.
+final _numericConstant = RegExp(r'\bconst\s+(?:\w+\s+)?\w+\s*=\s*-?\d');
+
+/// A number that multiplies or divides: a share of something measured, not
+/// a measure.
+final _factor = RegExp(r'[*/]\s*\d+(?:\.\d+)?');
+final _number = RegExp(r'(?<![\w.])\d+(?:\.\d+)?');
+
+/// Whether [argument] holds a number other than zero that is not a factor.
+bool _hasMeasure(String argument) => _number
+    .allMatches(argument.replaceAll(_factor, ''))
+    .any((number) => double.parse(number[0]!) != 0);
+
+/// What [code] passes from [start]: up to the parenthesis that closes a
+/// call, or to the end of an argument.
+String _argumentFrom(String code, int start, {required bool call}) {
+  var depth = call ? 1 : 0;
+  for (var index = start; index < code.length; index++) {
+    final character = code[index];
+    if ('([{'.contains(character)) depth++;
+    if (')]}'.contains(character)) depth--;
+    if (depth < 0 || (depth == 0 && (call || ',;'.contains(character)))) {
+      return code.substring(start, index);
+    }
+  }
+  return code.substring(start);
+}
+
+/// One line per duration, curve, size or numeric constant that a view of
+/// [sources] writes instead of taking it from `app_ui` (G-U4, G-U7).
+///
+/// It is the check that `app_ui` runs on its own widgets, made for views: a
+/// view writes no measure, even as a constant of its own. Comments do not
+/// count, a zero is not a measure, and a number that multiplies or divides
+/// is a share, not a measure.
+List<String> literalMeasures(Iterable<Source> sources) {
+  final found = <(String, int, String)>{};
+  for (final source in sources) {
+    if (!source.path.split('/').contains('view')) continue;
+    final code = source.content
+        .split('\n')
+        .map((line) => _lineToSkip.hasMatch(line) ? '' : line)
+        .join('\n');
+    int lineAt(int offset) =>
+        '\n'.allMatches(code.substring(0, offset)).length + 1;
+    for (final MapEntry(key: pattern, value: what)
+        in _durationOrCurve.entries) {
+      for (final match in pattern.allMatches(code)) {
+        found.add((source.path, lineAt(match.start), 'has $what'));
+      }
+    }
+    for (final match in _viewMeasure.allMatches(code)) {
+      final call = match[0]!.endsWith('(');
+      if (_hasMeasure(_argumentFrom(code, match.end, call: call))) {
+        found.add((source.path, lineAt(match.start), 'has a measure'));
+      }
+    }
+    for (final match in _numericConstant.allMatches(code)) {
+      found.add((source.path, lineAt(match.start), 'has a numeric constant'));
+    }
+  }
+  final sorted = found.toList()
+    ..sort(
+      (a, b) => a.$1 == b.$1 ? a.$2.compareTo(b.$2) : a.$1.compareTo(b.$1),
+    );
+  return [for (final (path, line, what) in sorted) '$path:$line $what'];
+}
