@@ -272,7 +272,7 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
                     landscape: false,
                     ghostShift: reduced || !_scroll.hasClients
                         ? Offset.zero
-                        : Offset(0, _scroll.offset / 2),
+                        : Offset(0, _scroll.offset * AppLayout.parallax),
                   ),
                 ),
               ),
@@ -310,7 +310,9 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
     Size size, {
     required bool compact,
   }) {
-    final posterShare = compact ? 42 : 45;
+    final posterShare = compact
+        ? AppLayout.posterShareCompact
+        : AppLayout.posterShare;
     final padding = compact
         ? const EdgeInsetsDirectional.fromSTEB(
             AppSpacing.s40,
@@ -319,16 +321,16 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
             AppSpacing.s8,
           )
         : EdgeInsetsDirectional.fromSTEB(
-            size.width * _Landscape.start,
-            size.height * _Landscape.vertical,
-            size.width * _Landscape.end,
-            size.height * _Landscape.vertical,
+            size.width * AppLayout.dataStart,
+            size.height * AppLayout.dataVertical,
+            size.width * AppLayout.dataEnd,
+            size.height * AppLayout.dataVertical,
           );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          flex: posterShare,
+        SizedBox(
+          width: size.width * posterShare,
           child: Stack(
             children: [
               Positioned.fill(child: _posterOf(state, landscape: true)),
@@ -342,7 +344,6 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
           ),
         ),
         Expanded(
-          flex: 100 - posterShare,
           // With room, the data sits in the middle of its column; with
           // little height, at its top.
           child: LayoutBuilder(
@@ -358,11 +359,15 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
                       : AlignmentDirectional.centerStart,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(
-                      maxWidth: _Landscape.width,
+                      maxWidth: AppLayout.dataMaxWidth,
                     ),
                     child: _data(
                       state,
-                      chartWidth: size.height * (compact ? 0.45 : 0.27),
+                      chartWidth:
+                          size.height *
+                          (compact
+                              ? AppLayout.radarShareCompact
+                              : AppLayout.radarShare),
                     ),
                   ),
                 ),
@@ -375,7 +380,16 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
   }
 
   Widget _data(PokemonDetailState state, {required double? chartWidth}) {
-    if (state is! PokemonDetailLoaded) return const _DataSkeleton();
+    if (state is! PokemonDetailLoaded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const DataSkeleton(),
+          const SizedBox(height: AppSpacing.s12),
+          LoadingLabel(context.l10n.loading),
+        ],
+      );
+    }
     final types = _types(state);
     return _Data(
       detail: state.detail,
@@ -480,89 +494,6 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
             null => const SizedBox.shrink(),
           },
         );
-}
-
-/// The proportions of the data next to a poster, from the design.
-abstract final class _Landscape {
-  /// The room at the start, where the artwork hangs over from the poster.
-  static const start = 0.1;
-  static const end = 0.045;
-  static const vertical = 0.04;
-
-  /// The widest the data gets.
-  static const width = 600.0;
-}
-
-/// Where the data of a detail goes while it comes: only what the app does
-/// not hold yet (AC-D2, AC-D7).
-class _DataSkeleton extends StatelessWidget {
-  const new();
-
-  static const _chip = Size(104, 38);
-  static const _metric = Size(110, 50);
-  static const double _line = 18;
-  static const double _bar = 14;
-  static const _bars = 6;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      SkeletonPulse(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Skeleton(width: _chip.width, height: _chip.height),
-                const SizedBox(width: AppSpacing.s8),
-                Skeleton(width: _chip.width, height: _chip.height),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.block),
-            Row(
-              children: [
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Skeleton(
-                      width: _metric.width,
-                      height: _metric.height,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.s16),
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Skeleton(
-                      width: _metric.width,
-                      height: _metric.height,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.block),
-            const FractionallySizedBox(
-              widthFactor: 0.6,
-              child: Skeleton(height: _line),
-            ),
-            for (var index = 0; index < _bars; index++)
-              const Padding(
-                padding: EdgeInsets.only(
-                  top: AppSpacing.s10,
-                  bottom: AppSpacing.s10,
-                ),
-                child: Skeleton(width: double.infinity, height: _bar),
-              ),
-          ],
-        ),
-      ),
-      const SizedBox(height: AppSpacing.s12),
-      LoadingLabel(context.l10n.loading),
-    ],
-  );
 }
 
 /// The data of a loaded detail: types, height and weight, abilities and
@@ -751,8 +682,6 @@ class _Bars extends StatelessWidget {
   final PokemonStats stats;
   final Color color;
 
-  static const _maximum = 255;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -766,7 +695,7 @@ class _Bars extends StatelessWidget {
             label: label,
             value: value,
             color: color,
-            semanticLabel: l10n.statBarLabel(label, value, _maximum),
+            semanticLabel: l10n.statBarLabel(label, value, StatBar.fullScale),
             delay: motion.blockStagger + motion.statStagger * index,
           ),
         StatTotal(
@@ -798,7 +727,6 @@ class _Radar extends StatelessWidget {
   /// The order of the axes, clockwise from the top: each special stat goes
   /// opposite its physical one.
   static const _order = [0, 1, 2, 5, 4, 3];
-  static const _ring = 150;
 
   @override
   Widget build(BuildContext context) {
@@ -814,7 +742,7 @@ class _Radar extends StatelessWidget {
               RadarAxis(
                 label: named[index].$1,
                 value: named[index].$2,
-                semanticLabel: named[index].$2 > _ring
+                semanticLabel: named[index].$2 > StatRadar.outerRing
                     ? l10n.radarAxisOverLabel(named[index].$1, named[index].$2)
                     : l10n.radarAxisLabel(named[index].$1, named[index].$2),
               ),
@@ -828,7 +756,7 @@ class _Radar extends StatelessWidget {
             l10n.radarMiddleRing,
             l10n.radarOuterRing,
           ],
-          overScaleNote: l10n.radarOverScale(_ring),
+          overScaleNote: l10n.radarOverScale(StatRadar.outerRing),
           delay: motion.blockStagger,
           maxChartWidth: chartWidth,
         ),

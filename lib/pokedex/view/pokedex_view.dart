@@ -362,29 +362,32 @@ class _Note extends StatelessWidget {
 class _Skeleton extends StatelessWidget {
   const new();
 
-  static const _rows = 9;
-
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      SkeletonPulse(
-        child: Column(
-          children: [
-            for (var index = 0; index < _rows; index++)
-              SkeletonRow(index: index),
-          ],
+  Widget build(BuildContext context) {
+    // As many rows as fill the screen.
+    final rows =
+        MediaQuery.sizeOf(context).height / AppMetrics.of(context).rowHeight;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SkeletonPulse(
+          child: Column(
+            children: [
+              for (var index = 0; index < rows; index++)
+                SkeletonRow(index: index),
+            ],
+          ),
         ),
-      ),
-      Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.gutter,
-          vertical: AppSpacing.s12,
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.gutter,
+            vertical: AppSpacing.s12,
+          ),
+          child: LoadingLabel(context.l10n.loading),
         ),
-        child: LoadingLabel(context.l10n.loading),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 /// The state of a first page that failed, or of a list with nothing to
@@ -556,8 +559,6 @@ class _Sprite extends StatelessWidget {
 
   final LoadedImage image;
 
-  static const _arrivalScale = 0.6;
-
   @override
   Widget build(BuildContext context) {
     final placeholder = SpritePlaceholder(glyph: context.l10n.missingImage);
@@ -574,7 +575,7 @@ class _Sprite extends StatelessWidget {
     final motion = AppMotion.of(context);
     if (!image.late || motion.reduced) return picture;
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: _arrivalScale, end: 1),
+      tween: Tween(begin: AppMotion.arrival, end: 1),
       duration: motion.base,
       curve: AppCurves.pop,
       builder: (context, scale, child) =>
