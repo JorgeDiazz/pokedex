@@ -199,9 +199,12 @@ class _PokedexPageState extends State<PokedexPage> {
       child: ListAnchor(
         child: Shortcuts(
           shortcuts: _arrows,
-          child: PokedexView(
-            onEntrySelected: _select,
-            selectedId: _wide ? _selected : null,
+          child: ScrollConfiguration(
+            behavior: const _ListScrollBehavior(),
+            child: PokedexView(
+              onEntrySelected: _select,
+              selectedId: _wide ? _selected : null,
+            ),
           ),
         ),
       ),
@@ -259,6 +262,42 @@ class _PokedexPageState extends State<PokedexPage> {
       TraversalDirection.up,
     ),
   };
+}
+
+/// The scrollbar of the list where there is a pointer: always in sight,
+/// in a room of its own at the side, so that it never covers a row or the
+/// refresh button (AC-R6).
+class _ListScrollBehavior extends MaterialScrollBehavior {
+  const new();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    final pointer = switch (getPlatform(context)) {
+      TargetPlatform.linux ||
+      TargetPlatform.macOS ||
+      TargetPlatform.windows => true,
+      TargetPlatform.android ||
+      TargetPlatform.fuchsia ||
+      TargetPlatform.iOS => false,
+    };
+    if (!pointer || axisDirectionToAxis(details.direction) != Axis.vertical) {
+      return super.buildScrollbar(context, child, details);
+    }
+    return Scrollbar(
+      controller: details.controller,
+      thumbVisibility: true,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(
+          end: AppSizes.scrollbarGutter,
+        ),
+        child: child,
+      ),
+    );
+  }
 }
 
 /// The sprite numbered [number] under [root], if it is there.
