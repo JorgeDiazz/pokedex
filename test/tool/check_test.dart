@@ -8,7 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// and the traceability with the code in `traceability_exit`. Generating the
 /// test databases of drift writes the file `regenerated` of the package, if
 /// any, over the one that is versioned, and exporting its schema ends with
-/// the code in `schema_exit`.
+/// the code in `schema_exit`. The search for skipped tests ends with the
+/// code in `skipped_exit`.
 const _program = r'''
 #!/bin/sh
 name=$(basename "$0")
@@ -23,6 +24,8 @@ case "$name $*" in
     if [ -f golden_exit ]; then exit "$(cat golden_exit)"; fi ;;
   'dart run tool/traceability.dart'*)
     if [ -f traceability_exit ]; then exit "$(cat traceability_exit)"; fi ;;
+  'dart run tool/skipped_tests.dart'*)
+    if [ -f skipped_exit ]; then exit "$(cat skipped_exit)"; fi ;;
   'dart run drift_dev make-migrations')
     if [ -f schema_exit ]; then exit "$(cat schema_exit)"; fi ;;
   'dart run drift_dev schema generate'*)
@@ -173,10 +176,11 @@ void main() {
       test('G-P1 is tested on Chrome by every test named after it', () {
         writeWebCode();
         writeWebTest();
-        const run =
+        final run =
             '/ flutter test --platform chrome '
             '--test-randomize-ordering-seed random '
             '--reporter failures-only --exclude-tags golden '
+            '--file-reporter json:${sandbox.path}/build/test_reports/chrome.json '
             'test/app/platform_web_test.dart';
 
         final result = check(on: 'Linux', chrome: chrome());
@@ -219,6 +223,37 @@ void main() {
         expectPassed(result);
         expect(result.stdout, contains('No code only for the web'));
         expect(calls(), everyElement(isNot(contains('--platform chrome'))));
+      });
+    });
+
+    group('the skipped tests', () {
+      test('G-T9 are looked for in a report of every run of the tests', () {
+        final result = check(on: 'Linux');
+
+        expectPassed(result);
+        expect(testRuns(), isNotEmpty);
+        expect(
+          testRuns(),
+          everyElement(contains(' --file-reporter json:${sandbox.path}/build')),
+        );
+        expect(
+          calls(),
+          contains(
+            startsWith(
+              '/ dart run tool/skipped_tests.dart '
+              '${sandbox.path}/build/test_reports/',
+            ),
+          ),
+        );
+      });
+
+      test('G-T9 fail the check', () {
+        write('skipped_exit', '1');
+
+        final result = check(on: 'Linux');
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('skipped tests'));
       });
     });
 
