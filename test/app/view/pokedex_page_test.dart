@@ -100,28 +100,37 @@ class _FakePokemonRepository implements PokemonRepository {
     _listings.add(_listing);
   }
 
+  /// Whether a saved detail arrives the moment it is watched, so that the
+  /// detail shows loaded, with all its controls, from its first frame.
+  bool detailsAtOnce = false;
+
   @override
-  Stream<PokemonDetail?> watchPokemon(int id) async* {
+  Stream<PokemonDetail?> watchPokemon(int id) =>
+      detailsAtOnce ? _AtOnce(_detailOf(id)) : _whenLetThrough(id);
+
+  Stream<PokemonDetail?> _whenLetThrough(int id) async* {
     await detailGate?.future;
-    yield PokemonDetail(
-      id: id,
-      name: 'pokemon-$id',
-      spriteUrl: Uri(scheme: 'test', path: '$id'),
-      artworkUrl: null,
-      types: const [PokemonType.fire],
-      heightMeters: 1,
-      weightKilograms: 10,
-      abilities: const [PokemonAbility(name: 'blaze', isHidden: false)],
-      stats: const PokemonStats(
-        hp: 50,
-        attack: 50,
-        defense: 50,
-        specialAttack: 50,
-        specialDefense: 50,
-        speed: 50,
-      ),
-    );
+    yield _detailOf(id);
   }
+
+  PokemonDetail _detailOf(int id) => PokemonDetail(
+    id: id,
+    name: 'pokemon-$id',
+    spriteUrl: Uri(scheme: 'test', path: '$id'),
+    artworkUrl: null,
+    types: const [PokemonType.fire],
+    heightMeters: 1,
+    weightKilograms: 10,
+    abilities: const [PokemonAbility(name: 'blaze', isHidden: false)],
+    stats: const PokemonStats(
+      hp: 50,
+      attack: 50,
+      defense: 50,
+      specialAttack: 50,
+      specialDefense: 50,
+      speed: 50,
+    ),
+  );
 
   @override
   Future<void> ensurePokemon(
@@ -145,6 +154,25 @@ class _FakePokemonRepository implements PokemonRepository {
 
   @override
   Stream<NetworkAttempt> get networkAttempts => const Stream.empty();
+}
+
+/// A stream that hands its only event to whoever listens before `listen`
+/// returns, which no [StreamController] does.
+class _AtOnce<T> extends Stream<T> {
+  new(this._event);
+
+  final T _event;
+
+  @override
+  StreamSubscription<T> listen(
+    void Function(T event)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) {
+    onData?.call(_event);
+    return Stream<T>.empty().listen(null, onDone: onDone);
+  }
 }
 
 void main() {
@@ -669,6 +697,25 @@ void main() {
         expect(location(tester), equals('/pokemon/3'));
         expect(focusIsIn(detail()), isTrue);
       });
+
+      // Its controls come before the name, and on both sides of it.
+      for (final (layout, size) in [
+        ('next to the list, wider than tall', _wide),
+        ('over the list', _phone),
+      ]) {
+        testWidgets('AC-R5 Enter takes the focus to the name of the detail '
+            '$layout, the first thing it reads, though its controls show '
+            'from the start', (tester) async {
+          repository.detailsAtOnce = true;
+          await pumpApp(tester, size: size);
+          await focusRow(tester, 3);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pumpAndSettle();
+
+          expect(focusIsIn(find.byType(Poster)), isTrue);
+        });
+      }
 
       testWidgets('AC-R5 Escape closes the detail and gives the focus back to '
           'its row', (tester) async {
