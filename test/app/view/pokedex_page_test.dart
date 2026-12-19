@@ -570,6 +570,31 @@ void main() {
         await tester.pump();
       }
 
+      testWidgets('AC-R5 next to the list, Tab goes through one pane and '
+          'then the other, never back and forth between them', (tester) async {
+        await pumpApp(tester, size: _wide, location: '/pokemon/3');
+        final panes = <String>[];
+
+        for (var press = 0; press < 30; press++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          panes.add(
+            focusIsIn(detail())
+                ? 'detail'
+                : focusIsIn(find.byType(PokedexView))
+                ? 'list'
+                : 'neither',
+          );
+        }
+        final runs = [
+          for (final (index, pane) in panes.indexed)
+            if (index == 0 || pane != panes[index - 1]) pane,
+        ];
+
+        expect(runs, isNot(contains('neither')));
+        expect(runs.length, lessThanOrEqualTo(2), reason: '$panes');
+      });
+
       testWidgets('AC-R5 the arrows move the focus along the rows', (
         tester,
       ) async {
