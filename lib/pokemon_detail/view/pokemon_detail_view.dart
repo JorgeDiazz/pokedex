@@ -689,12 +689,15 @@ class _StatsHeader extends StatelessWidget {
         ],
       );
     }
-    return Row(
-      children: [
-        Expanded(child: label),
-        const SizedBox(width: AppSpacing.s12),
-        Flexible(child: control),
-      ],
+    // Side by side while both fit. When they do not, as next to the list on
+    // a phone on its side, the switch goes under the heading instead of
+    // breaking its labels (AC-R8).
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.s12,
+      runSpacing: AppSpacing.s12,
+      children: [label, control],
     );
   }
 }
