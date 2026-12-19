@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "url": "assets/FontManifest.e9b101f9.json",
+      "hash": "e9b101f9",
+      "size": 3,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/NOTICES.56dcea03",
+      "hash": "56dcea03",
+      "size": 1513382,
+      "urlHashed": true
+    },
+    {
+      "url": "canvaskit/canvaskit.js",
+      "hash": "1b2c3d4e",
+      "size": 87031,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/skwasm.js",
+      "hash": "2c3d4e5f",
+      "size": 43,
+      "urlHashed": false
+    },
+    {
+      "url": "flutter_bootstrap.js",
+      "hash": "3d4e5f60",
+      "size": 39,
+      "urlHashed": false
+    },
+    {
+      "url": "index.html",
+      "hash": "5f607182",
+      "size": 39,
+      "urlHashed": false
+    },
+    {
+      "url": "main.dart.0037f7c2.mjs",
+      "hash": "0037f7c2",
+      "size": 57,
+      "urlHashed": true
+    },
+    {
+      "url": "main.dart.b011fc5c.js",
+      "hash": "b011fc5c",
+      "size": 3113388,
+      "urlHashed": true
+    }
+  ]
+}
