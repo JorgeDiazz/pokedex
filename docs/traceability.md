@@ -217,6 +217,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
   - [test/app/routes_test.dart](../test/app/routes_test.dart)
+  - [test/app/view/pokedex_page_guidelines_test.dart](../test/app/view/pokedex_page_guidelines_test.dart)
 
 ### AC-D4
 
@@ -476,6 +477,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [packages/app_ui/test/src/widgets/state_block_test.dart](../packages/app_ui/test/src/widgets/state_block_test.dart)
   - [test/app/view/pokedex_page_guidelines_test.dart](../test/app/view/pokedex_page_guidelines_test.dart)
   - [test/app/view/pokedex_page_test.dart](../test/app/view/pokedex_page_test.dart)
+  - [test/helpers/screen_checks_test.dart](../test/helpers/screen_checks_test.dart)
 
 ### AC-R9
 
@@ -698,7 +700,10 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-E4
 
-- **11. Golden de pantallas**: pendiente
+- **11. Golden de pantallas**: con test
+  - [test/app/view/pokedex_page_golden_test.dart](../test/app/view/pokedex_page_golden_test.dart)
+  - [test/pokedex/view/pokedex_view_golden_test.dart](../test/pokedex/view/pokedex_view_golden_test.dart)
+  - [test/pokemon_detail/view/pokemon_detail_view_golden_test.dart](../test/pokemon_detail/view/pokemon_detail_view_golden_test.dart)
 
 ### AC-E5
 
@@ -720,6 +725,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [test/pokemon_detail/view/pokemon_detail_view_preview_test.dart](../test/pokemon_detail/view/pokemon_detail_view_preview_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/pokedex_domain/test/src/preview_pokedex_test.dart](../packages/pokedex_domain/test/src/preview_pokedex_test.dart)
   - [test/app/view/pokedex_page_preview_test.dart](../test/app/view/pokedex_page_preview_test.dart)
 
 ### AC-E8
@@ -763,7 +769,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - **6. Datos**: verificado a mano
 
-- **11. Golden de pantallas**: pendiente
+- **11. Golden de pantallas**: verificado a mano
 
 ### AC-H3
 
