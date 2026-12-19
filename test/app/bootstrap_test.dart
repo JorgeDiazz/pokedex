@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -28,8 +30,10 @@ class _FakePokemonRepository implements PokemonRepository {
   @override
   Stream<PokedexListing> watchPokedex() => const Stream.empty();
 
+  /// The list asks for its first page as soon as it shows: the request
+  /// never ends.
   @override
-  Future<void> ensurePage(int page) => throw UnimplementedError();
+  Future<void> ensurePage(int page) => Completer<void>().future;
 
   @override
   Stream<PokemonDetail?> watchPokemon(int id) => const Stream.empty();

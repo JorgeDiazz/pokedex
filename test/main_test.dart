@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/view/app.dart';
 import 'package:pokedex/app/view/pokedex_page.dart';
 import 'package:pokedex/main.dart' as app;
+import 'package:pokedex/pokedex/view/pokedex_view.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 
 /// The channels of the plugins that the app starts with. Without a device
@@ -63,12 +64,17 @@ void main() {
       await tester.pump();
 
       expect(find.byType(ErrorWidget), findsNothing);
-      expect(find.widgetWithText(AppBar, 'Pokédex'), findsOneWidget);
+      expect(find.byType(PokedexView), findsOneWidget);
       expect(File('${documents.path}/pokedex.sqlite').existsSync(), isTrue);
       expect(
         tester.element(find.byType(PokedexPage)).read<StorageStatus>(),
         equals(StorageStatus.persistent),
       );
+
+      // The list watches the database from the start: taking the app down
+      // ends that watch, and drift ends it on a timer.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
     });
   });
 }

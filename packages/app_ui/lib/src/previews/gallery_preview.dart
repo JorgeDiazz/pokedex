@@ -46,7 +46,10 @@ const Map<String, Map<String, Widget Function()>> gallery = {
     'stat_radar_over_scale': statRadarOverScalePreview,
     'compact_stats': compactStatsPreview,
   },
-  'images': {'image_loader': imageLoaderPreview},
+  'images': {
+    'image_loader': imageLoaderPreview,
+    'sprite_flight': spriteFlightPreview,
+  },
   'states': {
     'failure_state': failureStatePreview,
     'empty_state': emptyStatePreview,

@@ -216,6 +216,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [test/app/routes_test.dart](../test/app/routes_test.dart)
 
 ### AC-D4
 
@@ -224,7 +225,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-D5
 
-- **10. Navegación y dos paneles**: pendiente
+- **10. Navegación y dos paneles**: con test
+  - [test/app/view/pokedex_page_test.dart](../test/app/view/pokedex_page_test.dart)
 
 ### AC-D6
 
@@ -246,6 +248,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - También lo nombran, desde fuera de sus bloques:
   - [packages/app_ui/test/src/widgets/poster_test.dart](../packages/app_ui/test/src/widgets/poster_test.dart)
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
+  - [test/app/view/pokedex_page_test.dart](../test/app/view/pokedex_page_test.dart)
   - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
   - [test/pokemon_detail/cubit/pokemon_detail_state_test.dart](../test/pokemon_detail/cubit/pokemon_detail_state_test.dart)
 
@@ -393,11 +396,13 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-R2
 
-- **10. Navegación y dos paneles**: pendiente
+- **10. Navegación y dos paneles**: con test
+  - [test/app/view/pokedex_page_test.dart](../test/app/view/pokedex_page_test.dart)
 
 ### AC-R3
 
-- **10. Navegación y dos paneles**: pendiente
+- **10. Navegación y dos paneles**: con test
+  - [test/app/view/pokedex_page_test.dart](../test/app/view/pokedex_page_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/app_ui/test/src/widgets/cover_test.dart](../packages/app_ui/test/src/widgets/cover_test.dart)
@@ -405,11 +410,13 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-R4
 
-- **10. Navegación y dos paneles**: pendiente
+- **10. Navegación y dos paneles**: con test
+  - [test/app/view/pokedex_page_test.dart](../test/app/view/pokedex_page_test.dart)
 
 ### AC-R5
 
-- **10. Navegación y dos paneles**: pendiente
+- **10. Navegación y dos paneles**: con test
+  - [test/app/view/pokedex_page_test.dart](../test/app/view/pokedex_page_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/app_ui/test/src/widgets/poster_test.dart](../packages/app_ui/test/src/widgets/poster_test.dart)
@@ -418,7 +425,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-R6
 
-- **10. Navegación y dos paneles**: pendiente
+- **10. Navegación y dos paneles**: con test
+  - [test/app/view/pokedex_page_test.dart](../test/app/view/pokedex_page_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/app_ui/test/src/widgets/entry_row_test.dart](../packages/app_ui/test/src/widgets/entry_row_test.dart)
@@ -428,6 +436,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - **10. Navegación y dos paneles**: con test
   - [test/app/view/app_test.dart](../test/app/view/app_test.dart)
+  - [test/app/view/pokedex_page_test.dart](../test/app/view/pokedex_page_test.dart)
 
 ### AC-R8
 
@@ -465,6 +474,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [packages/app_ui/test/src/widgets/stat_radar_fonts_test.dart](../packages/app_ui/test/src/widgets/stat_radar_fonts_test.dart)
   - [packages/app_ui/test/src/widgets/stat_radar_test.dart](../packages/app_ui/test/src/widgets/stat_radar_test.dart)
   - [packages/app_ui/test/src/widgets/state_block_test.dart](../packages/app_ui/test/src/widgets/state_block_test.dart)
+  - [test/app/view/pokedex_page_guidelines_test.dart](../test/app/view/pokedex_page_guidelines_test.dart)
+  - [test/app/view/pokedex_page_test.dart](../test/app/view/pokedex_page_test.dart)
 
 ### AC-R9
 
@@ -478,6 +489,11 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [packages/app_ui/test/src/widgets/list_footer_test.dart](../packages/app_ui/test/src/widgets/list_footer_test.dart)
   - [packages/app_ui/test/src/widgets/placeholders_test.dart](../packages/app_ui/test/src/widgets/placeholders_test.dart)
   - [packages/app_ui/test/src/widgets/state_block_test.dart](../packages/app_ui/test/src/widgets/state_block_test.dart)
+
+### AC-R10
+
+- **10. Navegación y dos paneles**: con test
+  - [test/app/view/pokedex_page_test.dart](../test/app/view/pokedex_page_test.dart)
 
 ### AC-U1
 
@@ -516,10 +532,12 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-M1
 
-- **10. Navegación y dos paneles**: pendiente
+- **10. Navegación y dos paneles**: con test
+  - [test/app/view/pokedex_page_test.dart](../test/app/view/pokedex_page_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/app_ui/test/src/widgets/poster_test.dart](../packages/app_ui/test/src/widgets/poster_test.dart)
+  - [packages/app_ui/test/src/widgets/sprite_flight_test.dart](../packages/app_ui/test/src/widgets/sprite_flight_test.dart)
 
 ### AC-M2
 
@@ -577,6 +595,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [packages/app_ui/test/src/widgets/state_block_test.dart](../packages/app_ui/test/src/widgets/state_block_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
+  - [test/app/view/pokedex_page_test.dart](../test/app/view/pokedex_page_test.dart)
   - [test/pokedex/view/pokedex_view_test.dart](../test/pokedex/view/pokedex_view_test.dart)
   - [test/pokemon_detail/view/pokemon_detail_view_test.dart](../test/pokemon_detail/view/pokemon_detail_view_test.dart)
 
@@ -699,6 +718,9 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [test/connection/view/connection_banner_preview_test.dart](../test/connection/view/connection_banner_preview_test.dart)
   - [test/pokedex/view/pokedex_view_preview_test.dart](../test/pokedex/view/pokedex_view_preview_test.dart)
   - [test/pokemon_detail/view/pokemon_detail_view_preview_test.dart](../test/pokemon_detail/view/pokemon_detail_view_preview_test.dart)
+
+- También lo nombran, desde fuera de sus bloques:
+  - [test/app/view/pokedex_page_preview_test.dart](../test/app/view/pokedex_page_preview_test.dart)
 
 ### AC-E8
 

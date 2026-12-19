@@ -281,6 +281,16 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 |---|---|---|---|---|
 | 138 | La comprobación del sitio publicado reintenta hasta seis veces, con diez segundos entre una y otra, antes de dar un despliegue por fallido | El primer despliegue con el service worker falló su comprobación: segundos después de publicar, el borde de Hosting todavía respondía el archivo nuevo con el 404 de la versión anterior. Un minuto después lo servía bien, y el siguiente despliegue pasó. Un sitio roto de verdad sigue fallando en todos los intentos | Agente | [0007](decisions/0007-toolchain-and-testing.md), AC-E12 |
 
+## 19 de diciembre de 2026: navegación y dos paneles
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 139 | `/` y `/pokemon/:id` construyen la misma página. Desde 840 px de ancho, lista y detalle van lado a lado; por debajo, el detalle se apila sobre la lista, y el atrás del sistema vuelve a ella | Así la lista conserva su lugar y su selección al cruzar el ancho, al rotar y al volver | Agente | [0006](decisions/0006-navigation-and-layout.md), AC-R2 a AC-R4 |
+| 140 | El sprite vuela de la fila al cartel y de vuelta, y la portada del panel ancho muestra la vista previa del Pokémon bajo el puntero o el foco | El agente había dejado fuera la vista previa porque otra rama tocaba ese archivo, y eso no es una razón: se construyó | Agente, tras la revisión | AC-M1, AC-R3 |
+| 141 | Cada panel tiene su propio grupo de foco, y el detalle lleva el foco a su nombre, o a su primer control cuando muestra un estado | Con dos paneles, Tab saltaba entre la lista y el detalle | Lo encontró el agente revisor | AC-R5 |
+| 142 | Nuevo criterio AC-R10: con dos paneles, el detalle abierto con el puntero se anuncia una vez a los lectores de pantalla, sin mover el foco | El anuncio existía, pero su test citaba un criterio que hablaba de otra cosa. Se escribió el criterio que le corresponde | Agente, tras la revisión | AC-R10 |
+| 143 | La lista es de una sola columna | La decisión 0006 hablaba de una rejilla que agrega columnas, pero ningún criterio la pide y el prototipo aprobado es de una columna. Se corrigió la decisión | Agente | [0006](decisions/0006-navigation-and-layout.md) |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

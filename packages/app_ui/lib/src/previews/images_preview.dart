@@ -33,3 +33,30 @@ Widget imageLoaderPreview() => PreviewFrame(
     ],
   ),
 );
+
+/// The sprite that flies between a row and its poster, under the number
+/// that tags it: at rest, and kept empty while a copy of it lands.
+@ThemedPreview(name: 'Sprite flight', group: 'Images')
+Widget spriteFlightPreview() => PreviewFrame(
+  padding: const EdgeInsets.all(AppSpacing.gutter),
+  builder: (context, palette) => Row(
+    children: [
+      for (final landing in [null, '#0006'])
+        Column(
+          children: [
+            SizedBox.square(
+              dimension: AppMetrics.regular.sprite,
+              child: SpriteLanding(
+                number: landing,
+                child: SpriteFlight(
+                  number: '#0006',
+                  child: PreviewSprite(color: palette[AppType.fire].accent),
+                ),
+              ),
+            ),
+            const Text('#0006'),
+          ],
+        ),
+    ],
+  ),
+);

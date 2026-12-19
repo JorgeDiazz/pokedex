@@ -17,7 +17,9 @@ extension PokedexFormatting on AppLocalizations {
       .join(' ');
 
   /// The digits of the number of the Pokémon [id], four at least: `0025`.
-  String digits(int id) => '$id'.padLeft(4, '0');
+  /// A negative one, which only an address can ask for, shows as it was
+  /// asked: `-1`.
+  String digits(int id) => id < 0 ? '$id' : '$id'.padLeft(4, '0');
 
   /// The number of the Pokémon [id] as it is shown: `#0025` (AC-L2).
   String number(int id) => pokemonNumber(digits(id));

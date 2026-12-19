@@ -22,7 +22,7 @@ void main() {
         ),
       );
 
-      expect(l10n.underConstruction, equals('En construcción'));
+      expect(l10n.loading, equals('Cargando…'));
     });
   });
 }

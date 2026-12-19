@@ -7,6 +7,7 @@ import 'package:app_ui/src/tokens/app_typography.dart';
 import 'package:app_ui/src/widgets/app_icon.dart';
 import 'package:app_ui/src/widgets/fit_text.dart';
 import 'package:app_ui/src/widgets/pressable.dart';
+import 'package:app_ui/src/widgets/sprite_flight.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A row of the list: the sprite first, then the number over the name.
@@ -172,7 +173,7 @@ class _EntryRowState extends State<EntryRow> {
                   child: AnimatedScale(
                     scale: hovered && !motion.reduced ? _hoveredSprite : 1,
                     duration: hovered ? motion.fast : motion.quick,
-                    child: sprite,
+                    child: SpriteFlight(number: widget.number, child: sprite),
                   ),
                 ),
               ),

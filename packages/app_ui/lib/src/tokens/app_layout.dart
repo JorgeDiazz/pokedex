@@ -32,4 +32,8 @@ abstract final class AppLayout {
 
   /// How fast the giant number moves against the scroll of the detail.
   static const double parallax = 0.5;
+
+  /// The share of the width that the list takes next to a detail, between
+  /// `AppSizes.listPaneMin` and `AppSizes.listPaneMax`.
+  static const double listShare = 0.3;
 }

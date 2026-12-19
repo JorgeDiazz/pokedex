@@ -77,6 +77,7 @@ Datos de referencia verificados contra la API el 17 de diciembre de 2026: 1.351 
 | AC-R7 | El título de la pestaña del navegador refleja la pantalla: "Pokédex" o el nombre del Pokémon | P-5 | Importante |
 | AC-R8 | Los elementos pulsables miden al menos 48 por 48 px en todos los tamaños y orientaciones, y se ven de ese tamaño: no hay botones pequeños con un área invisible alrededor. Ningún texto baja de 12 px, ni de 11 en el modo compacto horizontal. Cada ítem expone nombre y número a los lectores de pantalla, el contraste del texto cumple el nivel AA y la interfaz no se desborda con el texto del sistema al 200 %: a partir de 150 % el número pasa encima del nombre y, si el nombre no cabe, se usa un solo panel | E-1 | Importante |
 | AC-R9 | Los estados de error, vacío y sin conexión, y el regreso de la conexión, se anuncian a los lectores de pantalla | E-1 | Importante |
+| AC-R10 | Con dos paneles, el detalle que se abre con el puntero se anuncia una sola vez a los lectores de pantalla, con su nombre y su número, sin interrumpir lo que estén leyendo: el foco se queda en el listado | E-1 | Importante |
 
 ## Apariencia
 
