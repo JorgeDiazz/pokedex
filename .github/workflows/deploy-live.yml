@@ -38,6 +38,9 @@ jobs:
       # content hash does (0004). --wasm adds the WebAssembly build; browsers
       # that cannot run it fall back to the JavaScript one.
       - run: flutter build web --release --wasm --no-web-resources-cdn --web-content-hash
+      # The service worker of the app, written from the manifest of the build:
+      # the app opens offline (0004).
+      - run: dart run tool/service_worker.dart build/web
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web

@@ -31,6 +31,8 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       # The same build as the live site: see deploy-live.yml.
       - run: flutter build web --release --wasm --no-web-resources-cdn --web-content-hash
+      # And the same service worker.
+      - run: dart run tool/service_worker.dart build/web
       - name: Put the number of the pull request next to the build
         env:
           NUMBER: ${{ github.event.pull_request.number }}
