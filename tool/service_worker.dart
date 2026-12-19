@@ -37,16 +37,17 @@ final onDemandFiles = [
 const workerFile = 'service_worker.js';
 
 /// The service worker of the build whose precache manifest is [manifest],
-/// written from [template].
+/// written from [template], for the site that [hosting] configures.
 ///
-/// Its cache is named after a hash of the files of the build and of the
-/// template, so that another build, or another worker, never reads the files
-/// of this one.
+/// Its cache is named after a hash of the files of the build, of the template
+/// and of [hosting], so that another build, another worker or other headers
+/// never read the files of this one: the cache keeps every file with the
+/// headers it arrived with.
 ///
 /// Throws a [FormatException] when [manifest] is not a manifest of version 1
 /// with an `index.html`, and an [ArgumentError] when [template] does not
 /// have the [buildLine].
-String serviceWorkerFor(String manifest, String template) {
+String serviceWorkerFor(String manifest, String template, String hosting) {
   final entries = switch (jsonDecode(manifest)) {
     {'version': 1, 'entries': final List<Object?> entries} => [
       for (final entry in entries)
@@ -73,6 +74,7 @@ String serviceWorkerFor(String manifest, String template) {
   final fingerprint = [
     for (final entry in entries) '${entry.url} ${entry.hash}',
     template,
+    hosting,
   ].join('\n');
   final build = {
     'version': sha256
@@ -95,12 +97,13 @@ String serviceWorkerFor(String manifest, String template) {
 }
 
 /// Writes `service_worker.js` into the build at the first argument, by
-/// default `build/web`.
+/// default `build/web`, for the hosting of `firebase.json`.
 void main(List<String> arguments) {
   final build = arguments.isEmpty ? 'build/web' : arguments.single;
   final manifest = File('$build/precache_manifest.json').readAsStringSync();
   final template = File('tool/service_worker.js').readAsStringSync();
+  final hosting = File('firebase.json').readAsStringSync();
   File('$build/service_worker.js')
-      .writeAsStringSync(serviceWorkerFor(manifest, template));
+      .writeAsStringSync(serviceWorkerFor(manifest, template, hosting));
   stdout.writeln('Wrote $build/service_worker.js.');
 }

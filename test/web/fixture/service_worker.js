@@ -20,7 +20,7 @@
 // a page asks for it: above all the engine and the compiled app, of which
 // each browser loads one variant.
 const BUILD = {
-  "version": "4d7434a9f7a35f95",
+  "version": "211cf08fb59a2604",
   "precache": [
     "assets/FontManifest.e9b101f9.json",
     "flutter_bootstrap.js",
