@@ -107,9 +107,15 @@ class _FakePokemonRepository implements PokemonRepository {
   /// detail shows loaded, with all its controls, from its first frame.
   bool detailsAtOnce = false;
 
+  /// While set, no detail is saved and asking for one fails with it.
+  PokedexFailure? detailFailure;
+
   @override
-  Stream<PokemonDetail?> watchPokemon(int id) =>
-      detailsAtOnce ? _AtOnce(_detailOf(id)) : _whenLetThrough(id);
+  Stream<PokemonDetail?> watchPokemon(int id) => detailFailure != null
+      ? const Stream.empty()
+      : detailsAtOnce
+      ? _AtOnce(_detailOf(id))
+      : _whenLetThrough(id);
 
   Stream<PokemonDetail?> _whenLetThrough(int id) async* {
     await detailGate?.future;
@@ -136,10 +142,10 @@ class _FakePokemonRepository implements PokemonRepository {
   );
 
   @override
-  Future<void> ensurePokemon(
-    int id, {
-    CancellationSignal? cancellation,
-  }) async => await detailGate?.future;
+  Future<void> ensurePokemon(int id, {CancellationSignal? cancellation}) async {
+    await detailGate?.future;
+    if (detailFailure case final failure?) throw failure;
+  }
 
   /// The bytes of every image served, by its address, in the order of the
   /// requests: each request gets bytes of its own.
@@ -718,6 +724,31 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(focusIsIn(find.byType(Poster)), isTrue);
+        });
+      }
+
+      for (final (layout, size, first) in [
+        (
+          'next to the list',
+          _wide,
+          find.byWidgetPredicate(
+            (widget) => widget is AppButton && widget.label == _l10n.retry,
+          ),
+        ),
+        ('over the list', _phone, backButton()),
+      ]) {
+        testWidgets('AC-R5 Enter takes the focus to the first control of a '
+            'detail $layout that shows a state instead of its poster', (
+          tester,
+        ) async {
+          repository.detailFailure = const NoConnection();
+          await pumpApp(tester, size: size);
+          await focusRow(tester, 3);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pumpAndSettle();
+
+          expect(focusIsIn(first), isTrue);
         });
       }
 
