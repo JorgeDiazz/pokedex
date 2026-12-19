@@ -1,0 +1,47 @@
+name: End to end
+
+# The end-to-end flow on Chrome, against the fake API of integration_test/
+# (AC-E10). It runs for the pull requests that can change the app; the
+# rest are checked by ci.yml. The flow on iOS and Android runs on the
+# machine of whoever changes the app (decision 0007).
+on:
+  pull_request:
+    paths:
+      # The app, with what it is built from.
+      - lib/**
+      - packages/*/lib/**
+      - packages/*/pubspec.yaml
+      - packages/app_ui/assets/**
+      - web/**
+      # The flow and what decides how it runs.
+      - integration_test/**
+      - test_driver/**
+      - .fvmrc
+      - pubspec.yaml
+      - pubspec.lock
+      - tool/check.sh
+      - .github/workflows/e2e.yml
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  chrome:
+    name: tool/check.sh --e2e
+    # The runner brings Chrome and the chromedriver of its version.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          # Flutter 3.50.3, pinned for the project in .fvmrc (G-P2).
+          flutter-version-file: .fvmrc
+          cache: true
+      - run: tool/check.sh --e2e
