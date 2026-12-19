@@ -54,10 +54,17 @@ class PokedexDatabase extends _$PokedexDatabase {
       } else {
         await stepByStep(
           from1To2: (migrator, schema) async {
-            await migrator.addColumn(
-              schema.pokemonDetails,
-              schema.pokemonDetails.hiddenAbilities,
-            );
+            // Safe to run twice: a database that already got the column by
+            // any path keeps it.
+            final columns = await customSelect(
+              "SELECT name FROM pragma_table_info('pokemon_details')",
+            ).map((column) => column.read<String>('name')).get();
+            if (!columns.contains('hidden_abilities')) {
+              await migrator.addColumn(
+                schema.pokemonDetails,
+                schema.pokemonDetails.hiddenAbilities,
+              );
+            }
             // The version 1 did not keep which abilities are hidden: a
             // stale detail shows at once and is asked again (AC-O6).
             await customStatement('UPDATE pokemon_details SET saved_at = 0');
