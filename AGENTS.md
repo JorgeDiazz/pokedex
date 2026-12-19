@@ -38,12 +38,15 @@ tool/check.sh --quick                     # solo formato y análisis, tres segun
 tool/check.sh --goldens                   # solo los golden tests, que necesitan macOS
 tool/check.sh --update-goldens            # vuelve a escribir las imágenes golden, en macOS
 tool/check.sh --no-goldens                # todo menos los golden, como CI en Linux
+tool/check.sh --e2e                       # el flujo de punta a punta en Chrome, con chromedriver
+tool/mutation.sh                          # mutation testing, antes de etiquetar una versión
 tool/format.sh                            # formatea el repositorio
 dart run build_runner build --workspace   # regenera modelos, base de datos y rutas
 flutter gen-l10n                          # regenera las traducciones
 dart run tool/traceability.dart           # regenera docs/traceability.md
 flutter run                               # Android o iOS
 flutter run -d chrome                     # Web
+flutter drive --driver test_driver/integration_test.dart --target integration_test/app_test.dart -d <id>  # el flujo en iOS o Android
 ```
 
 Hace falta Flutter 3.50.3, fijado en `.fvmrc`, `jq`, que usan los hooks y sus tests, Chrome, donde corren los tests del código que solo compila para Web (`CHROME_EXECUTABLE` si no está en su sitio de siempre), y Node.js, que comprueba la sintaxis del JavaScript de Web. Con FVM, `fvm exec tool/check.sh`. Para un test suelto mientras trabajas, usa `run_tests` del servidor MCP de Dart (`.mcp.json`). Antes de subir la rama, `tool/check.sh` completo: solo la punta tiene que pasarlo entero.
