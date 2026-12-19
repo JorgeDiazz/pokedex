@@ -213,10 +213,12 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
       source: state.entry?.spriteUrl ?? detail?.spriteUrl,
       load: _repository.loadImage,
       retryToken: _reconnections,
+      retryOn: (error) => error is NoConnection,
       builder: (context, sprite) => ImageLoader(
         source: detail?.artworkUrl,
         load: _repository.loadImage,
         retryToken: _reconnections,
+        retryOn: (error) => error is NoConnection,
         builder: (context, artwork) => Poster(
           key: _poster,
           number: l10n.number(state.id),
@@ -464,6 +466,7 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
           source: sprite,
           load: _repository.loadImage,
           retryToken: _reconnections,
+          retryOn: (error) => error is NoConnection,
           builder: (context, image) => switch (image.bytes) {
             final bytes? => Silhouette(
               child: Image.memory(

@@ -536,6 +536,7 @@ class _EntryState extends State<_Entry> {
           source: widget.entry.spriteUrl,
           load: widget.loadImage,
           retryToken: widget.reconnections,
+          retryOn: (error) => error is NoConnection,
           builder: (context, image) => _Sprite(image),
         ),
       ),

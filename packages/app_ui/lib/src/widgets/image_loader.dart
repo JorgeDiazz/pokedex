@@ -22,8 +22,10 @@ typedef LoadedImage = ({Uint8List? bytes, bool failed, bool late});
 /// a source that is no longer shown brings.
 ///
 /// A load that failed is tried again when [retryToken] changes, which is
-/// how a screen says that the connection came back (AC-O10). A load that
-/// arrived is never repeated.
+/// how a screen says that the connection came back, but only when
+/// [retryOn] says that its failure may go away with it (AC-O10): an image
+/// that does not exist does not start to. A load that arrived is never
+/// repeated.
 ///
 /// A load that fails with an [Exception] is an expected failure. One that
 /// fails with anything else is a bug: it also goes to the error report
@@ -35,6 +37,7 @@ class ImageLoader extends StatefulWidget {
     required this.load,
     required this.builder,
     this.retryToken,
+    this.retryOn,
     super.key,
   });
 
@@ -48,8 +51,12 @@ class ImageLoader extends StatefulWidget {
   /// Builds with what there is of the image.
   final Widget Function(BuildContext context, LoadedImage image) builder;
 
-  /// A value that changes when a failed load is worth another try.
+  /// A value that changes when a failed load may be worth another try.
   final Object? retryToken;
+
+  /// Whether a load that failed with this error is tried again when
+  /// [retryToken] changes. Without it, none is.
+  final bool Function(Object error)? retryOn;
 
   @override
   State<ImageLoader> createState() => _ImageLoaderState();
@@ -59,6 +66,9 @@ class _ImageLoaderState extends State<ImageLoader> {
   static const LoadedImage _nothing = (bytes: null, failed: false, late: false);
 
   LoadedImage _image = _nothing;
+
+  /// Why the last load failed, or `null` while it did not.
+  Object? _error;
 
   /// Counts the loads, so that a load that is no longer the last one is
   /// ignored when it ends.
@@ -75,16 +85,20 @@ class _ImageLoaderState extends State<ImageLoader> {
   @override
   void didUpdateWidget(ImageLoader oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final error = _error;
     if (widget.source != oldWidget.source) {
       _image = _nothing;
       _start();
-    } else if (widget.retryToken != oldWidget.retryToken && _image.failed) {
+    } else if (widget.retryToken != oldWidget.retryToken &&
+        error != null &&
+        (widget.retryOn?.call(error) ?? false)) {
       _start();
     }
   }
 
   void _start() {
     final load = ++_load;
+    _error = null;
     _hold?.cancel();
     _held = false;
     final source = widget.source;
@@ -94,7 +108,8 @@ class _ImageLoaderState extends State<ImageLoader> {
       widget
           .load(source)
           .then(
-            (bytes) => _end(load, (bytes: bytes, failed: false, late: _held)),
+            (bytes) =>
+                _end(load, (bytes: bytes, failed: false, late: _held), null),
             onError: (Object error, StackTrace stackTrace) {
               if (error is! Exception) {
                 FlutterError.reportError(
@@ -106,15 +121,16 @@ class _ImageLoaderState extends State<ImageLoader> {
                   ),
                 );
               }
-              _end(load, (bytes: null, failed: true, late: _held));
+              _end(load, (bytes: null, failed: true, late: _held), error);
             },
           ),
     );
   }
 
-  void _end(int load, LoadedImage image) {
+  void _end(int load, LoadedImage image, Object? error) {
     if (!mounted || load != _load) return;
     _hold?.cancel();
+    _error = error;
     setState(() => _image = image);
   }
 
