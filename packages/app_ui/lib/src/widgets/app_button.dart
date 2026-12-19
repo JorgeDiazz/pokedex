@@ -102,8 +102,11 @@ class AppButton extends StatelessWidget {
   }
 }
 
-/// A button that is only an icon, on a square of 48.
+/// A button that is only an icon, on a circle of 48 that is always seen.
 ///
+/// The circle is a neutral surface with a hairline around it, made from the
+/// color of the icon, so it shows on the paper and on the field of a type in
+/// both themes (AC-R8). It deepens under the pointer and while pressed.
 /// While [busy] the icon turns, unless the system asked for less motion.
 class AppIconButton extends StatelessWidget {
   /// Creates a button that shows [icon] and calls [onPressed].
@@ -139,22 +142,31 @@ class AppIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final motion = AppMotion.of(context);
-    final glyph = AppIcon(icon, color: color ?? colors.ink);
+    final ink = color ?? colors.ink;
+    final glyph = AppIcon(icon, color: ink);
     return Pressable(
       onPressed: onPressed,
       semanticLabel: semanticLabel,
       focusNode: focusNode,
       ringColor: color,
+      circular: true,
       builder: (context, states) => AnimatedContainer(
         duration: motion.fast,
         width: AppSizes.touchTarget,
         height: AppSizes.touchTarget,
         alignment: Alignment.center,
-        color:
-            states.contains(WidgetState.hovered) ||
-                states.contains(WidgetState.pressed)
-            ? colors.paperDim.withValues(alpha: color == null ? 1 : 0.2)
-            : colors.paperDim.withValues(alpha: 0),
+        decoration: ShapeDecoration(
+          color: ink.withValues(
+            alpha:
+                states.contains(WidgetState.hovered) ||
+                    states.contains(WidgetState.pressed)
+                ? AppOpacity.surfaceActive
+                : AppOpacity.surface,
+          ),
+          shape: CircleBorder(
+            side: BorderSide(color: ink.withValues(alpha: AppOpacity.rule)),
+          ),
+        ),
         child: busy && !motion.reduced ? _Turning(child: glyph) : glyph,
       ),
     );

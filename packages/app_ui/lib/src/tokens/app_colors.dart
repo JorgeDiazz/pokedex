@@ -97,6 +97,23 @@ class AppColors extends ThemeExtension<AppColors> {
   }
 }
 
+/// The neutral steps of the design as opacities of a color, for a surface
+/// that has to work on any ground: on the paper, on the field of a type and
+/// in both themes.
+///
+/// Over the paper, with the ink, they give about [AppColors.paperDim],
+/// [AppColors.paperDeep] and [AppColors.rule].
+abstract final class AppOpacity {
+  /// One step from the ground: a surface at rest.
+  static const double surface = 0.06;
+
+  /// Two steps from the ground: a surface under the pointer or pressed.
+  static const double surfaceActive = 0.12;
+
+  /// A hairline around a surface.
+  static const double rule = 0.2;
+}
+
 /// The contrast ratio between [a] and [b], from 1 to 21, as WCAG 2 defines
 /// it.
 ///

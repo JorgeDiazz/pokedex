@@ -4,12 +4,9 @@ import 'package:flutter/widgets.dart';
 /// The sizes that do not change with the density: touch, lines, focus and
 /// the largest images.
 abstract final class AppSizes {
-  /// The least width and height of anything that can be pressed (AC-R8,
-  /// G-U10).
-  ///
-  /// The buttons, the options of a switch and the rows are also drawn at
-  /// least this size. The icon button and the info button are not: they
-  /// draw a glyph on a touch area that stays transparent.
+  /// The least width and height of anything that can be pressed, which is
+  /// also the least size it is seen at (AC-R8, G-U10): the icon button and
+  /// the info button draw a circle of this size.
   static const double touchTarget = 48;
 
   /// The box of an icon.

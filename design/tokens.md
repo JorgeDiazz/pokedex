@@ -19,6 +19,8 @@ Las superficies y el texto son neutros. El único color es el del tipo (AC-U4).
 
 El texto principal sobre el fondo tiene un contraste de 16,3 a 1 en claro y de 15,0 a 1 en oscuro. El secundario, de 7,3 y 8,4; sobre `paperDeep`, que es el peor caso, de 5,9 y 6,4.
 
+`AppOpacity` da los mismos pasos neutros como opacidades de un color, para una superficie que tiene que verse sobre el papel, sobre el campo de un tipo y en los dos temas: `surface` (6 %), `surfaceActive` (12 %) y `rule` (20 %). Con la tinta sobre el papel equivalen a `paperDim`, `paperDeep` y `rule`. El botón de ícono y el de información las usan con el color de su signo: un círculo de 48 con ese fondo y un filete de 1 px, que se oscurece bajo el puntero y al pulsarlo; el de información se llena de tinta mientras su explicación está abierta. El anillo de foco de un control redondo es un círculo.
+
 ### Tipos: `AppTypePalette`
 
 Cada tipo tiene cuatro valores por tema: `accent`, `onAccent`, `field` y `onField`. El acento es el mismo en los dos temas y lleva tinta `#141A15` encima. El campo del afiche es el acento en claro y el color profundo en oscuro, con texto `#E1E6E2`. El contraste de cada par está medido y un test lo exige: nunca baja de 4,5 a 1.
@@ -90,8 +92,8 @@ El texto del sistema hasta el 200 % no desborda nada: un nombre que no cabe se e
 | `AppSpacing.gutter` | 20 px: el margen lateral de una pantalla. 16 en compacto |
 | `AppSpacing.block` | 30 px entre los bloques de un detalle. 6 en compacto |
 | `AppSpacing.rowNumber`, `keyCap`, `tipSide`, `tipTop` | 3, 7, 15 y 13 px, fuera de la escala, como los da el prototipo: alrededor del número de una fila, a los lados de una tecla y alrededor de la explicación del radar |
-| `AppRadius.none` | 0: todo es de esquinas rectas. Solo la marca del botón de información es redonda |
-| `AppSizes.touchTarget` | 48 px: lo que mide todo lo que se pulsa (AC-R8, G-U10). Los botones, las opciones de un interruptor y las filas también se dibujan de ese tamaño. El botón de ícono y el de información no: dibujan un ícono de 24 px y una marca redonda de 26 sobre un área que queda transparente. Si deben mostrar una superficie de 48 está por decidirse |
+| `AppRadius.none` | 0: todo es de esquinas rectas. Solo el botón de ícono y el de información son redondos |
+| `AppSizes.touchTarget` | 48 px: lo que mide y como se ve, como mínimo, todo lo que se pulsa (AC-R8, G-U10). El botón de ícono y el de información son un círculo de 48 con su signo en el centro, del tamaño de siempre |
 | `AppSizes.hairline`, `outline`, `stroke`, `rule` | 1, 1,5, 2 y 4 px: línea entre filas, contorno de un control, trazo de un ícono y regla gruesa |
 | `AppSizes.focusRing`, `focusGap` | Anillo de foco de 3 px, a 2 px del control. Solo aparece con el teclado, y al instante |
 | `AppSizes.bar` | 56 px: la barra de un detalle |

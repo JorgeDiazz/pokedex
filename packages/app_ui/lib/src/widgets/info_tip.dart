@@ -15,6 +15,10 @@ typedef InfoTipRow = ({String value, String label});
 
 /// An info button that opens a short explanation next to itself.
 ///
+/// The button is a circle of 48 that is always seen: a neutral surface with
+/// a hairline around it and its sign in the middle. It fills with ink while
+/// the pointer is over it or the explanation is open (AC-R8).
+///
 /// The explanation opens over the button, so it never covers what it
 /// explains, and under it only when there is no room above. It closes on a
 /// second press, on a press anywhere else and with Escape wherever the focus
@@ -57,8 +61,6 @@ class InfoTip extends StatefulWidget {
 }
 
 class _InfoTipState extends State<InfoTip> {
-  static const _mark = 26.0;
-
   final _portal = OverlayPortalController();
   final _focusNode = FocusNode(debugLabel: 'InfoTip');
 
@@ -142,35 +144,36 @@ class _InfoTipState extends State<InfoTip> {
           expanded: _open,
           focusNode: _focusNode,
           ringInside: true,
+          circular: true,
           builder: (context, states) {
             final filled = _open || states.contains(WidgetState.hovered);
-            return SizedBox.square(
-              dimension: AppSizes.touchTarget,
-              child: Center(
-                child: AnimatedContainer(
-                  duration: motion.fast,
-                  width: _mark,
-                  height: _mark,
-                  alignment: Alignment.center,
-                  decoration: ShapeDecoration(
+            return AnimatedContainer(
+              duration: motion.fast,
+              width: AppSizes.touchTarget,
+              height: AppSizes.touchTarget,
+              alignment: Alignment.center,
+              decoration: ShapeDecoration(
+                color: filled
+                    ? colors.ink
+                    : colors.ink.withValues(
+                        alpha: states.contains(WidgetState.pressed)
+                            ? AppOpacity.surfaceActive
+                            : AppOpacity.surface,
+                      ),
+                shape: CircleBorder(
+                  side: BorderSide(
                     color: filled
                         ? colors.ink
-                        : colors.ink.withValues(alpha: 0),
-                    shape: CircleBorder(
-                      side: BorderSide(
-                        color: colors.ink,
-                        width: AppSizes.outline,
-                      ),
-                    ),
+                        : colors.ink.withValues(alpha: AppOpacity.rule),
                   ),
-                  child: Text(
-                    widget.glyph,
-                    textScaler: TextScaler.noScaling,
-                    style: text.segment.copyWith(
-                      letterSpacing: 0,
-                      color: filled ? colors.paper : colors.ink,
-                    ),
-                  ),
+                ),
+              ),
+              child: Text(
+                widget.glyph,
+                textScaler: TextScaler.noScaling,
+                style: text.segment.copyWith(
+                  letterSpacing: 0,
+                  color: filled ? colors.paper : colors.ink,
                 ),
               ),
             );

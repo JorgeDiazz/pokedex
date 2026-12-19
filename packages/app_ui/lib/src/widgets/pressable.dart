@@ -13,13 +13,12 @@ typedef PressableBuilder = Widget Function(
 /// The base of every control of the design: something that can be pressed
 /// with a finger, a pointer or the keyboard.
 ///
-/// Its touch area is never smaller than 48 by 48 (AC-R8, G-U10). What it
-/// draws in that area is up to [builder]: the buttons, the options of a
-/// switch and the rows fill or outline the whole area, but `AppIconButton`
-/// draws an icon of 24 and `InfoTip` a round mark of 26 on an area that
-/// stays transparent. Whether those two must show a surface of 48 is still
-/// to be decided. It shows the focus ring only for the keyboard, at once,
-/// and it tells screen readers that it is a button.
+/// Its touch area is never smaller than 48 by 48, and every control of the
+/// package draws a surface over all of it: a fill or an outline, so there
+/// is no small drawing with an invisible area around it (AC-R8, G-U10).
+/// It shows the focus ring only for the keyboard, at once, around the box
+/// or, for a [circular] control, around the circle, and it tells screen
+/// readers that it is a button.
 class Pressable extends StatefulWidget {
   /// Creates a control that calls [onPressed] and looks like what
   /// [builder] returns.
@@ -32,6 +31,7 @@ class Pressable extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.ringInside = false,
+    this.circular = false,
     this.ringColor,
     this.onHighlightChanged,
     super.key,
@@ -64,6 +64,9 @@ class Pressable extends StatefulWidget {
   /// Whether the focus ring is drawn inside the box instead of around it.
   /// For a control that touches its neighbors, like a row.
   final bool ringInside;
+
+  /// Whether the control is round, so that its focus ring is a circle.
+  final bool circular;
 
   /// The color of the focus ring. Defaults to the ink of the theme.
   final Color? ringColor;
@@ -145,6 +148,7 @@ class _PressableState extends State<Pressable> {
                 ? _FocusRingPainter(
                     widget.ringColor ?? AppColors.of(context).ink,
                     inside: widget.ringInside,
+                    circular: widget.circular,
                   )
                 : null,
             child: ConstrainedBox(
@@ -165,27 +169,33 @@ class _PressableState extends State<Pressable> {
 }
 
 class _FocusRingPainter extends CustomPainter {
-  const new(this._color, {required this.inside});
+  const new(this._color, {required this.inside, required this.circular});
 
   final Color _color;
   final bool inside;
+  final bool circular;
 
   @override
   void paint(Canvas canvas, Size size) {
     const half = AppSizes.focusRing / 2;
     final gap = inside ? -half : AppSizes.focusGap + half;
-    canvas.drawRect(
-      (Offset.zero & size).inflate(gap),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = AppSizes.focusRing
-        ..color = _color,
-    );
+    final ring = (Offset.zero & size).inflate(gap);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = AppSizes.focusRing
+      ..color = _color;
+    if (circular) {
+      canvas.drawCircle(ring.center, ring.shortestSide / 2, paint);
+    } else {
+      canvas.drawRect(ring, paint);
+    }
   }
 
   @override
   bool shouldRepaint(_FocusRingPainter oldDelegate) =>
-      oldDelegate._color != _color || oldDelegate.inside != inside;
+      oldDelegate._color != _color ||
+      oldDelegate.inside != inside ||
+      oldDelegate.circular != circular;
 }
 
 /// Shrinks its child a little while [pressed] and lets it come back on a
