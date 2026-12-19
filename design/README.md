@@ -43,3 +43,9 @@ Cada diferencia tiene su razón en un criterio, en una regla o en una decisión 
 | El botón de información es una marca redonda de 26 px con contorno de tinta sobre un área táctil invisible de 48, y el botón de ícono es solo el ícono | Los dos son un círculo de 48 px que se ve: un fondo neutro con un filete fino, y el signo en el centro, del mismo tamaño | Decisión de Jorge sobre AC-R8: lo que se pulsa se ve de 48 por 48, sin un área invisible alrededor |
 | El triángulo de "supera 150" es un carácter | Es un dibujo, como el vértice que marca | No depende de que la fuente lo tenga |
 | Entre barras hay 60 ms | Hay 40 ms | Es el valor de la [decisión 0010](../docs/decisions/0010-motion.md) |
+| Un sprite que llega crece y aparece | Solo crece | Ninguna fila anima su opacidad (G-U6) |
+| Actualizar vacía la lista y muestra el esqueleto | La lista se queda mientras la regla barre, y vuelve al inicio cuando llega la primera página. Si falla, una nota bajo el título dice por qué | Lo guardado sigue a la vista mientras se actualiza (AC-L14) |
+| No hay gesto de deslizar para actualizar | En móvil lo hay, sin indicador redondo: la regla bajo el título barre, como con el botón | Lo pide AC-L14. Un indicador redondo no pertenece al diseño |
+| Una habilidad oculta lleva la etiqueta "oculta" | No la lleva | El dominio no guarda si una habilidad es oculta |
+| Con el puntero, el arte y el número gigante se desplazan un poco | No se mueven con el puntero; el número sí acompaña al desplazamiento | Pide un parámetro del afiche que no existe todavía |
+| En horizontal compacto, el total del radar va en la esquina | Va bajo el radar, como en las demás vistas | El componente del total es uno solo |
