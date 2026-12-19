@@ -81,14 +81,16 @@ void main() {
 
     tearDown(() => sandbox.deleteSync(recursive: true));
 
-    /// Runs the script with [option] on a machine whose system is [on].
+    /// Runs the script with [option] and its [arguments] on a machine whose
+    /// system is [on].
     ProcessResult check({
       String? option,
+      List<String> arguments = const [],
       String on = 'Darwin',
       String? chrome,
     }) => Process.runSync(
       '${sandbox.path}/tool/check.sh',
-      [?option],
+      [?option, ...arguments],
       environment: {
         'PATH': '${sandbox.path}/bin:/usr/bin:/bin',
         'SANDBOX': sandbox.path,
@@ -550,6 +552,47 @@ void main() {
 
         expect(result.exitCode, isNot(0));
         expect(result.stderr, contains('end-to-end flow'));
+      });
+
+      test('AC-E10 runs the flow on the device that it is given, without '
+          'chromedriver', () {
+        const drive =
+            '/ flutter drive --driver test_driver/integration_test.dart '
+            '--target integration_test/app_test.dart -d emulator-5554 '
+            '--profile';
+
+        final result = check(
+          option: '--e2e',
+          arguments: ['emulator-5554', '--profile'],
+          on: 'Linux',
+        );
+
+        expectPassed(result);
+        expect(
+          calls(),
+          equals(['/ flutter pub get --enforce-lockfile', drive]),
+        );
+      });
+
+      test('AC-E10 fails when the flow fails on a device', () {
+        write('drive_exit', '1');
+
+        final result = check(option: '--e2e', arguments: ['emulator-5554']);
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('end-to-end flow on emulator-5554'));
+      });
+
+      test('AC-E10 refuses an option of the flow on a device that it does '
+          'not know', () {
+        final result = check(
+          option: '--e2e',
+          arguments: ['emulator-5554', '--release'],
+        );
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('--release'));
+        expect(calls(), isEmpty);
       });
 
       test('AC-E10 says what is missing without chromedriver', () {
