@@ -67,7 +67,7 @@ class PokemonTypeSlot {
 @JsonSerializable()
 class PokemonAbilitySlot {
   /// Creates an ability slot.
-  const new({required this.ability});
+  const new({required this.ability, required this.isHidden});
 
   /// Reads an ability slot from the JSON of PokéAPI.
   factory fromJson(Map<String, dynamic> json) =>
@@ -75,6 +75,9 @@ class PokemonAbilitySlot {
 
   /// The ability, by its name.
   final NamedResource ability;
+
+  /// Whether it is the hidden ability of the Pokémon.
+  final bool isHidden;
 }
 
 /// One base stat of a Pokémon.

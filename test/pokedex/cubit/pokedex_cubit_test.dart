@@ -87,7 +87,7 @@ List<PokedexEntry> _entries(int count) => [
       id: id,
       name: 'pokemon-$id',
       spriteUrl: Uri.parse('https://sprites.test/pokemon/$id.png'),
-      primaryType: null,
+      types: const [],
     ),
 ];
 

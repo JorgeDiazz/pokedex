@@ -25,7 +25,7 @@ Datos de referencia verificados contra la API el 17 de diciembre de 2026: 1.351 
 | AC-L12 | Si la primera página no llena el alto de la pantalla, se siguen pidiendo páginas hasta llenarlo o hasta el fin de la lista | B-5.1 | Importante |
 | AC-L13 | Si una imagen no existe o falla, el ítem muestra una imagen de relleno y el resto del ítem sigue funcionando | E-4 | Importante |
 | AC-L14 | **Actualizar.** El botón de actualizar, presente en todas las plataformas, y el gesto de deslizar hacia abajo en móvil vuelven a pedir la primera página y marcan como vencidas las demás páginas guardadas. El listado vuelve al inicio con una página a la vista; las demás se revalidan al llegar a ellas | P-4 | Importante |
-| AC-L15 | Las filas cuyo detalle ya está guardado se marcan con el color de su tipo y con una señal que no depende del color, y el encabezado dice cuántos se han abierto. La marca sale de la base local, sin ninguna petición (AC-L4) | E-1, B-3 | Importante |
+| AC-L15 | Las filas cuyo detalle ya está guardado se marcan con el color de sus tipos y con una señal que no depende del color, y el encabezado dice cuántos se han abierto. Si el Pokémon tiene dos tipos, el lomo y el número de su fila llevan los colores de los dos, en el orden de PokéAPI. La marca sale de la base local, sin ninguna petición (AC-L4) | E-1, B-3 | Importante |
 
 ## Detalle
 
@@ -38,6 +38,7 @@ Datos de referencia verificados contra la API el 17 de diciembre de 2026: 1.351 
 | AC-D5 | En el navegador, atrás y adelante recorren los Pokémon visitados. En Android, atrás desde un detalle vuelve al listado; con dos paneles, quita la selección | P-5 | Importante |
 | AC-D6 | Las seis estadísticas se muestran en barras, con cada valor escrito y con su total. Un interruptor las cambia a un radar de seis ejes. Un botón de información explica la escala del radar y, mientras está abierto, la marca sobre sus líneas; se cierra al tocar fuera o con Esc | E-1 | Importante |
 | AC-D7 | El arte oficial ocupa cerca de la mitad del detalle. El número se muestra siempre desde el primer instante, aunque el resto esté cargando. El nombre y el sprite también, cuando el Pokémon ya se conoce: porque se llegó desde su fila del listado o porque su detalle está guardado. En un enlace directo a un Pokémon nunca guardado aparecen cuando llega el detalle | E-1 | Importante |
+| AC-D8 | La habilidad oculta, la que PokéAPI marca con `is_hidden`, lleva junto a su nombre la etiqueta "oculta" ("hidden" en inglés). Se guarda con el detalle, así que también se ve sin conexión | E-1 | Importante |
 
 ## Sin conexión y caché
 

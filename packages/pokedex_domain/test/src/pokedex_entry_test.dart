@@ -9,18 +9,18 @@ void main() {
       int id = 25,
       String name = 'pikachu',
       Uri? spriteUrl,
-      PokemonType? primaryType,
+      List<PokemonType> types = const [],
     }) => PokedexEntry(
       id: id,
       name: name,
       spriteUrl: spriteUrl ?? sprite,
-      primaryType: primaryType,
+      types: types,
     );
 
     test('AC-L2 two entries with the same values are equal', () {
       expect(
-        createSubject(primaryType: PokemonType.electric),
-        equals(createSubject(primaryType: PokemonType.electric)),
+        createSubject(types: const [PokemonType.electric]),
+        equals(createSubject(types: const [PokemonType.electric])),
       );
     });
 
@@ -36,7 +36,7 @@ void main() {
 
     test('AC-L15 the type of an opened row makes a different entry', () {
       expect(
-        createSubject(primaryType: PokemonType.electric),
+        createSubject(types: const [PokemonType.electric]),
         isNot(equals(createSubject())),
       );
     });

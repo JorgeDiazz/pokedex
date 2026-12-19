@@ -323,6 +323,12 @@ abstract class AppLocalizations {
   /// **'Abilities'**
   String get abilitiesLabel;
 
+  /// Tag next to the hidden ability of a Pokémon, the one PokéAPI marks with is_hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'hidden'**
+  String get hiddenAbility;
+
   /// Heading of the six base stats.
   ///
   /// In en, this message translates to:

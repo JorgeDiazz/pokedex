@@ -254,6 +254,17 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 125 | Ningún test puede saltarse, el código de plataforma solo vive en `lib/app/` y una comprobación sigue las importaciones por la rama web | La revisión encontró tres formas de que los tests de navegador no corrieran sin que nada fallara | Agente revisor | G-A8, AC-E11 |
 | 126 | Flutter 3.50.3 no mide cobertura del código de la app en Chrome; cada archivo web debe tener un test de navegador que lo importe | Se probaron los dos caminos y ninguno reporta las líneas de la app. En un paquete de Dart puro sí funciona, y es lo que lo cambiaría | Agente | [0007](decisions/0007-toolchain-and-testing.md) |
 
+## 19 de diciembre de 2026: datos que muestra el diseño
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 127 | La fila marcada lleva los dos tipos del Pokémon y la habilidad oculta lleva su etiqueta, como en el prototipo aprobado | El contrato no traía esos datos porque ningún criterio los nombraba (fila 121). Primero se escribieron los criterios, después el dominio, los datos y las pantallas | Agente | AC-L15, AC-D8 |
+| 128 | La base de datos pasa a la versión 2 con una migración que conserva lo guardado y marca vencidos los detalles, para traer el dato nuevo | El demo público ya creaba bases en la versión 1 | Agente | [0003](decisions/0003-cache-policy.md), AC-O7 |
+| 129 | Cada paso de migración es atómico y se puede repetir | La revisión cortó la migración a mitad de camino y la base quedaba inservible para siempre: cada apertura fallaba por la columna repetida y la app arrancaba siempre en memoria | Lo encontró el agente revisor | AC-O7, skill `change-db-schema` |
+| 130 | Lo que un bloque añade se prueba en archivos propios, y son esos los que su fila del plan declara | Con los tests de la rama borrados, la matriz seguía diciendo "con test" en cuatro criterios gracias a tests anteriores de los mismos archivos | Agente revisor | AC-H5 |
+| 131 | Ningún texto ni control fuera del cartel puede cruzarse con el arte, en ninguna pantalla, estado, tamaño ni escala de texto | En el detalle compacto, con texto al 200 %, el sprite tapaba parte de un título. La primera comprobación medía una fórmula y solo lo que se pinta debajo, y dejaba pasar lo que se pinta encima | Agente revisor | AC-R8 |
+| 132 | El tema claro se construye en cada uso, no una sola vez | Conservaba la plataforma del primer test que lo pedía, y dos órdenes de tests hacían fallar el test de actualizar del listado. La verificación ordena los tests al azar precisamente para destapar esto | Agente | [0007](decisions/0007-toolchain-and-testing.md), [convenciones](conventions.md) |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

@@ -146,6 +146,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get abilitiesLabel => 'Habilidades';
 
   @override
+  String get hiddenAbility => 'oculta';
+
+  @override
   String get statsLabel => 'Estadísticas base';
 
   @override

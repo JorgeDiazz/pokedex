@@ -49,6 +49,31 @@ class Poster extends StatefulWidget {
   /// How far the artwork hangs under the poster when it sits over the data.
   static const double overhang = AppSpacing.s48;
 
+  /// Where the artwork sits in a poster of [size], measured from its start
+  /// edge.
+  ///
+  /// In a [landscape] poster it hangs past the end side, over what is next
+  /// to the poster; otherwise it hangs [overhang] under the bottom. Nothing
+  /// that is not the poster should be drawn under it.
+  static Rect artRect(Size size, {required bool landscape}) {
+    if (landscape) {
+      final side = math.min(size.width, size.height * 0.6);
+      return Rect.fromLTWH(
+        size.width * 1.133 - side,
+        size.height * 0.46 - side / 2,
+        side,
+        side,
+      );
+    }
+    final side = math.min(300, size.width * 0.78).toDouble();
+    return Rect.fromLTWH(
+      (size.width - side) / 2,
+      size.height + overhang - side,
+      side,
+      side,
+    );
+  }
+
   /// The number over the name, like `#0006`.
   final String number;
 
@@ -164,9 +189,7 @@ class _PosterState extends State<Poster> with TickerProviderStateMixin {
           fontSize: ghostSize,
           color: onField.withValues(alpha: _ghostOpacity),
         );
-        final artSide = landscape
-            ? math.min(size.width, size.height * 0.6)
-            : math.min(300, size.width * 0.78).toDouble();
+        final art = Poster.artRect(size, landscape: landscape);
         return Stack(
           clipBehavior: Clip.none,
           children: [
@@ -204,22 +227,13 @@ class _PosterState extends State<Poster> with TickerProviderStateMixin {
                 ),
               ),
             ),
-            if (landscape)
-              PositionedDirectional(
-                end: -size.width * 0.133,
-                top: size.height * 0.46 - artSide / 2,
-                width: artSide,
-                height: artSide,
-                child: _art(colors),
-              )
-            else
-              Positioned(
-                left: (size.width - artSide) / 2,
-                bottom: -Poster.overhang,
-                width: artSide,
-                height: artSide,
-                child: _art(colors),
-              ),
+            PositionedDirectional(
+              start: art.left,
+              top: art.top,
+              width: art.width,
+              height: art.height,
+              child: _art(colors),
+            ),
             PositionedDirectional(
               start: landscape
                   ? (compact ? AppSpacing.s16 : size.width * 0.089)
@@ -245,7 +259,7 @@ class _PosterState extends State<Poster> with TickerProviderStateMixin {
     );
   }
 
-  Widget _art(AppColors colors) => _Art(
+  Widget _art(AppColors colors) => PosterArt(
     sprite: widget.sprite,
     artwork: widget.artwork,
     semanticLabel: widget.artworkSemanticLabel,
@@ -292,9 +306,14 @@ class _Title extends StatelessWidget {
   }
 }
 
-/// The place of the artwork: a contact shadow, the sprite and, over it,
-/// the artwork once it arrives.
-class _Art extends StatelessWidget {
+/// The place of the artwork of a [Poster]: a contact shadow, the sprite
+/// and, over it, the artwork once it arrives.
+///
+/// The poster lays it out where [Poster.artRect] says. Its box is the
+/// square that the artwork is drawn in, which is what a check of what the
+/// artwork covers measures.
+class PosterArt extends StatelessWidget {
+  /// Creates the place of the artwork.
   const new({
     required this.sprite,
     required this.artwork,
@@ -302,13 +321,25 @@ class _Art extends StatelessWidget {
     required this.dissolve,
     required this.settle,
     required this.shadow,
+    super.key,
   });
 
+  /// The sprite, drawn until the artwork arrives.
   final Widget? sprite;
+
+  /// The official artwork, once it arrives.
   final Widget? artwork;
+
+  /// What screen readers say of the artwork.
   final String? semanticLabel;
+
+  /// How far the artwork has dissolved over the sprite, from 0 to 1.
   final Animation<double> dissolve;
+
+  /// The scale that the artwork settles to as it arrives.
   final Animation<double> settle;
+
+  /// The color of the contact shadow.
   final Color shadow;
 
   static const _shadowOpacity = 0.16;

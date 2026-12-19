@@ -12,8 +12,8 @@ void main() {
         in pokemonDetailViewStates.entries) {
       for (final (screen, size) in screens) {
         testWidgets('AC-R8 G-U10 the detail in the state $name, on $screen, '
-            'draws every control at 48 or more and no text under its least '
-            'size, in both themes', (tester) async {
+            'draws every control at 48 or more, no text under its least '
+            'size and nothing on the artwork, in both themes', (tester) async {
           await checkScreen(
             tester,
             () => pokemonDetailViewScreen(state, size: size, radar: radar),
@@ -22,8 +22,8 @@ void main() {
         });
 
         testWidgets('AC-R8 the detail in the state $name, on $screen, does not '
-            'overflow and keeps the labels of the radar apart with the text '
-            'at 200 %', (tester) async {
+            'overflow, keeps the labels of the radar apart and draws nothing '
+            'on the artwork with the text at 200 %', (tester) async {
           await checkScreen(
             tester,
             () => pokemonDetailViewScreen(state, size: size, radar: radar),

@@ -1,4 +1,5 @@
 import 'package:app_ui/app_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -60,6 +61,15 @@ void main() {
     test('AC-U1 dark is a dark theme', () {
       expect(AppTheme.dark.brightness, equals(Brightness.dark));
     });
+
+    testWidgets(
+      'is built for the platform it runs on, whichever ran before',
+      variant: TargetPlatformVariant.all(),
+      (tester) async {
+        expect(AppTheme.light.platform, equals(defaultTargetPlatform));
+        expect(AppTheme.dark.platform, equals(defaultTargetPlatform));
+      },
+    );
 
     for (final (name, theme, colors, palette) in [
       ('light', AppTheme.light, AppColors.light, AppTypePalette.light),

@@ -35,13 +35,15 @@ Verificado el 17 de diciembre de 2026:
 | Entradas del listado | Posición en la API, id y nombre |
 | Páginas del listado | Desplazamiento, fecha de guardado y si hay página siguiente |
 | Total del listado | Una sola fila con el total que reporta la API. Se escribe con cada página, así que siempre es el de la última que se guardó |
-| Detalles | Los campos de AC-D1 en columnas tipadas: tipos, medidas y las seis estadísticas. Las habilidades como lista. Fecha de guardado |
+| Detalles | Los campos de AC-D1 en columnas tipadas: tipos, medidas y las seis estadísticas. Las habilidades como lista, y aparte la lista de las ocultas (AC-D8). Fecha de guardado. Los tipos del detalle son también la marca de su fila en el listado, con los dos colores cuando tiene dos (AC-L15) |
 | Imágenes | URL, bytes, fecha de guardado y fecha de último uso ([0004](0004-offline-on-web.md)) |
 | Imágenes que no existen | URL y fecha en que el servidor respondió que no existe. A las 24 horas se vuelve a preguntar |
 
 Las fechas se guardan en milisegundos. Las columnas de fecha de `drift` guardan segundos enteros: con ellas una página vencía hasta un segundo antes de tiempo y dos escrituras del mismo segundo no tenían orden, lo que podía equivocar qué imagen sale primero. Por la misma razón el total tiene su propia fila en lugar de leerse de "la página guardada más tarde". Actualizar marca las demás páginas como vencidas llevando su fecha de guardado al inicio del tiempo.
 
 **Versionado** (AC-O7, G-D4). Cada versión del esquema se exporta a un archivo en el repositorio con las herramientas de `drift`, que además generan el test de migración. Un test falla si el esquema del código no coincide con el último exportado. Como todo lo guardado es una copia de la API, la estrategia por defecto ante una versión desconocida es recrear las tablas: se pierde la caché, nunca el arranque. En la versión 1 no existe una versión anterior, así que el test cubre abrir desde una versión desconocida; los tests de migración empiezan con la versión 2.
+
+**Versión 2: se conserva lo guardado.** La versión 1 está publicada en el demo en vivo, así que un visitante puede tenerla con páginas, detalles e imágenes guardados. La versión 2 añade a los detalles la columna de las habilidades ocultas y migra paso a paso: conserva todas las filas, deja la columna vacía y marca vencidos los detalles, porque la versión 1 no sabía qué habilidad es oculta. La migración entera, con la versión que escribe cada paso, es una sola transacción: si se interrumpe, la base queda como estaba y la siguiente apertura la repite. Sin eso, una migración cortada después de añadir la columna dejaba la base en la versión 1 con la columna, y cada apertura fallaba. Un detalle de la versión 1 se muestra al momento y se vuelve a pedir la primera vez que se abre con conexión (AC-O6); sin conexión se ve sin la etiqueta hasta entonces. Las versiones anteriores a la más antigua que se conserva, que hoy es la 1, y las desconocidas se siguen vaciando. Un test abre una base de la versión 1 con una página, un detalle y una imagen, y comprueba que siguen ahí.
 
 **Política de sincronización**, la misma para páginas y detalles:
 

@@ -112,7 +112,10 @@ final _charizard = PokemonDetail(
   types: const [PokemonType.fire, PokemonType.flying],
   heightMeters: 1.7,
   weightKilograms: 90.5,
-  abilities: const ['blaze', 'solar-power'],
+  abilities: const [
+    PokemonAbility(name: 'blaze', isHidden: false),
+    PokemonAbility(name: 'solar-power', isHidden: true),
+  ],
   stats: const PokemonStats(
     hp: 78,
     attack: 84,
@@ -132,7 +135,7 @@ final PokemonDetail _fast = PokemonDetail(
   types: const [PokemonType.fire],
   heightMeters: 1.7,
   weightKilograms: 90.5,
-  abilities: const ['blaze'],
+  abilities: const [PokemonAbility(name: 'blaze', isHidden: false)],
   stats: const PokemonStats(
     hp: 78,
     attack: 84,
@@ -147,7 +150,7 @@ final _entry = PokedexEntry(
   id: 6,
   name: 'charizard',
   spriteUrl: _sprite,
-  primaryType: null,
+  types: const [],
 );
 
 const _phone = Size(390, 844);

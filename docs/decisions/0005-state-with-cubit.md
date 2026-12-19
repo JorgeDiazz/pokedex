@@ -88,7 +88,7 @@ El enunciado y esta decisión dejaban abiertos varios puntos. El contrato de `po
 
 1. **Páginas.** Se numeran desde cero y se aseguran en orden, sin saltar ninguna; el repositorio no lo comprueba. La ventana de una sesión, el fin de la lista y el vacío salen del listado del stream, nunca de lo que devuelve una llamada.
 2. **Orden de llegada.** Asegurar algo ausente escribe en la base antes de terminar. El stream puede emitirlo antes o después de que la llamada termine.
-3. **Listado.** Trae el total de la API, sin valor hasta que hay una página guardada, y cuántos detalles hay guardados, incluidos los abiertos por enlace directo. Una fila sin tipo es una fila sin abrir: un detalle sin tipos es una respuesta inesperada y no se guarda. "Hay página siguiente" vale sí cuando no hay nada guardado.
+3. **Listado.** Trae el total de la API, sin valor hasta que hay una página guardada, y cuántos detalles hay guardados, incluidos los abiertos por enlace directo. Cada fila trae los tipos de su detalle guardado, uno o dos en el orden de PokéAPI. Una fila sin tipos es una fila sin abrir: un detalle sin tipos es una respuesta inesperada y no se guarda. "Hay página siguiente" vale sí cuando no hay nada guardado.
 4. **Imágenes.** Se piden por la dirección que traen las entidades; la del sprite la arma la capa de datos a partir del id. Una imagen que no existe lanza "no encontrado" y se recuerda 24 horas; después se vuelve a preguntar.
 5. **Cancelación.** Asegurar un detalle con la señal ya disparada no pide nada. Dispararla con la petición en curso la aborta: no se escribe nada, no se avisa nada y la llamada termina sin fallo. También aborta la revalidación por detrás. Una petición termina cuando su respuesta está completa: desde ahí se escribe y se avisa, diga lo que diga la señal.
 6. **Resultados de red.** Cubren páginas, detalles e imágenes. Una respuesta completa, con cualquier código, es "llegó". Un tiempo agotado o una cancelación no avisan nada. Cada resultado lleva el momento en que empezó su petición, según el reloj que recibe el repositorio; el aviso de conexión lo compara con ese mismo reloj.
@@ -97,7 +97,7 @@ El enunciado y esta decisión dejaban abiertos varios puntos. El contrato de `po
 9. **Monitor de conexión.** Emite primero el estado actual y nunca repite un estado. El primer evento no es un regreso de la red.
 10. **Peticiones simultáneas.** El repositorio no las unifica: pedir una sola vez la misma página es cosa del Cubit (AC-L9).
 11. **Streams.** No emiten errores. Un fallo de red se conoce por la llamada que lo esperaba o por los resultados de red. Un error de la base de datos es un defecto y va al punto único de reporte (AC-N5).
-12. **Detalle.** Altura y peso llegan ya en metros y kilogramos. El detalle trae también la dirección de su sprite, para que uno guardado lo muestre desde el primer instante (AC-D7).
+12. **Detalle.** Altura y peso llegan ya en metros y kilogramos. El detalle trae también la dirección de su sprite, para que uno guardado lo muestre desde el primer instante (AC-D7). Cada habilidad es un valor con su nombre y si es la oculta (AC-D8).
 
 ### Flujo
 

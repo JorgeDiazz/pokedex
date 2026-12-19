@@ -521,21 +521,22 @@ class _EntryState extends State<_Entry> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final PokedexEntry(:id, :name, :primaryType) = widget.entry;
+    final PokedexEntry(:id, :name, :types) = widget.entry;
     final readable = l10n.readableName(name);
+    final palette = AppTypePalette.of(context);
+    final colors = [
+      for (final type in types) palette[AppType.values.byName(type.name)],
+    ];
     final row = Listener(
       onPointerDown: (event) => _touch = event.position,
       child: EntryRow(
         number: l10n.number(id),
         name: readable,
-        semanticLabel: primaryType == null
+        semanticLabel: types.isEmpty
             ? l10n.entryLabel(readable, id)
             : l10n.entryLabelSaved(readable, id),
-        mark: primaryType == null
-            ? null
-            : AppTypePalette.of(context)[AppType.values.byName(
-                primaryType.name,
-              )],
+        mark: colors.firstOrNull,
+        secondMark: colors.elementAtOrNull(1),
         selected: widget.selected,
         onPressed: _press,
         sprite: ImageLoader(

@@ -38,6 +38,7 @@
   "metersUnit": "m",
   "kilogramsUnit": "kg",
   "abilitiesLabel": "Habilidades",
+  "hiddenAbility": "oculta",
   "statsLabel": "Estadísticas base",
   "statsViewLabel": "Vista de las estadísticas",
   "statsBars": "Barras",

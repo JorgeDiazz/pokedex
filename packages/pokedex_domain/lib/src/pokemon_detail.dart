@@ -45,7 +45,7 @@ final class PokemonDetail extends Equatable {
   ///
   /// It is never empty: a detail response without types is an
   /// `UnexpectedResponse` and is not saved. The first type is the
-  /// `PokedexEntry.primaryType` of its row, so a row without it is always a
+  /// `PokedexEntry.types` of its row, so a row without types is always a
   /// row that was not opened (AC-L15).
   final List<PokemonType> types;
 
@@ -57,9 +57,9 @@ final class PokemonDetail extends Equatable {
   /// divides by 10.
   final double weightKilograms;
 
-  /// The names of the abilities as PokéAPI gives them, like `lightning-rod`,
-  /// in the order of PokéAPI. Making them readable is up to the app (AC-I2).
-  final List<String> abilities;
+  /// The abilities, in the order of PokéAPI, each one with whether it is
+  /// hidden (AC-D8).
+  final List<PokemonAbility> abilities;
 
   /// The six base stats.
   final PokemonStats stats;
@@ -76,6 +76,23 @@ final class PokemonDetail extends Equatable {
     abilities,
     stats,
   ];
+}
+
+/// One ability of a Pokémon.
+final class PokemonAbility extends Equatable {
+  /// Creates the ability [name], [isHidden] or not.
+  const new({required this.name, required this.isHidden});
+
+  /// The name as PokéAPI gives it, in lower case and with hyphens, like
+  /// `lightning-rod`. Making it readable is up to the app (AC-I2).
+  final String name;
+
+  /// Whether it is the hidden ability, which PokéAPI marks with `is_hidden`
+  /// (AC-D8).
+  final bool isHidden;
+
+  @override
+  List<Object?> get props => [name, isHidden];
 }
 
 /// The six base stats of a Pokémon.

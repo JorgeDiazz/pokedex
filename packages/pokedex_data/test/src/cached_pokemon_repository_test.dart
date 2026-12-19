@@ -87,7 +87,10 @@ class _FakePokeApi implements PokeApiClient {
         PokemonTypeSlot(type: NamedResource(name: type)),
     ],
     abilities: const [
-      PokemonAbilitySlot(ability: NamedResource(name: 'static')),
+      PokemonAbilitySlot(
+        ability: NamedResource(name: 'static'),
+        isHidden: false,
+      ),
     ],
     stats: const [
       PokemonStatSlot(baseStat: 35, stat: NamedResource(name: 'hp')),
@@ -113,7 +116,7 @@ class _FakePokeApi implements PokeApiClient {
         id: id,
         name: name(id),
         spriteUrl: spriteUrlOf(id),
-        primaryType: null,
+        types: const [],
       ),
   ];
 
@@ -358,7 +361,7 @@ void main() {
         expect((await listing()).isKnownEmpty, isTrue);
       });
 
-      test('AC-L15 marks the row of a Pokémon with its first type once its '
+      test('AC-L15 marks the row of a Pokémon with its types once its '
           'detail is saved, and counts it as opened', () async {
         api.types = ['fire', 'flying'];
         await repository.ensurePage(0);
@@ -368,9 +371,12 @@ void main() {
         await repository.ensurePokemon(6);
         await pumpEventQueue();
 
-        expect(listings.first.entries[5].primaryType, isNull);
+        expect(listings.first.entries[5].types, isEmpty);
         expect(listings.first.openedCount, equals(0));
-        expect(listings.last.entries[5].primaryType, equals(PokemonType.fire));
+        expect(
+          listings.last.entries[5].types,
+          equals([PokemonType.fire, PokemonType.flying]),
+        );
         expect(listings.last.openedCount, equals(1));
       });
 
@@ -382,7 +388,7 @@ void main() {
 
         final saved = await listing();
 
-        expect(saved.entries[5].primaryType, equals(PokemonType.electric));
+        expect(saved.entries[5].types, equals([PokemonType.electric]));
         expect(saved.openedCount, equals(1));
       });
 
@@ -1591,7 +1597,7 @@ void main() {
                 'https://raw.githubusercontent.com/PokeAPI/sprites/master/'
                 'sprites/pokemon/10001.png',
               ),
-              primaryType: null,
+              types: const [],
             ),
           ),
         );
@@ -1622,7 +1628,10 @@ void main() {
               types: const [PokemonType.grass, PokemonType.poison],
               heightMeters: 0.7,
               weightKilograms: 6.9,
-              abilities: const ['overgrow', 'chlorophyll'],
+              abilities: const [
+                PokemonAbility(name: 'overgrow', isHidden: false),
+                PokemonAbility(name: 'chlorophyll', isHidden: true),
+              ],
               stats: const PokemonStats(
                 hp: 45,
                 attack: 49,

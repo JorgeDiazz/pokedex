@@ -21,7 +21,7 @@ void main() {
       id: 25,
       name: name,
       spriteUrl: Uri.parse('https://sprites.test/pokemon/25.png'),
-      primaryType: null,
+      types: const [],
     );
 
     PokemonDetail detail({String name = 'pikachu'}) => PokemonDetail(
@@ -32,7 +32,10 @@ void main() {
       types: const [PokemonType.electric],
       heightMeters: 0.4,
       weightKilograms: 6,
-      abilities: const ['static', 'lightning-rod'],
+      abilities: const [
+        PokemonAbility(name: 'static', isHidden: false),
+        PokemonAbility(name: 'lightning-rod', isHidden: true),
+      ],
       stats: const PokemonStats(
         hp: 35,
         attack: 55,

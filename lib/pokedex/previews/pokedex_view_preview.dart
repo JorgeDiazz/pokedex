@@ -250,19 +250,21 @@ const List<(String, AppType)> _pokedex = [
   ('raticate', AppType.normal),
 ];
 
-/// The ones that were opened: their rows are marked.
-const Set<int> _opened = {1, 4, 6};
+/// The ones that were opened, with their types: their rows are marked.
+const Map<int, List<PokemonType>> _opened = {
+  1: [PokemonType.grass, PokemonType.poison],
+  4: [PokemonType.fire],
+  6: [PokemonType.fire, PokemonType.flying],
+};
 
 /// The first [count] entries, with the opened ones marked.
 List<PokedexEntry> _entries(int count) => [
-  for (final (index, (name, type)) in _pokedex.take(count).indexed)
+  for (final (index, (name, _)) in _pokedex.take(count).indexed)
     PokedexEntry(
       id: index + 1,
       name: name,
       spriteUrl: Uri(scheme: 'preview', path: '${index + 1}'),
-      primaryType: _opened.contains(index + 1)
-          ? PokemonType.values.byName(type.name)
-          : null,
+      types: _opened[index + 1] ?? const [],
     ),
 ];
 

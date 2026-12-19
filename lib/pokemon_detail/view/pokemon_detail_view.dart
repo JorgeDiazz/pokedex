@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/services.dart';
@@ -313,9 +314,18 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
     final posterShare = compact
         ? AppLayout.posterShareCompact
         : AppLayout.posterShare;
+    final poster = Size(size.width * posterShare, size.height);
     final padding = compact
-        ? const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.s40,
+        ? EdgeInsetsDirectional.fromSTEB(
+            // The artwork hangs over the start of the data: on a wide phone
+            // it reaches past the room the design gives it. The gap clears
+            // the button of the radar, which sticks out of it.
+            math.max(
+              AppSpacing.s40,
+              Poster.artRect(poster, landscape: true).right -
+                  poster.width +
+                  AppSpacing.s16,
+            ),
             AppSpacing.s10,
             AppSpacing.s12,
             AppSpacing.s8,
@@ -330,7 +340,7 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          width: size.width * posterShare,
+          width: poster.width,
           child: Stack(
             children: [
               Positioned.fill(child: _posterOf(state, landscape: true)),
@@ -564,7 +574,10 @@ class _Data extends StatelessWidget {
     );
     final abilities = [
       for (final ability in detail.abilities)
-        Ability(name: l10n.readableName(ability)),
+        Ability(
+          name: l10n.readableName(ability.name),
+          tag: ability.isHidden ? l10n.hiddenAbility : null,
+        ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -57,7 +57,7 @@ void main() {
       List<PokemonType>? types,
       double heightMeters = 0.7,
       double weightKilograms = 6.9,
-      List<String>? abilities,
+      List<PokemonAbility>? abilities,
       PokemonStats? stats,
     }) => PokemonDetail(
       id: id,
@@ -67,7 +67,12 @@ void main() {
       types: types ?? [PokemonType.grass, PokemonType.poison],
       heightMeters: heightMeters,
       weightKilograms: weightKilograms,
-      abilities: abilities ?? ['overgrow', 'chlorophyll'],
+      abilities:
+          abilities ??
+          [
+            PokemonAbility(name: 'overgrow', isHidden: false),
+            PokemonAbility(name: 'chlorophyll', isHidden: true),
+          ],
       stats:
           stats ??
           PokemonStats(
@@ -93,7 +98,9 @@ void main() {
         createSubject(types: [PokemonType.grass]),
         createSubject(heightMeters: 1),
         createSubject(weightKilograms: 13),
-        createSubject(abilities: ['overgrow']),
+        createSubject(
+          abilities: [PokemonAbility(name: 'overgrow', isHidden: false)],
+        ),
         createSubject(
           stats: PokemonStats(
             hp: 60,

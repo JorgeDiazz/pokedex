@@ -20,12 +20,13 @@ List<PokedexEntry> _entries(int firstId, {int count = pokedexPageSize}) => [
   for (var id = firstId; id < firstId + count; id++) _entry(id),
 ];
 
-PokedexEntry _entry(int id, {PokemonType? primaryType}) => PokedexEntry(
-  id: id,
-  name: 'pokemon-$id',
-  spriteUrl: spriteUrlOf(id),
-  primaryType: primaryType,
-);
+PokedexEntry _entry(int id, {List<PokemonType> types = const []}) =>
+    PokedexEntry(
+      id: id,
+      name: 'pokemon-$id',
+      spriteUrl: spriteUrlOf(id),
+      types: types,
+    );
 
 PokemonDetail _detail(
   int id, {
@@ -39,7 +40,10 @@ PokemonDetail _detail(
   types: types,
   heightMeters: 0.4,
   weightKilograms: 6,
-  abilities: const ['static', 'lightning-rod'],
+  abilities: const [
+    PokemonAbility(name: 'static', isHidden: false),
+    PokemonAbility(name: 'lightning-rod', isHidden: true),
+  ],
   stats: const PokemonStats(
     hp: 35,
     attack: 55,
@@ -235,8 +239,8 @@ void main() {
         );
       });
 
-      test('AC-L15 marks an entry with the first type of its detail as soon '
-          'as the detail is saved', () async {
+      test('AC-L15 marks an entry with the types of its detail as soon as '
+          'the detail is saved', () async {
         await savePage(0, _entries(1));
         final listings = emissionsOf(database.watchListing());
         await pumpEventQueue();
@@ -250,10 +254,12 @@ void main() {
         expect(listings.first.entries[3], equals(_entry(4)));
         expect(
           listings.last.entries[3],
-          equals(_entry(4, primaryType: PokemonType.fire)),
+          equals(
+            _entry(4, types: const [PokemonType.fire, PokemonType.flying]),
+          ),
         );
         expect(
-          listings.last.entries.where((entry) => entry.primaryType != null),
+          listings.last.entries.where((entry) => entry.types.isNotEmpty),
           hasLength(1),
         );
       });
@@ -528,6 +534,7 @@ void main() {
             'height_meters',
             'weight_kilograms',
             'abilities',
+            'hidden_abilities',
             'hp',
             'attack',
             'defense',

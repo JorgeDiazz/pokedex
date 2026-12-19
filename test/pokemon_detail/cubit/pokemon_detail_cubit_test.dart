@@ -67,7 +67,7 @@ final _row = PokedexEntry(
   id: _id,
   name: 'pikachu',
   spriteUrl: Uri.parse('https://sprites.test/pokemon/25.png'),
-  primaryType: null,
+  types: const [],
 );
 
 /// The detail of the Pokémon as the database holds it.
@@ -79,7 +79,10 @@ PokemonDetail _detail({double weightKilograms = 6}) => PokemonDetail(
   types: const [PokemonType.electric],
   heightMeters: 0.4,
   weightKilograms: weightKilograms,
-  abilities: const ['static', 'lightning-rod'],
+  abilities: const [
+    PokemonAbility(name: 'static', isHidden: false),
+    PokemonAbility(name: 'lightning-rod', isHidden: true),
+  ],
   stats: const PokemonStats(
     hp: 35,
     attack: 55,

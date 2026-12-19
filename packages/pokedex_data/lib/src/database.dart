@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:pokedex_data/src/database.steps.dart';
 import 'package:pokedex_data/src/epoch_milliseconds.dart';
 import 'package:pokedex_data/src/mappers.dart';
 import 'package:pokedex_data/src/tables.dart';
@@ -31,24 +32,58 @@ class PokedexDatabase extends _$PokedexDatabase {
   static final _longAgo = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
-  /// Everything saved is a copy of PokéAPI, so a database of any version
-  /// without a migration of its own, older or newer, is emptied: the cache
-  /// is lost, never the start of the app (AC-O7).
+  /// The oldest version whose database keeps what it saved when it
+  /// migrates. The version 1 is out in the live demo (decision 0003).
+  static const _keptFrom = 1;
+
+  /// A database from [_keptFrom] on migrates step by step and keeps what it
+  /// saved. Everything saved is a copy of PokéAPI, so an older database, or
+  /// one of an unknown version, is emptied: the cache is lost, never the
+  /// start of the app (AC-O7).
+  ///
+  /// The whole migration, with the version that each step writes, is one
+  /// transaction: one that stops halfway leaves the database as it was,
+  /// and the next opening runs it again.
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (migrator, from, to) async {
-      final tables = await customSelect(
-        "SELECT name FROM sqlite_master WHERE type = 'table' "
-        "AND name NOT LIKE 'sqlite_%'",
-      ).get();
-      for (final table in tables) {
-        await migrator.deleteTable(table.read('name'));
+    onUpgrade: (migrator, from, to) => transaction(() async {
+      if (from < _keptFrom || from > to) {
+        await _recreate(migrator);
+      } else {
+        await stepByStep(
+          from1To2: (migrator, schema) async {
+            // Safe to run twice: a database that already got the column by
+            // any path keeps it.
+            final columns = await customSelect(
+              "SELECT name FROM pragma_table_info('pokemon_details')",
+            ).map((column) => column.read<String>('name')).get();
+            if (!columns.contains('hidden_abilities')) {
+              await migrator.addColumn(
+                schema.pokemonDetails,
+                schema.pokemonDetails.hiddenAbilities,
+              );
+            }
+            // The version 1 did not keep which abilities are hidden: a
+            // stale detail shows at once and is asked again (AC-O6).
+            await customStatement('UPDATE pokemon_details SET saved_at = 0');
+          },
+        )(migrator, from, to);
       }
-      await migrator.createAll();
-    },
+    }),
   );
+
+  Future<void> _recreate(Migrator migrator) async {
+    final tables = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' "
+      "AND name NOT LIKE 'sqlite_%'",
+    ).get();
+    for (final table in tables) {
+      await migrator.deleteTable(table.read('name'));
+    }
+    await migrator.createAll();
+  }
 
   /// The saved listing, now and after every change to what it shows.
   ///
@@ -92,7 +127,7 @@ class PokedexDatabase extends _$PokedexDatabase {
         id: entry.pokemonId,
         name: entry.name,
         spriteUrl: spriteUrlOf(entry.pokemonId),
-        primaryType: detail?.primaryType,
+        types: [?detail?.primaryType, ?detail?.secondaryType],
       );
 
   /// When the page number [page] was saved, or `null` when it is not.
@@ -180,7 +215,7 @@ class PokedexDatabase extends _$PokedexDatabase {
               types: [saved.primaryType, ?saved.secondaryType],
               heightMeters: saved.heightMeters,
               weightKilograms: saved.weightKilograms,
-              abilities: (jsonDecode(saved.abilities) as List).cast(),
+              abilities: _abilitiesOf(saved),
               stats: PokemonStats(
                 hp: saved.hp,
                 attack: saved.attack,
@@ -192,6 +227,14 @@ class PokedexDatabase extends _$PokedexDatabase {
             ),
           )
           .watchSingleOrNull();
+
+  static List<PokemonAbility> _abilitiesOf(SavedDetail saved) {
+    final hidden = (jsonDecode(saved.hiddenAbilities) as List).toSet();
+    return [
+      for (final name in (jsonDecode(saved.abilities) as List).cast<String>())
+        PokemonAbility(name: name, isHidden: hidden.contains(name)),
+    ];
+  }
 
   /// When the detail of the Pokémon [id] was saved, or `null` when it is
   /// not.
@@ -211,7 +254,15 @@ class PokedexDatabase extends _$PokedexDatabase {
           secondaryType: Value(detail.types.elementAtOrNull(1)),
           heightMeters: detail.heightMeters,
           weightKilograms: detail.weightKilograms,
-          abilities: jsonEncode(detail.abilities),
+          abilities: jsonEncode([
+            for (final ability in detail.abilities) ability.name,
+          ]),
+          hiddenAbilities: Value(
+            jsonEncode([
+              for (final ability in detail.abilities)
+                if (ability.isHidden) ability.name,
+            ]),
+          ),
           hp: detail.stats.hp,
           attack: detail.stats.attack,
           defense: detail.stats.defense,
