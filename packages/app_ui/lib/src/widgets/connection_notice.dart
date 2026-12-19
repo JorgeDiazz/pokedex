@@ -14,13 +14,24 @@ import 'package:material_ui/material_ui.dart';
 /// appears and when it changes (AC-O1, AC-R9).
 class ConnectionNotice extends StatefulWidget {
   /// Creates the notice. It takes no room until it is [visible].
-  const new({required this.visible, required this.message, super.key});
+  ///
+  /// [icon] says what the notice is about: the connection, unless another
+  /// is given, such as the storage that keeps nothing.
+  const new({
+    required this.visible,
+    required this.message,
+    this.icon = AppIcons.offline,
+    super.key,
+  });
 
   /// Whether the notice shows.
   final bool visible;
 
   /// What the notice says.
   final String message;
+
+  /// What the notice is about, drawn before its [message].
+  final AppIcons icon;
 
   @override
   State<ConnectionNotice> createState() => _ConnectionNoticeState();
@@ -78,7 +89,7 @@ class _ConnectionNoticeState extends State<ConnectionNotice>
           opacity: reduced ? _controller : _opacity,
           child: Row(
             children: [
-              AppIcon(AppIcons.offline, size: _iconSize, color: colors.paper),
+              AppIcon(widget.icon, size: _iconSize, color: colors.paper),
               const SizedBox(width: AppSpacing.s10),
               Expanded(
                 child: Text(
