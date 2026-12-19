@@ -178,6 +178,7 @@ void main() {
       Locale locale = _english,
       bool reducedMotion = true,
       double textScale = 1,
+      StorageStatus storage = StorageStatus.persistent,
     }) async {
       tester.view
         ..physicalSize = size
@@ -208,6 +209,7 @@ void main() {
           providers: [
             RepositoryProvider<PokemonRepository>.value(value: repository),
             RepositoryProvider<ConnectionMonitor>.value(value: monitor),
+            RepositoryProvider<StorageStatus>.value(value: storage),
           ],
           child: BlocProvider<PokedexCubit>.value(
             value: cubit,
@@ -402,6 +404,16 @@ void main() {
       expect(block.title, equals(l10n.listEmptyTitle));
       expect(block.body, equals(l10n.listEmptyOffline));
       expect(find.text(l10n.retry.toUpperCase()), findsOneWidget);
+    });
+
+    testWidgets('AC-L7 does not promise to save data in the empty state '
+        'without connection while the storage is temporary', (tester) async {
+      repository.pageFailure = (_) => const NoConnection();
+
+      await pumpList(tester, storage: StorageStatus.temporary);
+
+      final block = tester.widget<StateBlock>(find.byType(StateBlock));
+      expect(block.body, equals(l10n.listEmptyOfflineTemporary));
     });
 
     testWidgets('AC-U3 the failure and the empty state each draw a motif of '
