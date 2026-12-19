@@ -57,17 +57,15 @@ void main() {
       steps = [];
     });
 
-    /// Starts the app over fakes, and puts back the handlers that the
-    /// bootstrap replaces once the test is over.
-    Future<void> start(WidgetTester tester) async {
+    /// Starts the app over fakes and returns what puts back the handlers
+    /// that the bootstrap replaces.
+    ///
+    /// Each test puts them back before it expects anything: a failure that
+    /// finds them replaced leaves the test runner waiting forever.
+    Future<void Function()> start(WidgetTester tester) async {
       final flutterOnError = FlutterError.onError;
       final platformOnError = PlatformDispatcher.instance.onError;
       final blocObserver = Bloc.observer;
-      addTearDown(() {
-        FlutterError.onError = flutterOnError;
-        PlatformDispatcher.instance.onError = platformOnError;
-        Bloc.observer = blocObserver;
-      });
 
       bootstrap(
         reporter: reporter,
@@ -86,18 +84,24 @@ void main() {
         },
       );
       await tester.pump();
+      return () {
+        FlutterError.onError = flutterOnError;
+        PlatformDispatcher.instance.onError = platformOnError;
+        Bloc.observer = blocObserver;
+      };
     }
 
     testWidgets('AC-N5 installs the reporter before it starts the app', (
       tester,
     ) async {
-      await start(tester);
+      final restore = await start(tester);
       final sourcesWhileStarting = [...reporter.sources];
 
       PlatformDispatcher.instance.onError?.call(
         StateError(''),
         StackTrace.empty,
       );
+      restore();
 
       expect(sourcesWhileStarting, isEmpty);
       expect(reporter.sources, equals(['platform']));
@@ -107,14 +111,14 @@ void main() {
     testWidgets('AC-N5 opens the dependencies with the reporter', (
       tester,
     ) async {
-      await start(tester);
+      (await start(tester))();
 
       expect(openedWith, equals([reporter]));
     });
 
     testWidgets('AC-R1 readies the binding before the plugins of the '
         'dependencies answer', (tester) async {
-      await start(tester);
+      (await start(tester))();
 
       expect(steps, equals(['binding', 'dependencies']));
     });
