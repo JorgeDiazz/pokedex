@@ -145,7 +145,7 @@ class _PressableState extends State<Pressable> {
           onTap: _enabled ? _activate : null,
           child: CustomPaint(
             foregroundPainter: states.contains(WidgetState.focused)
-                ? _FocusRingPainter(
+                ? FocusRingPainter(
                     widget.ringColor ?? AppColors.of(context).ink,
                     inside: widget.ringInside,
                     circular: widget.circular,
@@ -168,11 +168,20 @@ class _PressableState extends State<Pressable> {
   }
 }
 
-class _FocusRingPainter extends CustomPainter {
-  const new(this._color, {required this.inside, required this.circular});
+/// Paints the focus ring of a control: a line of [AppSizes.focusRing]
+/// around it, [inside] its edge or a gap away from it, as a rectangle or
+/// [circular].
+class FocusRingPainter extends CustomPainter {
+  /// Creates the ring, in [_color].
+  const new(this._color, {this.inside = false, this.circular = false});
 
   final Color _color;
+
+  /// Whether the ring is drawn inside the edge, for a control that touches
+  /// the side of its pane.
   final bool inside;
+
+  /// Whether the ring is a circle.
   final bool circular;
 
   @override
@@ -192,7 +201,7 @@ class _FocusRingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FocusRingPainter oldDelegate) =>
+  bool shouldRepaint(FocusRingPainter oldDelegate) =>
       oldDelegate._color != _color ||
       oldDelegate.inside != inside ||
       oldDelegate.circular != circular;

@@ -9,6 +9,7 @@ import 'package:app_ui/src/tokens/app_spacing.dart';
 import 'package:app_ui/src/tokens/app_type_palette.dart';
 import 'package:app_ui/src/tokens/app_typography.dart';
 import 'package:app_ui/src/widgets/fit_text.dart';
+import 'package:app_ui/src/widgets/pressable.dart';
 import 'package:app_ui/src/widgets/sprite_flight.dart';
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -298,11 +299,23 @@ class _Title extends StatelessWidget {
       children: [
         Text(number, style: text.heroNumber.copyWith(color: color)),
         const SizedBox(height: AppSpacing.s4),
+        // The focus lands here when the keyboard opens a detail (AC-R5),
+        // and shows as it does on a control.
         Focus(
           focusNode: focusNode,
-          child: Semantics(
-            header: true,
-            child: FitText((name ?? ' ').toUpperCase(), style: nameStyle),
+          child: Builder(
+            builder: (context) => CustomPaint(
+              foregroundPainter:
+                  Focus.of(context).hasPrimaryFocus &&
+                      FocusManager.instance.highlightMode ==
+                          FocusHighlightMode.traditional
+                  ? FocusRingPainter(color)
+                  : null,
+              child: Semantics(
+                header: true,
+                child: FitText((name ?? ' ').toUpperCase(), style: nameStyle),
+              ),
+            ),
           ),
         ),
       ],
