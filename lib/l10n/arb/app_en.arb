@@ -181,6 +181,10 @@
   "@abilitiesLabel": {
     "description": "Heading of the abilities of a Pokémon."
   },
+  "hiddenAbility": "hidden",
+  "@hiddenAbility": {
+    "description": "Tag next to the hidden ability of a Pokémon, the one PokéAPI marks with is_hidden."
+  },
   "statsLabel": "Base stats",
   "@statsLabel": {
     "description": "Heading of the six base stats."
