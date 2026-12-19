@@ -64,6 +64,10 @@ class _StateMotifState extends State<StateMotif>
   /// How far over the baseline the middle of a numeral is, in em.
   static const _middle = 0.36;
 
+  /// How much closer the numerals are drawn, in em, as the prototype
+  /// tracks them.
+  static const _tracking = -0.01;
+
   late final AnimationController _controller = AnimationController(vsync: this);
   bool _started = false;
 
@@ -96,8 +100,10 @@ class _StateMotifState extends State<StateMotif>
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final style = AppTextStyles.of(context).numeral
-        .copyWith(fontSize: widget.size, letterSpacing: -0.01);
+    final style = AppTextStyles.of(context).numeral.copyWith(
+      fontSize: widget.size,
+      letterSpacing: _tracking * widget.size,
+    );
     final kind = widget.kind;
     final glyphStyle = switch (kind) {
       StateMotifKind.empty => style.copyWith(
