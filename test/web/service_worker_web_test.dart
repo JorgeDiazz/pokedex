@@ -61,6 +61,31 @@ Future<List<String>> _keys(String name) async {
   ];
 }
 
+/// The URL of a Pokémon on a server of another origin that answers like
+/// PokéAPI: with success and with CORS, so that a worker could save it.
+///
+/// The server runs outside the browser, on this machine, for as long as the
+/// test does.
+Future<String> _pokeApi() async {
+  final server = spawnHybridCode('''
+import 'dart:io';
+
+Future<void> hybridMain(dynamic channel) async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  server.listen((request) {
+    request.response
+      ..headers.set('access-control-allow-origin', '*')
+      ..headers.contentType = ContentType.json
+      ..write('{"id": 25, "name": "pikachu"}')
+      ..close();
+  });
+  channel.sink.add(server.port);
+}
+''');
+  final port = await server.stream.first;
+  return 'http://127.0.0.1:$port/api/v2/pokemon/25';
+}
+
 /// What the cache [name] answers for [url].
 Future<String> _savedText(String name, String url) async {
   final cache = await window.caches.open(name).toDart;
@@ -337,21 +362,17 @@ void main() {
 
     test('0003 keeps no answer of another origin in any cache, like the ones '
         'of the API and of the sprites', () async {
+      final api = await _pokeApi();
       final registration = await _register('service_worker.js');
       await _saveStart(registration, cache);
       final page = await open('');
-      // The same server under another name: another origin that answers.
-      final origin = Uri.parse(window.location.href).origin;
-      final other = _url('precache_manifest.json')
-          .replaceFirst(origin, origin.replaceFirst('localhost', '127.0.0.1'));
 
-      final response = await page.contentWindow!
-          .fetch(other.toJS, RequestInit(mode: 'no-cors'))
-          .toDart;
+      final response = await page.contentWindow!.fetch(api.toJS).toDart;
       // A worker would save it after answering, while the page goes on.
       await Future<void>.delayed(const Duration(milliseconds: 300));
 
-      expect(response.type, equals('opaque'));
+      expect(response.ok, isTrue);
+      final origin = Uri.parse(window.location.href).origin;
       final kept = [
         for (final name in await _cacheNames()) ...await _keys(name),
       ];
