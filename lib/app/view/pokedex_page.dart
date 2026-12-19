@@ -199,6 +199,9 @@ class _PokedexPageState extends State<PokedexPage> {
     _wide =
         MediaQuery.sizeOf(context).width >= AppBreakpoints.twoPane &&
         MediaQuery.textScalerOf(context).scale(1) < AppBreakpoints.largeText;
+    // A flight belongs to the panes it started in: one column ends it, and
+    // the panes that come back do not fly it again.
+    if (!_wide) _takeoff = null;
     final list = KeyedSubtree(
       key: _list,
       child: ListAnchor(
