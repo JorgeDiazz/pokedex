@@ -671,6 +671,39 @@ void main() {
       });
 
       testWidgets(
+        'AC-R6 where there is a pointer, the scrollbar of the list stays in '
+        'sight in a room of its own, beside the refresh button',
+        variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+        (tester) async {
+          await pumpApp(tester, size: _wide);
+
+          final bar = tester.widget<Scrollbar>(
+            find
+                .descendant(
+                  of: find.byType(PokedexView),
+                  matching: find.byType(Scrollbar),
+                )
+                .first,
+          );
+          final refresh = tester.getRect(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is AppIconButton &&
+                  widget.semanticLabel == _l10n.refreshList,
+            ),
+          );
+          final list = tester.getRect(find.byType(PokedexView));
+
+          expect(bar.thumbVisibility, isTrue);
+          expect(
+            refresh.right,
+            lessThanOrEqualTo(list.right - AppSizes.scrollbarGutter),
+          );
+          expect(refresh.width, greaterThanOrEqualTo(AppSizes.touchTarget));
+        },
+      );
+
+      testWidgets(
         'AC-R6 a row answers the pointer with its tone and the cursor of '
         'what can be pressed',
         variant: TargetPlatformVariant.only(TargetPlatform.macOS),
