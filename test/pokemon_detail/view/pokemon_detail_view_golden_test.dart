@@ -12,8 +12,8 @@ import '../../helpers/screen_goldens.dart';
 void main() => pokemonDetailViewGoldens(GoldenVariant.ci);
 
 /// One sheet of every state of the detail per screen and theme, drawn from
-/// its previews: the stats in sight, as bars and as a radar with the
-/// explanation of its scale open.
+/// its previews: the loaded one with its header, and its stats in sight as
+/// bars and as a radar with the explanation of its scale open.
 void pokemonDetailViewGoldens(GoldenVariant variant) => screenGoldens(
   variant,
   () {
@@ -31,9 +31,15 @@ void pokemonDetailViewGoldens(GoldenVariant variant) => screenGoldens(
             builder: () => goldenSheet(
               {
                 for (final MapEntry(key: name, value: (state, :radar))
-                    in pokemonDetailViewStates.entries)
+                    in pokemonDetailViewStates.entries) ...{
                   name: () =>
                       pokemonDetailViewScreen(state, size: size, radar: radar),
+                  // The loaded detail keeps its header in sight, and a frame
+                  // of its own shows its stats.
+                  if (name == 'detail')
+                    'detail_bars': () =>
+                        pokemonDetailViewScreen(state, size: size),
+                },
               },
               size: size,
               theme: data,
@@ -45,19 +51,22 @@ void pokemonDetailViewGoldens(GoldenVariant variant) => screenGoldens(
   },
 );
 
-/// Scrolls each loaded detail to the end of its stats, which a phone shows
-/// under the fold, and opens the explanation of the radar.
+/// Brings the stats of the two frames that show them to the middle of
+/// their screen, which a phone shows under the fold, and opens the
+/// explanation of the radar.
 Future<void> _showStats(WidgetTester tester) async {
-  for (final name in ['detail', 'detail_radar']) {
-    await Scrollable.ensureVisible(
-      tester.element(
-        find.descendant(
-          of: goldenScreen(name),
-          matching: find.byType(StatTotal),
-        ),
-      ),
-      alignment: 1,
-    );
+  for (final name in ['detail_bars', 'detail_radar']) {
+    // The bars or the radar, with their total.
+    final stats = find
+        .ancestor(
+          of: find.descendant(
+            of: goldenScreen(name),
+            matching: find.byType(StatTotal),
+          ),
+          matching: find.byType(Column),
+        )
+        .first;
+    await Scrollable.ensureVisible(tester.element(stats), alignment: 0.5);
   }
   await tester.pump();
   await tester.tap(
