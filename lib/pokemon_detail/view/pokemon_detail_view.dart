@@ -363,11 +363,17 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
                     ),
                     child: _data(
                       state,
+                      // A width from the height holds even when the labels
+                      // need more room: with larger text the radar takes the
+                      // room it needs and the data scrolls.
                       chartWidth:
-                          size.height *
-                          (compact
-                              ? AppLayout.radarShareCompact
-                              : AppLayout.radarShare),
+                          MediaQuery.textScalerOf(context) ==
+                              TextScaler.noScaling
+                          ? size.height *
+                                (compact
+                                    ? AppLayout.radarShareCompact
+                                    : AppLayout.radarShare)
+                          : null,
                     ),
                   ),
                 ),
