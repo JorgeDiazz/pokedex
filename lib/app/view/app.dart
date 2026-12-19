@@ -23,8 +23,9 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   final _router = GoRouter(
     routes: $appRoutes,
-    errorPageBuilder: (context, state) =>
-        const NoTransitionPage<void>(child: NotFoundPage()),
+    errorPageBuilder: (context, state) => NoTransitionPage<void>(
+      child: NotFoundPage(asked: state.uri.pathSegments.lastOrNull ?? ''),
+    ),
   );
 
   @override
