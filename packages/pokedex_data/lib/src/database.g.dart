@@ -809,6 +809,18 @@ class $PokemonDetailsTable extends PokemonDetails
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _hiddenAbilitiesMeta = const VerificationMeta(
+    'hiddenAbilities',
+  );
+  @override
+  late final GeneratedColumn<String> hiddenAbilities = GeneratedColumn<String>(
+    'hidden_abilities',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
   static const VerificationMeta _hpMeta = const VerificationMeta('hp');
   @override
   late final GeneratedColumn<int> hp = GeneratedColumn<int>(
@@ -888,6 +900,7 @@ class $PokemonDetailsTable extends PokemonDetails
     heightMeters,
     weightKilograms,
     abilities,
+    hiddenAbilities,
     hp,
     attack,
     defense,
@@ -954,6 +967,15 @@ class $PokemonDetailsTable extends PokemonDetails
       );
     } else if (isInserting) {
       context.missing(_abilitiesMeta);
+    }
+    if (data.containsKey('hidden_abilities')) {
+      context.handle(
+        _hiddenAbilitiesMeta,
+        hiddenAbilities.isAcceptableOrUnknown(
+          data['hidden_abilities']!,
+          _hiddenAbilitiesMeta,
+        ),
+      );
     }
     if (data.containsKey('hp')) {
       context.handle(_hpMeta, hp.isAcceptableOrUnknown(data['hp']!, _hpMeta));
@@ -1051,6 +1073,10 @@ class $PokemonDetailsTable extends PokemonDetails
         DriftSqlType.string,
         data['${effectivePrefix}abilities'],
       )!,
+      hiddenAbilities: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hidden_abilities'],
+      )!,
       hp: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}hp'],
@@ -1128,6 +1154,12 @@ class SavedDetail extends DataClass implements Insertable<SavedDetail> {
   /// The names of the abilities, as a JSON list.
   final String abilities;
 
+  /// The names of the abilities that are hidden, as a JSON list (AC-D8).
+  ///
+  /// The version 1 of the schema did not keep them: its details migrate with
+  /// the list empty, and stale.
+  final String hiddenAbilities;
+
   /// The base stat `hp`.
   final int hp;
 
@@ -1157,6 +1189,7 @@ class SavedDetail extends DataClass implements Insertable<SavedDetail> {
     required this.heightMeters,
     required this.weightKilograms,
     required this.abilities,
+    required this.hiddenAbilities,
     required this.hp,
     required this.attack,
     required this.defense,
@@ -1186,6 +1219,7 @@ class SavedDetail extends DataClass implements Insertable<SavedDetail> {
     map['height_meters'] = Variable<double>(heightMeters);
     map['weight_kilograms'] = Variable<double>(weightKilograms);
     map['abilities'] = Variable<String>(abilities);
+    map['hidden_abilities'] = Variable<String>(hiddenAbilities);
     map['hp'] = Variable<int>(hp);
     map['attack'] = Variable<int>(attack);
     map['defense'] = Variable<int>(defense);
@@ -1214,6 +1248,7 @@ class SavedDetail extends DataClass implements Insertable<SavedDetail> {
       heightMeters: Value(heightMeters),
       weightKilograms: Value(weightKilograms),
       abilities: Value(abilities),
+      hiddenAbilities: Value(hiddenAbilities),
       hp: Value(hp),
       attack: Value(attack),
       defense: Value(defense),
@@ -1242,6 +1277,7 @@ class SavedDetail extends DataClass implements Insertable<SavedDetail> {
       heightMeters: serializer.fromJson<double>(json['heightMeters']),
       weightKilograms: serializer.fromJson<double>(json['weightKilograms']),
       abilities: serializer.fromJson<String>(json['abilities']),
+      hiddenAbilities: serializer.fromJson<String>(json['hiddenAbilities']),
       hp: serializer.fromJson<int>(json['hp']),
       attack: serializer.fromJson<int>(json['attack']),
       defense: serializer.fromJson<int>(json['defense']),
@@ -1267,6 +1303,7 @@ class SavedDetail extends DataClass implements Insertable<SavedDetail> {
       'heightMeters': serializer.toJson<double>(heightMeters),
       'weightKilograms': serializer.toJson<double>(weightKilograms),
       'abilities': serializer.toJson<String>(abilities),
+      'hiddenAbilities': serializer.toJson<String>(hiddenAbilities),
       'hp': serializer.toJson<int>(hp),
       'attack': serializer.toJson<int>(attack),
       'defense': serializer.toJson<int>(defense),
@@ -1286,6 +1323,7 @@ class SavedDetail extends DataClass implements Insertable<SavedDetail> {
     double? heightMeters,
     double? weightKilograms,
     String? abilities,
+    String? hiddenAbilities,
     int? hp,
     int? attack,
     int? defense,
@@ -1304,6 +1342,7 @@ class SavedDetail extends DataClass implements Insertable<SavedDetail> {
     heightMeters: heightMeters ?? this.heightMeters,
     weightKilograms: weightKilograms ?? this.weightKilograms,
     abilities: abilities ?? this.abilities,
+    hiddenAbilities: hiddenAbilities ?? this.hiddenAbilities,
     hp: hp ?? this.hp,
     attack: attack ?? this.attack,
     defense: defense ?? this.defense,
@@ -1332,6 +1371,9 @@ class SavedDetail extends DataClass implements Insertable<SavedDetail> {
           ? data.weightKilograms.value
           : this.weightKilograms,
       abilities: data.abilities.present ? data.abilities.value : this.abilities,
+      hiddenAbilities: data.hiddenAbilities.present
+          ? data.hiddenAbilities.value
+          : this.hiddenAbilities,
       hp: data.hp.present ? data.hp.value : this.hp,
       attack: data.attack.present ? data.attack.value : this.attack,
       defense: data.defense.present ? data.defense.value : this.defense,
@@ -1357,6 +1399,7 @@ class SavedDetail extends DataClass implements Insertable<SavedDetail> {
           ..write('heightMeters: $heightMeters, ')
           ..write('weightKilograms: $weightKilograms, ')
           ..write('abilities: $abilities, ')
+          ..write('hiddenAbilities: $hiddenAbilities, ')
           ..write('hp: $hp, ')
           ..write('attack: $attack, ')
           ..write('defense: $defense, ')
@@ -1378,6 +1421,7 @@ class SavedDetail extends DataClass implements Insertable<SavedDetail> {
     heightMeters,
     weightKilograms,
     abilities,
+    hiddenAbilities,
     hp,
     attack,
     defense,
@@ -1398,6 +1442,7 @@ class SavedDetail extends DataClass implements Insertable<SavedDetail> {
           other.heightMeters == this.heightMeters &&
           other.weightKilograms == this.weightKilograms &&
           other.abilities == this.abilities &&
+          other.hiddenAbilities == this.hiddenAbilities &&
           other.hp == this.hp &&
           other.attack == this.attack &&
           other.defense == this.defense &&
@@ -1416,6 +1461,7 @@ class PokemonDetailsCompanion extends UpdateCompanion<SavedDetail> {
   final Value<double> heightMeters;
   final Value<double> weightKilograms;
   final Value<String> abilities;
+  final Value<String> hiddenAbilities;
   final Value<int> hp;
   final Value<int> attack;
   final Value<int> defense;
@@ -1432,6 +1478,7 @@ class PokemonDetailsCompanion extends UpdateCompanion<SavedDetail> {
     this.heightMeters = const Value.absent(),
     this.weightKilograms = const Value.absent(),
     this.abilities = const Value.absent(),
+    this.hiddenAbilities = const Value.absent(),
     this.hp = const Value.absent(),
     this.attack = const Value.absent(),
     this.defense = const Value.absent(),
@@ -1449,6 +1496,7 @@ class PokemonDetailsCompanion extends UpdateCompanion<SavedDetail> {
     required double heightMeters,
     required double weightKilograms,
     required String abilities,
+    this.hiddenAbilities = const Value.absent(),
     required int hp,
     required int attack,
     required int defense,
@@ -1477,6 +1525,7 @@ class PokemonDetailsCompanion extends UpdateCompanion<SavedDetail> {
     Expression<double>? heightMeters,
     Expression<double>? weightKilograms,
     Expression<String>? abilities,
+    Expression<String>? hiddenAbilities,
     Expression<int>? hp,
     Expression<int>? attack,
     Expression<int>? defense,
@@ -1494,6 +1543,7 @@ class PokemonDetailsCompanion extends UpdateCompanion<SavedDetail> {
       if (heightMeters != null) 'height_meters': heightMeters,
       if (weightKilograms != null) 'weight_kilograms': weightKilograms,
       if (abilities != null) 'abilities': abilities,
+      if (hiddenAbilities != null) 'hidden_abilities': hiddenAbilities,
       if (hp != null) 'hp': hp,
       if (attack != null) 'attack': attack,
       if (defense != null) 'defense': defense,
@@ -1513,6 +1563,7 @@ class PokemonDetailsCompanion extends UpdateCompanion<SavedDetail> {
     Value<double>? heightMeters,
     Value<double>? weightKilograms,
     Value<String>? abilities,
+    Value<String>? hiddenAbilities,
     Value<int>? hp,
     Value<int>? attack,
     Value<int>? defense,
@@ -1530,6 +1581,7 @@ class PokemonDetailsCompanion extends UpdateCompanion<SavedDetail> {
       heightMeters: heightMeters ?? this.heightMeters,
       weightKilograms: weightKilograms ?? this.weightKilograms,
       abilities: abilities ?? this.abilities,
+      hiddenAbilities: hiddenAbilities ?? this.hiddenAbilities,
       hp: hp ?? this.hp,
       attack: attack ?? this.attack,
       defense: defense ?? this.defense,
@@ -1573,6 +1625,9 @@ class PokemonDetailsCompanion extends UpdateCompanion<SavedDetail> {
     if (abilities.present) {
       map['abilities'] = Variable<String>(abilities.value);
     }
+    if (hiddenAbilities.present) {
+      map['hidden_abilities'] = Variable<String>(hiddenAbilities.value);
+    }
     if (hp.present) {
       map['hp'] = Variable<int>(hp.value);
     }
@@ -1610,6 +1665,7 @@ class PokemonDetailsCompanion extends UpdateCompanion<SavedDetail> {
           ..write('heightMeters: $heightMeters, ')
           ..write('weightKilograms: $weightKilograms, ')
           ..write('abilities: $abilities, ')
+          ..write('hiddenAbilities: $hiddenAbilities, ')
           ..write('hp: $hp, ')
           ..write('attack: $attack, ')
           ..write('defense: $defense, ')
@@ -2671,6 +2727,7 @@ typedef $$PokemonDetailsTableCreateCompanionBuilder =
       required double heightMeters,
       required double weightKilograms,
       required String abilities,
+      Value<String> hiddenAbilities,
       required int hp,
       required int attack,
       required int defense,
@@ -2689,6 +2746,7 @@ typedef $$PokemonDetailsTableUpdateCompanionBuilder =
       Value<double> heightMeters,
       Value<double> weightKilograms,
       Value<String> abilities,
+      Value<String> hiddenAbilities,
       Value<int> hp,
       Value<int> attack,
       Value<int> defense,
@@ -2746,6 +2804,11 @@ class $$PokemonDetailsTableFilterComposer
 
   ColumnFilters<String> get abilities => $composableBuilder(
     column: $table.abilities,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hiddenAbilities => $composableBuilder(
+    column: $table.hiddenAbilities,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2835,6 +2898,11 @@ class $$PokemonDetailsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get hiddenAbilities => $composableBuilder(
+    column: $table.hiddenAbilities,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get hp => $composableBuilder(
     column: $table.hp,
     builder: (column) => ColumnOrderings(column),
@@ -2916,6 +2984,11 @@ class $$PokemonDetailsTableAnnotationComposer
   GeneratedColumn<String> get abilities =>
       $composableBuilder(column: $table.abilities, builder: (column) => column);
 
+  GeneratedColumn<String> get hiddenAbilities => $composableBuilder(
+    column: $table.hiddenAbilities,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get hp =>
       $composableBuilder(column: $table.hp, builder: (column) => column);
 
@@ -2987,6 +3060,7 @@ class $$PokemonDetailsTableTableManager
                 Value<double> heightMeters = const Value.absent(),
                 Value<double> weightKilograms = const Value.absent(),
                 Value<String> abilities = const Value.absent(),
+                Value<String> hiddenAbilities = const Value.absent(),
                 Value<int> hp = const Value.absent(),
                 Value<int> attack = const Value.absent(),
                 Value<int> defense = const Value.absent(),
@@ -3003,6 +3077,7 @@ class $$PokemonDetailsTableTableManager
                 heightMeters: heightMeters,
                 weightKilograms: weightKilograms,
                 abilities: abilities,
+                hiddenAbilities: hiddenAbilities,
                 hp: hp,
                 attack: attack,
                 defense: defense,
@@ -3021,6 +3096,7 @@ class $$PokemonDetailsTableTableManager
                 required double heightMeters,
                 required double weightKilograms,
                 required String abilities,
+                Value<String> hiddenAbilities = const Value.absent(),
                 required int hp,
                 required int attack,
                 required int defense,
@@ -3037,6 +3113,7 @@ class $$PokemonDetailsTableTableManager
                 heightMeters: heightMeters,
                 weightKilograms: weightKilograms,
                 abilities: abilities,
+                hiddenAbilities: hiddenAbilities,
                 hp: hp,
                 attack: attack,
                 defense: defense,

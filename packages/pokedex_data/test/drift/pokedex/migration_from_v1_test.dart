@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:drift/drift.dart'
-    show ApplyInterceptor, QueryExecutor, QueryInterceptor, driftRuntimeOptions;
+import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:pokedex_data/pokedex_data.dart';
 import 'package:pokedex_data/src/mappers.dart';
@@ -9,28 +8,6 @@ import 'package:pokedex_domain/pokedex_domain.dart';
 import 'package:test/test.dart';
 
 import 'generated/schema.dart';
-
-/// Breaks the first statement that [breaks] accepts, as a migration that
-/// the app stopped halfway would.
-class _Interruption extends QueryInterceptor {
-  new(this.breaks);
-
-  final bool Function(String statement) breaks;
-  bool _done = false;
-
-  @override
-  Future<void> runCustom(
-    QueryExecutor executor,
-    String statement,
-    List<Object?> args,
-  ) {
-    if (!_done && breaks(statement)) {
-      _done = true;
-      throw StateError('interrupted: $statement');
-    }
-    return executor.runCustom(statement, args);
-  }
-}
 
 /// The version 1 of the schema is out in the live demo, so a visitor may
 /// have a database of it with pages, details and images saved: the
@@ -150,16 +127,19 @@ void main() {
 
     test('AC-O7 left halfway by a migration that stopped, is as the version '
         '1 left it, and the next opening migrates it with its data', () async {
-      final interrupted = PokedexDatabase(
-        saved.newConnection().interceptWith(
-          _Interruption((statement) => statement.startsWith('UPDATE')),
-        ),
+      // The step stops after it adds the column, as it would if the app
+      // were closed there.
+      saved.rawDatabase.execute(
+        'CREATE TRIGGER stop BEFORE UPDATE ON pokemon_details '
+        "BEGIN SELECT RAISE(ABORT, 'stopped'); END",
       );
+      final interrupted = PokedexDatabase(saved.newConnection());
       await expectLater(
         interrupted.customSelect('SELECT 1').get(),
         throwsA(anything),
       );
       await interrupted.close();
+      saved.rawDatabase.execute('DROP TRIGGER stop');
       final columns = saved.rawDatabase.select(
         'SELECT name FROM pragma_table_info(?)',
         ['pokemon_details'],

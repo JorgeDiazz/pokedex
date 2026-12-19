@@ -69,7 +69,7 @@ extension PokemonResponseMapper on PokemonResponse {
       weightKilograms: weight / 10,
       abilities: [
         for (final slot in abilities)
-          PokemonAbility(name: slot.ability.name, isHidden: false),
+          PokemonAbility(name: slot.ability.name, isHidden: slot.isHidden),
       ],
       stats: PokemonStats(
         hp: stat('hp'),

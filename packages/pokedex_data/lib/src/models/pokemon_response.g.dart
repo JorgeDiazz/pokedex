@@ -59,9 +59,10 @@ PokemonAbilitySlot _$PokemonAbilitySlotFromJson(Map<String, dynamic> json) =>
           'ability',
           (v) => NamedResource.fromJson(v as Map<String, dynamic>),
         ),
+        isHidden: $checkedConvert('is_hidden', (v) => v as bool),
       );
       return val;
-    });
+    }, fieldKeyMap: const {'isHidden': 'is_hidden'});
 
 PokemonStatSlot _$PokemonStatSlotFromJson(Map<String, dynamic> json) =>
     $checkedCreate('PokemonStatSlot', json, ($checkedConvert) {

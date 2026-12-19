@@ -81,6 +81,12 @@ class PokemonDetails extends Table {
   /// The names of the abilities, as a JSON list.
   TextColumn get abilities => text()();
 
+  /// The names of the abilities that are hidden, as a JSON list (AC-D8).
+  ///
+  /// The version 1 of the schema did not keep them: its details migrate with
+  /// the list empty, and stale.
+  TextColumn get hiddenAbilities => text().withDefault(const Constant('[]'))();
+
   /// The base stat `hp`.
   IntColumn get hp => integer()();
 
