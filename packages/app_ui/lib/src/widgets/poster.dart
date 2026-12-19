@@ -9,6 +9,7 @@ import 'package:app_ui/src/tokens/app_spacing.dart';
 import 'package:app_ui/src/tokens/app_type_palette.dart';
 import 'package:app_ui/src/tokens/app_typography.dart';
 import 'package:app_ui/src/widgets/fit_text.dart';
+import 'package:app_ui/src/widgets/sprite_flight.dart';
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -259,13 +260,16 @@ class _PosterState extends State<Poster> with TickerProviderStateMixin {
     );
   }
 
-  Widget _art(AppColors colors) => PosterArt(
-    sprite: widget.sprite,
-    artwork: widget.artwork,
-    semanticLabel: widget.artworkSemanticLabel,
-    dissolve: _dissolve,
-    settle: _settle,
-    shadow: colors.ink,
+  Widget _art(AppColors colors) => SpriteFlight(
+    number: widget.number,
+    child: PosterArt(
+      sprite: widget.sprite,
+      artwork: widget.artwork,
+      semanticLabel: widget.artworkSemanticLabel,
+      dissolve: _dissolve,
+      settle: _settle,
+      shadow: colors.ink,
+    ),
   );
 }
 
