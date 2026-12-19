@@ -308,6 +308,20 @@ void main() {
       expect(find.byType(SpritePlaceholder), findsNothing);
     });
 
+    testWidgets('AC-O10 does not ask again for a sprite that does not exist '
+        'when the connection comes back', (tester) async {
+      repository.onLoadImage = (_) async => throw const NotFound();
+      await pumpList(tester);
+      monitor.statuses.add(ConnectionStatus.offline);
+      final asked = repository.images.length;
+
+      monitor.statuses.add(ConnectionStatus.online);
+      await _settle(tester);
+
+      expect(asked, greaterThan(0));
+      expect(repository.images, hasLength(asked));
+    });
+
     testWidgets('AC-L6 shows a failure with its reason and a retry when the '
         'first page fails', (tester) async {
       repository.pageFailure = (_) => const ServerError();

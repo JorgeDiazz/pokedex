@@ -49,6 +49,7 @@ void main() {
       source: source,
       load: loads.load,
       retryToken: retryToken,
+      retryOn: (error) => error is _Failure,
       builder: (context, image) {
         built.add(image);
         return const SizedBox.square(dimension: 40);
@@ -111,6 +112,20 @@ void main() {
 
       expect(loads.requests, equals([sprite, sprite]));
       expect(built.last.bytes, same(bytes));
+    });
+
+    testWidgets('AC-O10 does not load again, when the retry token changes, '
+        'an image that failed in a way that a retry does not mend', (
+      tester,
+    ) async {
+      await tester.pumpApp(subject(source: sprite, retryToken: 0));
+      loads.fail(const FormatException());
+      await tester.pump(Duration.zero);
+
+      await tester.pumpApp(subject(source: sprite, retryToken: 1));
+
+      expect(loads.requests, equals([sprite]));
+      expect(built.last.failed, isTrue);
     });
 
     testWidgets('AC-O10 does not load again an image that arrived when the '

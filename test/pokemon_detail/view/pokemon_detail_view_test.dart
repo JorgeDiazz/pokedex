@@ -521,6 +521,22 @@ void main() {
       expect(poster(tester).artwork, isA<Image>());
     });
 
+    testWidgets('AC-O10 does not ask again for an image that failed for '
+        'another reason than the connection when the connection comes back', (
+      tester,
+    ) async {
+      repository.onLoadImage = (_) async => throw const ServerError();
+      await pumpDetail(tester, entry: _entry);
+      monitor.statuses.add(ConnectionStatus.offline);
+      final asked = List.of(repository.images);
+
+      monitor.statuses.add(ConnectionStatus.online);
+      await _settle(tester);
+
+      expect(asked, containsAll([_sprite, _artwork]));
+      expect(repository.images, equals(asked));
+    });
+
     testWidgets('AC-L13 shows a placeholder when the sprite does not exist', (
       tester,
     ) async {
