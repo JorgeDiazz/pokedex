@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tool/web_imports.dart';
 import 'rules.dart';
 
 /// Packages that any file of `lib/` may import.
@@ -266,6 +267,11 @@ void main() {
 
     test('G-A5 no widget or Cubit imports an HTTP client or a database', () {
       expect(forbiddenImports(outsideApp, _httpAndDatabaseImports), isEmpty);
+    });
+
+    test('G-A8 nothing that the web build reaches imports a library only '
+        'for Android and iOS', () {
+      expect(nativeImportsOnTheWeb(root), isEmpty);
     });
 
     test('G-A6 app_ui depends only on Flutter and material_ui', () {
