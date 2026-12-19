@@ -147,6 +147,22 @@ void main() {
       );
     });
 
+    testWidgets('AC-D3 an address that is no route shows the number that '
+        'was asked, as it was written', (tester) async {
+      await pumpApp(tester, location: '/pokemon/abc');
+
+      expect(find.text('#abc'), findsOneWidget);
+    });
+
+    testWidgets('AC-D3 a negative number shows as it was asked, not padded', (
+      tester,
+    ) async {
+      await pumpApp(tester, location: '/pokemon/-1');
+
+      expect(find.text('#-1'), findsWidgets);
+      expect(find.text('#00-1'), findsNothing);
+    });
+
     testWidgets('0006 an address that is no route shows the state of a '
         'Pokémon that does not exist, with the way back to the list', (
       tester,
