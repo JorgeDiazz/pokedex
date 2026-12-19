@@ -224,6 +224,16 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 110 | Un commit de test que pasa al llegar solo se admite si fija un comportamiento que ya existe, y su título empieza por "pin" | Hace falta distinguir el test que guió un cambio del que solo lo asegura, como el que se añade para que una mutación deje de sobrevivir | Agente | [convenciones](conventions.md), G-T4 |
 | 111 | El bloque de Cubits pasó tres revisiones independientes y una reverificación antes de integrarse | Cada una encontró menos: dos errores de fondo, un problema de diseño y dos casos de borde. Entre todas sembraron más de 150 mutaciones | Agente | AC-H4 |
 
+## 19 de diciembre de 2026: sistema de diseño
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 112 | El prototipo aprobado se exportó a `design/`, con sus tokens y lo que la app no reproduce de él | Es la referencia que se lee antes de tocar la interfaz. Lo que se aparta del prototipo queda escrito con su razón, para que no parezca un descuido | Agente | `design/README.md`, [0009](decisions/0009-visual-design.md) |
+| 113 | Las dos tipografías se empaquetan en la app recortadas: 141 KB en lugar de 2,6 MB | El diseño usa una fracción de sus pesos y ejes y 208 caracteres. Los nombres de PokéAPI solo usan letras, dígitos y guion. Ninguna de las dos licencias reserva el nombre, así que se conserva, y el recorte se reproduce byte a byte con el script que va junto a las fuentes | Jorge autorizó la descarga. El recorte lo decidió el agente | [0004](decisions/0004-offline-on-web.md), `packages/app_ui/assets/fonts/README.md` |
+| 114 | Los botones que son solo un ícono se dibujan con una superficie visible de 48 px, también el de información del radar | El criterio de tamaño táctil dice que ningún botón se ve pequeño con un área invisible alrededor, y el prototipo aprobado tenía una marca de 26 px dentro de un área de 48. Se aplica el criterio por encima del prototipo | Jorge | AC-R8, G-U10, `design/README.md` |
+| 115 | Ningún valor visual se escribe a mano en un componente: un test de `app_ui` rechaza duraciones, curvas, colores, espaciados, radios, tamaños de letra y medidas literales fuera de los tokens | La revisión sembró cada uno a mano y toda la verificación siguió en verde. Las vistas previas quedan fuera de esa regla: solo montan un componente y la app no las importa | Lo encontró el agente revisor | AC-M4, G-U4, [convenciones](conventions.md) |
+| 116 | El contraste, los tamaños táctiles y el texto al 200 % se comprueban en los dos temas y midiendo lo que se dibuja en pantalla, con las tipografías reales | Con solo el tema claro, el chip de tipo podía usar la tinta equivocada sin que ningún test fallara; en oscuro quedaba texto claro sobre amarillo, ilegible. Midiendo la caja del toque, un botón de 36 px dentro de 48 pasaba | Lo encontró el agente revisor | AC-U4, AC-R8 |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

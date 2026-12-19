@@ -64,7 +64,6 @@ void main() {
       'lib/src/pokemon_dto.g.dart',
       'lib/src/database.steps.dart',
       'lib/l10n/gen/app_localizations.dart',
-      'lib/pokedex/view/pokedex_preview.dart',
       'lib/src/tables.dart',
     ]) {
       test('AC-E11 does not count $excluded', () {
@@ -76,6 +75,20 @@ void main() {
         expect(failures, isEmpty);
       });
     }
+
+    test('AC-E11 counts the previews of the Widget Previewer, which the '
+        'tests draw', () {
+      final failures = check([
+        _record('lib/a.dart', hit: 10, found: 10),
+        _record('lib/src/previews/list_preview.dart', hit: 0, found: 100),
+      ]);
+
+      expect(failures, hasLength(2));
+      expect(
+        failures.first,
+        startsWith('lib/src/previews/list_preview.dart is at 0.0 %'),
+      );
+    });
 
     test('AC-E11 does not count the files of other packages', () {
       final verdict = checkCoverage(

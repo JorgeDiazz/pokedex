@@ -20,6 +20,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **9. Pantallas**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/entry_row_test.dart](../packages/app_ui/test/src/widgets/entry_row_test.dart)
   - [packages/pokedex_domain/test/src/pokedex_entry_test.dart](../packages/pokedex_domain/test/src/pokedex_entry_test.dart)
 
 ### AC-L3
@@ -40,6 +41,9 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
   - [test/pokedex/cubit/pokedex_cubit_test.dart](../test/pokedex/cubit/pokedex_cubit_test.dart)
 
 - **9. Pantallas**: pendiente
+
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/placeholders_test.dart](../packages/app_ui/test/src/widgets/placeholders_test.dart)
 
 ### AC-L6
 
@@ -68,6 +72,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **9. Pantallas**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/progress_rule_test.dart](../packages/app_ui/test/src/widgets/progress_rule_test.dart)
   - [packages/pokedex_domain/test/src/pokedex_listing_test.dart](../packages/pokedex_domain/test/src/pokedex_listing_test.dart)
 
 ### AC-L9
@@ -85,6 +90,9 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - **9. Pantallas**: pendiente
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/list_footer_test.dart](../packages/app_ui/test/src/widgets/list_footer_test.dart)
+
 ### AC-L11
 
 - **7. Cubits**: con test
@@ -93,6 +101,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **9. Pantallas**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/list_footer_test.dart](../packages/app_ui/test/src/widgets/list_footer_test.dart)
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
   - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
   - [packages/pokedex_domain/test/src/pokedex_listing_test.dart](../packages/pokedex_domain/test/src/pokedex_listing_test.dart)
@@ -109,6 +118,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **9. Pantallas**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/placeholders_test.dart](../packages/app_ui/test/src/widgets/placeholders_test.dart)
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
   - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
 
@@ -128,6 +138,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **9. Pantallas**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/entry_row_test.dart](../packages/app_ui/test/src/widgets/entry_row_test.dart)
+  - [packages/app_ui/test/src/widgets/masthead_test.dart](../packages/app_ui/test/src/widgets/masthead_test.dart)
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
   - [packages/pokedex_data/test/src/database_test.dart](../packages/pokedex_data/test/src/database_test.dart)
   - [packages/pokedex_domain/test/src/pokedex_entry_test.dart](../packages/pokedex_domain/test/src/pokedex_entry_test.dart)
@@ -143,6 +155,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **9. Pantallas**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/detail_data_test.dart](../packages/app_ui/test/src/widgets/detail_data_test.dart)
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
   - [packages/pokedex_domain/test/src/pokemon_detail_test.dart](../packages/pokedex_domain/test/src/pokemon_detail_test.dart)
 
@@ -179,6 +192,10 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **9. Pantallas**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/info_tip_test.dart](../packages/app_ui/test/src/widgets/info_tip_test.dart)
+  - [packages/app_ui/test/src/widgets/segmented_switch_test.dart](../packages/app_ui/test/src/widgets/segmented_switch_test.dart)
+  - [packages/app_ui/test/src/widgets/stat_bar_test.dart](../packages/app_ui/test/src/widgets/stat_bar_test.dart)
+  - [packages/app_ui/test/src/widgets/stat_radar_test.dart](../packages/app_ui/test/src/widgets/stat_radar_test.dart)
   - [packages/pokedex_domain/test/src/pokemon_detail_test.dart](../packages/pokedex_domain/test/src/pokemon_detail_test.dart)
 
 ### AC-D7
@@ -186,6 +203,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **9. Pantallas**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/poster_test.dart](../packages/app_ui/test/src/widgets/poster_test.dart)
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
   - [test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart](../test/pokemon_detail/cubit/pokemon_detail_cubit_test.dart)
   - [test/pokemon_detail/cubit/pokemon_detail_state_test.dart](../test/pokemon_detail/cubit/pokemon_detail_state_test.dart)
@@ -199,6 +217,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **9. Pantallas**: pendiente
 
 - También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/connection_notice_test.dart](../packages/app_ui/test/src/widgets/connection_notice_test.dart)
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
 
 ### AC-O2
@@ -304,6 +323,10 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - **10. Navegación y dos paneles**: pendiente
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/cover_test.dart](../packages/app_ui/test/src/widgets/cover_test.dart)
+  - [packages/app_ui/test/src/widgets/entry_row_test.dart](../packages/app_ui/test/src/widgets/entry_row_test.dart)
+
 ### AC-R4
 
 - **10. Navegación y dos paneles**: pendiente
@@ -312,9 +335,18 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - **10. Navegación y dos paneles**: pendiente
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/poster_test.dart](../packages/app_ui/test/src/widgets/poster_test.dart)
+  - [packages/app_ui/test/src/widgets/pressable_test.dart](../packages/app_ui/test/src/widgets/pressable_test.dart)
+  - [packages/app_ui/test/src/widgets/segmented_switch_test.dart](../packages/app_ui/test/src/widgets/segmented_switch_test.dart)
+
 ### AC-R6
 
 - **10. Navegación y dos paneles**: pendiente
+
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/entry_row_test.dart](../packages/app_ui/test/src/widgets/entry_row_test.dart)
+  - [packages/app_ui/test/src/widgets/pressable_test.dart](../packages/app_ui/test/src/widgets/pressable_test.dart)
 
 ### AC-R7
 
@@ -325,14 +357,46 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - **9. Pantallas**: pendiente
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/previews/gallery_fonts_test.dart](../packages/app_ui/test/src/previews/gallery_fonts_test.dart)
+  - [packages/app_ui/test/src/previews/gallery_test.dart](../packages/app_ui/test/src/previews/gallery_test.dart)
+  - [packages/app_ui/test/src/theme/app_theme_test.dart](../packages/app_ui/test/src/theme/app_theme_test.dart)
+  - [packages/app_ui/test/src/tokens/app_colors_test.dart](../packages/app_ui/test/src/tokens/app_colors_test.dart)
+  - [packages/app_ui/test/src/tokens/app_density_test.dart](../packages/app_ui/test/src/tokens/app_density_test.dart)
+  - [packages/app_ui/test/src/tokens/app_typography_test.dart](../packages/app_ui/test/src/tokens/app_typography_test.dart)
+  - [packages/app_ui/test/src/widgets/app_button_test.dart](../packages/app_ui/test/src/widgets/app_button_test.dart)
+  - [packages/app_ui/test/src/widgets/connection_notice_test.dart](../packages/app_ui/test/src/widgets/connection_notice_test.dart)
+  - [packages/app_ui/test/src/widgets/cover_test.dart](../packages/app_ui/test/src/widgets/cover_test.dart)
+  - [packages/app_ui/test/src/widgets/detail_data_test.dart](../packages/app_ui/test/src/widgets/detail_data_test.dart)
+  - [packages/app_ui/test/src/widgets/entry_row_test.dart](../packages/app_ui/test/src/widgets/entry_row_test.dart)
+  - [packages/app_ui/test/src/widgets/fit_text_test.dart](../packages/app_ui/test/src/widgets/fit_text_test.dart)
+  - [packages/app_ui/test/src/widgets/info_tip_test.dart](../packages/app_ui/test/src/widgets/info_tip_test.dart)
+  - [packages/app_ui/test/src/widgets/list_footer_test.dart](../packages/app_ui/test/src/widgets/list_footer_test.dart)
+  - [packages/app_ui/test/src/widgets/masthead_test.dart](../packages/app_ui/test/src/widgets/masthead_test.dart)
+  - [packages/app_ui/test/src/widgets/poster_test.dart](../packages/app_ui/test/src/widgets/poster_test.dart)
+  - [packages/app_ui/test/src/widgets/pressable_test.dart](../packages/app_ui/test/src/widgets/pressable_test.dart)
+  - [packages/app_ui/test/src/widgets/segmented_switch_test.dart](../packages/app_ui/test/src/widgets/segmented_switch_test.dart)
+  - [packages/app_ui/test/src/widgets/stat_bar_test.dart](../packages/app_ui/test/src/widgets/stat_bar_test.dart)
+  - [packages/app_ui/test/src/widgets/stat_radar_fonts_test.dart](../packages/app_ui/test/src/widgets/stat_radar_fonts_test.dart)
+  - [packages/app_ui/test/src/widgets/stat_radar_test.dart](../packages/app_ui/test/src/widgets/stat_radar_test.dart)
+  - [packages/app_ui/test/src/widgets/state_block_test.dart](../packages/app_ui/test/src/widgets/state_block_test.dart)
+
 ### AC-R9
 
 - **9. Pantallas**: pendiente
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/connection_notice_test.dart](../packages/app_ui/test/src/widgets/connection_notice_test.dart)
+  - [packages/app_ui/test/src/widgets/list_footer_test.dart](../packages/app_ui/test/src/widgets/list_footer_test.dart)
+  - [packages/app_ui/test/src/widgets/placeholders_test.dart](../packages/app_ui/test/src/widgets/placeholders_test.dart)
+  - [packages/app_ui/test/src/widgets/state_block_test.dart](../packages/app_ui/test/src/widgets/state_block_test.dart)
+
 ### AC-U1
 
 - **8. Sistema de diseño**: con test
-  - [packages/app_ui/test/src/app_theme_test.dart](../packages/app_ui/test/src/app_theme_test.dart)
+  - [packages/app_ui/test/src/theme/app_theme_test.dart](../packages/app_ui/test/src/theme/app_theme_test.dart)
+  - [packages/app_ui/test/src/tokens/app_colors_test.dart](../packages/app_ui/test/src/tokens/app_colors_test.dart)
+  - [packages/app_ui/test/src/tokens/app_type_palette_test.dart](../packages/app_ui/test/src/tokens/app_type_palette_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [test/app/view/app_test.dart](../test/app/view/app_test.dart)
@@ -345,29 +409,77 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - **9. Pantallas**: pendiente
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/state_block_test.dart](../packages/app_ui/test/src/widgets/state_block_test.dart)
+
 ### AC-U4
 
-- **8. Sistema de diseño**: pendiente
+- **8. Sistema de diseño**: con test
+  - [packages/app_ui/test/src/theme/app_theme_test.dart](../packages/app_ui/test/src/theme/app_theme_test.dart)
+  - [packages/app_ui/test/src/tokens/app_colors_test.dart](../packages/app_ui/test/src/tokens/app_colors_test.dart)
+  - [packages/app_ui/test/src/tokens/app_type_palette_test.dart](../packages/app_ui/test/src/tokens/app_type_palette_test.dart)
+  - [packages/app_ui/test/src/widgets/detail_data_test.dart](../packages/app_ui/test/src/widgets/detail_data_test.dart)
+  - [packages/app_ui/test/src/widgets/entry_row_test.dart](../packages/app_ui/test/src/widgets/entry_row_test.dart)
+  - [packages/app_ui/test/src/widgets/poster_test.dart](../packages/app_ui/test/src/widgets/poster_test.dart)
 
 ### AC-M1
 
 - **10. Navegación y dos paneles**: pendiente
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/poster_test.dart](../packages/app_ui/test/src/widgets/poster_test.dart)
+
 ### AC-M2
 
 - **9. Pantallas**: pendiente
+
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/widgets/poster_test.dart](../packages/app_ui/test/src/widgets/poster_test.dart)
+  - [packages/app_ui/test/src/widgets/stat_bar_test.dart](../packages/app_ui/test/src/widgets/stat_bar_test.dart)
+  - [packages/app_ui/test/src/widgets/stat_radar_test.dart](../packages/app_ui/test/src/widgets/stat_radar_test.dart)
 
 ### AC-M3
 
 - **9. Pantallas**: pendiente
 
+- También lo nombran, desde fuera de sus bloques:
+  - [packages/app_ui/test/src/tokens/app_motion_test.dart](../packages/app_ui/test/src/tokens/app_motion_test.dart)
+
 ### AC-M4
 
-- **8. Sistema de diseño**: pendiente
+- **8. Sistema de diseño**: con test
+  - [packages/app_ui/test/architecture/literals_test.dart](../packages/app_ui/test/architecture/literals_test.dart)
+  - [packages/app_ui/test/src/previews/gallery_test.dart](../packages/app_ui/test/src/previews/gallery_test.dart)
+  - [packages/app_ui/test/src/theme/app_theme_test.dart](../packages/app_ui/test/src/theme/app_theme_test.dart)
+  - [packages/app_ui/test/src/tokens/app_motion_test.dart](../packages/app_ui/test/src/tokens/app_motion_test.dart)
+  - [packages/app_ui/test/src/widgets/app_button_test.dart](../packages/app_ui/test/src/widgets/app_button_test.dart)
+  - [packages/app_ui/test/src/widgets/connection_notice_test.dart](../packages/app_ui/test/src/widgets/connection_notice_test.dart)
+  - [packages/app_ui/test/src/widgets/entrance_test.dart](../packages/app_ui/test/src/widgets/entrance_test.dart)
+  - [packages/app_ui/test/src/widgets/entry_row_test.dart](../packages/app_ui/test/src/widgets/entry_row_test.dart)
+  - [packages/app_ui/test/src/widgets/info_tip_test.dart](../packages/app_ui/test/src/widgets/info_tip_test.dart)
+  - [packages/app_ui/test/src/widgets/masthead_test.dart](../packages/app_ui/test/src/widgets/masthead_test.dart)
+  - [packages/app_ui/test/src/widgets/placeholders_test.dart](../packages/app_ui/test/src/widgets/placeholders_test.dart)
+  - [packages/app_ui/test/src/widgets/poster_test.dart](../packages/app_ui/test/src/widgets/poster_test.dart)
+  - [packages/app_ui/test/src/widgets/pressable_test.dart](../packages/app_ui/test/src/widgets/pressable_test.dart)
+  - [packages/app_ui/test/src/widgets/progress_rule_test.dart](../packages/app_ui/test/src/widgets/progress_rule_test.dart)
+  - [packages/app_ui/test/src/widgets/stat_bar_test.dart](../packages/app_ui/test/src/widgets/stat_bar_test.dart)
+  - [packages/app_ui/test/src/widgets/state_block_test.dart](../packages/app_ui/test/src/widgets/state_block_test.dart)
 
 ### AC-M5
 
-- **8. Sistema de diseño**: pendiente
+- **8. Sistema de diseño**: con test
+  - [packages/app_ui/test/src/tokens/app_motion_test.dart](../packages/app_ui/test/src/tokens/app_motion_test.dart)
+  - [packages/app_ui/test/src/widgets/app_button_test.dart](../packages/app_ui/test/src/widgets/app_button_test.dart)
+  - [packages/app_ui/test/src/widgets/connection_notice_test.dart](../packages/app_ui/test/src/widgets/connection_notice_test.dart)
+  - [packages/app_ui/test/src/widgets/entrance_test.dart](../packages/app_ui/test/src/widgets/entrance_test.dart)
+  - [packages/app_ui/test/src/widgets/entry_row_test.dart](../packages/app_ui/test/src/widgets/entry_row_test.dart)
+  - [packages/app_ui/test/src/widgets/masthead_test.dart](../packages/app_ui/test/src/widgets/masthead_test.dart)
+  - [packages/app_ui/test/src/widgets/placeholders_test.dart](../packages/app_ui/test/src/widgets/placeholders_test.dart)
+  - [packages/app_ui/test/src/widgets/poster_test.dart](../packages/app_ui/test/src/widgets/poster_test.dart)
+  - [packages/app_ui/test/src/widgets/pressable_test.dart](../packages/app_ui/test/src/widgets/pressable_test.dart)
+  - [packages/app_ui/test/src/widgets/stat_bar_test.dart](../packages/app_ui/test/src/widgets/stat_bar_test.dart)
+  - [packages/app_ui/test/src/widgets/stat_radar_test.dart](../packages/app_ui/test/src/widgets/stat_radar_test.dart)
+  - [packages/app_ui/test/src/widgets/state_block_test.dart](../packages/app_ui/test/src/widgets/state_block_test.dart)
 
 ### AC-M6
 
@@ -383,6 +495,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 - También lo nombran, desde fuera de sus bloques:
   - [test/app/view/app_test.dart](../test/app/view/app_test.dart)
+  - [test/l10n/fonts_test.dart](../test/l10n/fonts_test.dart)
   - [test/l10n/l10n_test.dart](../test/l10n/l10n_test.dart)
 
 ### AC-I2
@@ -462,7 +575,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-E7
 
-- **8. Sistema de diseño**: pendiente
+- **8. Sistema de diseño**: con test
+  - [packages/app_ui/test/src/previews/gallery_test.dart](../packages/app_ui/test/src/previews/gallery_test.dart)
 
 - **9. Pantallas**: pendiente
 

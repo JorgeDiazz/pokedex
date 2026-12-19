@@ -26,6 +26,7 @@ Si el enunciado o la especificación ya responden una pregunta, no la hagas. Si 
 | `packages/pokedex_domain/` | Entidades, fallos tipados y contratos. Dart puro |
 | `packages/pokedex_data/` | Cliente de PokéAPI, base de datos local y repositorio. Sin Flutter |
 | `packages/app_ui/` | Tokens, tema y componentes. No conoce el dominio |
+| `design/` | El prototipo aprobado y sus tokens. La interfaz se lee ahí antes de tocarla y tiene que igualarlo |
 | `tool/` | La verificación y sus scripts |
 | `.claude/` | Hooks, agente revisor y skills |
 

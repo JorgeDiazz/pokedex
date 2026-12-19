@@ -88,6 +88,15 @@ Flutter acorta solo las animaciones simples cuando Android pide quitarlas. Las r
 - El vuelo del sprite durante el gesto de volver de Android y de iOS.
 - Que el radar animado no cree capas costosas.
 
+## Verificado
+
+En `app_ui`, el 18 de diciembre de 2026, al construir el sistema de diseño:
+
+- **Cada componente tiene sus dos caminos.** Con movimiento completo, cada vista previa queda en reposo a los 900 ms, salvo las que llevan un indicador de carga. Con movimiento reducido, cada una está en reposo desde el primer cuadro o tras un fundido de 150 ms.
+- **Los puntos del estado sin conexión se encienden una sola vez.** En el prototipo parpadeaban cinco veces, 4,5 segundos, que es más de lo que permite el tercer principio.
+- **El título de la lista no cambia de peso al arrancar.** La fuente empaquetada lleva solo los pesos 800 y 900: el título aparece mientras la línea se dibuja.
+- **Un retraso nunca es un temporizador.** Las barras y el radar corren el resorte como curva dentro de un intervalo, y así un test puede esperar a que la pantalla se asiente.
+
 ## Qué sacrificamos
 
 - Más código propio que con un paquete: cerca de cincuenta líneas por el vuelo en dos paneles y otras tantas por el escalonado.

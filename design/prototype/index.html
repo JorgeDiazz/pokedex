@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F6F4">
+<title>Pokédex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500..900&family=Recursive:wght,MONO@400..900,0..1&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="shell">
+  <div class="banner" id="banner" role="status" aria-live="polite">
+    <div><p class="banner__in">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c5-5 13-5 18 0M6.5 12.5c3-3 8-3 11 0M10 16c1.2-1.2 2.8-1.2 4 0M4 3l16 18"/></svg>
+      <span id="banner-text">Sin conexión · mostrando datos guardados</span>
+    </p></div>
+  </div>
+
+  <div class="app" id="app" data-route="list">
+    <section class="list" id="list" aria-label="Listado de Pokémon">
+      <div class="list__scroll" id="scroll">
+        <header class="mast">
+          <div class="mast__row">
+            <h1 class="mast__title" id="title">Pokédex</h1>
+            <button class="icon-btn" id="refresh" type="button" aria-label="Actualizar lista">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6M19.4 10A8 8 0 1 0 20 13"/></svg>
+            </button>
+          </div>
+          <p class="mast__sub mono" id="sub">Índice nacional</p>
+          <div class="mast__rule" id="rule"></div>
+        </header>
+        <div class="list__body" id="body">
+          <ol class="rows" id="rows"></ol>
+          <div class="foot" id="foot"></div>
+        </div>
+      </div>
+    </section>
+
+    <main class="pane" id="pane" aria-label="Detalle"></main>
+  </div>
+</div>
+
+<!-- Prototype controls: not part of the design -->
+<aside class="proto" id="proto" aria-label="Controles del prototipo">
+  <span class="proto__tag">PROTOTIPO · CARTEL</span>
+  <button type="button" data-p="theme">Tema: sistema</button>
+  <button type="button" data-p="offline" aria-pressed="false">Sin conexión</button>
+  <button type="button" data-p="rm" aria-pressed="false">Reducir movimiento</button>
+  <span class="proto__sep">Estados</span>
+  <button type="button" data-s="">Normal</button>
+  <button type="button" data-s="skeleton">Esqueleto</button>
+  <button type="button" data-s="error">Error</button>
+  <button type="button" data-s="empty">Vacío</button>
+  <button type="button" data-s="notfound">No encontrado</button>
+</aside>
+
+<script src="app.js"></script>
+</body>
+</html>

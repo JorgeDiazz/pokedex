@@ -131,7 +131,7 @@ Detalle en la [decisión 0010](../docs/decisions/0010-motion.md).
 | AC-E8 | El README reporta el resultado de mutation testing sobre el paquete de datos y los Cubits | Propio | Importante |
 | AC-E9 | El README enlaza un video corto que muestra la app funcionando sin conexión | Propio | Importante |
 | AC-E10 | Un flujo de punta a punta corre automatizado contra una API falsa, dentro de CI, en Chrome, en un simulador de iOS y en un emulador de Android: abrir, paginar, abrir un detalle, volver, quedar sin conexión y seguir viendo lo guardado | P-7 | Importante |
-| AC-E11 | CI exige cobertura mínima: 100 % en `pokedex_domain` y `pokedex_data`, 90 % en la app y en `app_ui`, y ningún archivo por debajo de 80 %. No cuentan el código generado ni los archivos que solo declaran, como las tablas de la base y las vistas previas | P-7 | Importante |
+| AC-E11 | CI exige cobertura mínima: 100 % en `pokedex_domain` y `pokedex_data`, 90 % en la app y en `app_ui`, y ningún archivo por debajo de 80 %. No cuentan el código generado ni los archivos que solo declaran, como las tablas de la base. Las vistas previas sí cuentan: los tests las dibujan todas, en los dos temas | P-7 | Importante |
 | AC-E12 | Entrega continua: cada cambio en `main` despliega el demo web, cada pull request publica una vista previa y cada etiqueta de versión adjunta un APK de Android a una release de GitHub | Propio | Importante |
 | AC-E13 | El trabajo entra a `main` por pull requests pequeños con CI en verde. Cada uno cita los criterios que cubre | P-8 | Importante |
 
