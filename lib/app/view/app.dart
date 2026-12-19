@@ -39,8 +39,12 @@ class _AppState extends State<App> {
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: _router,
       // The notices of the connection and of the storage go over every
-      // screen.
-      builder: (context, child) => ConnectionBanner(child: child!),
+      // screen. Above the screens there is no Material yet to give their
+      // text its style.
+      builder: (context, child) => Material(
+        type: MaterialType.transparency,
+        child: ConnectionBanner(child: child!),
+      ),
     ),
   );
 }
