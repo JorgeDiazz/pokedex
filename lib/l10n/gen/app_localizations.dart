@@ -101,12 +101,6 @@ abstract class AppLocalizations {
   /// **'Pokédex'**
   String get appTitle;
 
-  /// Body of the placeholder home screen while the Pokédex is being built.
-  ///
-  /// In en, this message translates to:
-  /// **'Under construction'**
-  String get underConstruction;
-
   /// Line under the title of the list: how many Pokémon there are and how many of them were opened, which are the ones saved for offline use.
   ///
   /// In en, this message translates to:
@@ -280,6 +274,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This device cannot keep data · nothing is kept after you close the app'**
   String get storageTemporary;
+
+  /// Small line at the top of the cover of the right pane, while no Pokémon is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'National index'**
+  String get coverKicker;
+
+  /// Invitation of the cover of the right pane, while no Pokémon is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a Pokémon'**
+  String get coverTitle;
+
+  /// Last number of the range on the cover while the total of Pokémon is not known yet: four dots in place of its digits.
+  ///
+  /// In en, this message translates to:
+  /// **'····'**
+  String get coverTotalUnknown;
+
+  /// What the Tab and arrow keys do, in the keyboard hints of the cover.
+  ///
+  /// In en, this message translates to:
+  /// **'browse'**
+  String get coverBrowse;
+
+  /// What the Enter key does, in the keyboard hints of the cover.
+  ///
+  /// In en, this message translates to:
+  /// **'open'**
+  String get coverOpen;
+
+  /// What the Escape key does, in the keyboard hints of the cover.
+  ///
+  /// In en, this message translates to:
+  /// **'close'**
+  String get coverClose;
+
+  /// The Tab key, as written on its cap in the keyboard hints.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab'**
+  String get keyTab;
+
+  /// The up arrow key, as drawn on its cap in the keyboard hints.
+  ///
+  /// In en, this message translates to:
+  /// **'↑'**
+  String get keyUp;
+
+  /// The down arrow key, as drawn on its cap in the keyboard hints.
+  ///
+  /// In en, this message translates to:
+  /// **'↓'**
+  String get keyDown;
+
+  /// The Enter key, as written on its cap in the keyboard hints.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get keyEnter;
+
+  /// The Escape key, as written on its cap in the keyboard hints.
+  ///
+  /// In en, this message translates to:
+  /// **'Esc'**
+  String get keyEscape;
 
   /// Button and link that leave a detail for the list.
   ///

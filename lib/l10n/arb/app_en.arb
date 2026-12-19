@@ -4,10 +4,6 @@
   "@appTitle": {
     "description": "Name of the app, shown as the home screen title and as the browser tab title."
   },
-  "underConstruction": "Under construction",
-  "@underConstruction": {
-    "description": "Body of the placeholder home screen while the Pokédex is being built."
-  },
   "pokedexCounter": "{total} Pokémon · {opened} of {total} opened",
   "@pokedexCounter": {
     "description": "Line under the title of the list: how many Pokémon there are and how many of them were opened, which are the ones saved for offline use.",
@@ -152,6 +148,50 @@
   "storageTemporary": "This device cannot keep data · nothing is kept after you close the app",
   "@storageTemporary": {
     "description": "Notice over the screens while the storage of the device could not open and the data lives in memory."
+  },
+  "coverKicker": "National index",
+  "@coverKicker": {
+    "description": "Small line at the top of the cover of the right pane, while no Pokémon is selected."
+  },
+  "coverTitle": "Choose a Pokémon",
+  "@coverTitle": {
+    "description": "Invitation of the cover of the right pane, while no Pokémon is selected."
+  },
+  "coverTotalUnknown": "····",
+  "@coverTotalUnknown": {
+    "description": "Last number of the range on the cover while the total of Pokémon is not known yet: four dots in place of its digits."
+  },
+  "coverBrowse": "browse",
+  "@coverBrowse": {
+    "description": "What the Tab and arrow keys do, in the keyboard hints of the cover."
+  },
+  "coverOpen": "open",
+  "@coverOpen": {
+    "description": "What the Enter key does, in the keyboard hints of the cover."
+  },
+  "coverClose": "close",
+  "@coverClose": {
+    "description": "What the Escape key does, in the keyboard hints of the cover."
+  },
+  "keyTab": "Tab",
+  "@keyTab": {
+    "description": "The Tab key, as written on its cap in the keyboard hints."
+  },
+  "keyUp": "↑",
+  "@keyUp": {
+    "description": "The up arrow key, as drawn on its cap in the keyboard hints."
+  },
+  "keyDown": "↓",
+  "@keyDown": {
+    "description": "The down arrow key, as drawn on its cap in the keyboard hints."
+  },
+  "keyEnter": "Enter",
+  "@keyEnter": {
+    "description": "The Enter key, as written on its cap in the keyboard hints."
+  },
+  "keyEscape": "Esc",
+  "@keyEscape": {
+    "description": "The Escape key, as written on its cap in the keyboard hints."
   },
   "backToList": "Back to the list",
   "@backToList": {

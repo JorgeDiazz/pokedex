@@ -13,9 +13,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Pokédex';
 
   @override
-  String get underConstruction => 'Under construction';
-
-  @override
   String pokedexCounter(int total, int opened) {
     return '$total Pokémon · $opened of $total opened';
   }
@@ -123,6 +120,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storageTemporary =>
       'This device cannot keep data · nothing is kept after you close the app';
+
+  @override
+  String get coverKicker => 'National index';
+
+  @override
+  String get coverTitle => 'Choose a Pokémon';
+
+  @override
+  String get coverTotalUnknown => '····';
+
+  @override
+  String get coverBrowse => 'browse';
+
+  @override
+  String get coverOpen => 'open';
+
+  @override
+  String get coverClose => 'close';
+
+  @override
+  String get keyTab => 'Tab';
+
+  @override
+  String get keyUp => '↑';
+
+  @override
+  String get keyDown => '↓';
+
+  @override
+  String get keyEnter => 'Enter';
+
+  @override
+  String get keyEscape => 'Esc';
 
   @override
   String get backToList => 'Back to the list';

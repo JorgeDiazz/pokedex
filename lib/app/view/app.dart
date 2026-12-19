@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/app_scope.dart';
 import 'package:pokedex/app/dependencies.dart';
 import 'package:pokedex/app/routes.dart';
+import 'package:pokedex/app/view/not_found_page.dart';
 import 'package:pokedex/connection/view/connection_banner.dart';
 import 'package:pokedex/l10n/l10n.dart';
 
@@ -20,7 +21,11 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
-  final _router = GoRouter(routes: $appRoutes);
+  final _router = GoRouter(
+    routes: $appRoutes,
+    errorPageBuilder: (context, state) =>
+        const NoTransitionPage<void>(child: NotFoundPage()),
+  );
 
   @override
   void dispose() {
