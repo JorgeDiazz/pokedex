@@ -47,6 +47,7 @@ final excludedFiles = <RegExp>[
 /// report of its package.
 const declarationOnlyFiles = <String>{
   'packages/app_ui/lib/app_ui.dart',
+  'packages/app_ui/lib/previews.dart',
   'packages/app_ui/lib/src/previews/gallery_preview.dart',
   'packages/app_ui/lib/src/tokens/app_breakpoints.dart',
   'packages/app_ui/lib/src/tokens/app_spacing.dart',
