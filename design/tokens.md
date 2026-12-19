@@ -95,6 +95,7 @@ El texto del sistema hasta el 200 % no desborda nada: un nombre que no cabe se e
 | `AppSizes.hairline`, `outline`, `stroke`, `rule` | 1, 1,5, 2 y 4 px: línea entre filas, contorno de un control, trazo de un ícono y regla gruesa |
 | `AppSizes.focusRing`, `focusGap` | Anillo de foco de 3 px, a 2 px del control. Solo aparece con el teclado, y al instante |
 | `AppSizes.bar` | 56 px: la barra de un detalle |
+| `AppSizes.backdrop`, `coverSprite` | 420 y 384 px: lo más ancho que llegan la silueta de un estado y la imagen de la portada |
 | `AppBreakpoints.twoPane` | 840 px: desde ahí, listado y detalle comparten la pantalla |
 | `AppBreakpoints.compactHeight`, `compactPaneHeight` | 500 y 460 px de alto: hasta ahí, el listado y el detalle van compactos |
 | `AppBreakpoints.largeText` | 1,5: desde esa escala de texto, una pantalla donde los nombres no caben usa un solo panel |
@@ -112,6 +113,8 @@ Los tamaños que cambian con la densidad están en `AppMetrics`:
 | `totalPadding`: entre la regla y el total | 12 | 5 |
 | `stateHeight`: alto mínimo de un estado | 340 | 250 |
 | `stateMotifGap`, `stateActionGap`: bajo el motivo y sobre la acción de un estado | 26 y 26 | 10 y 12 |
+| `skeletonSprite`, `skeletonNumber`, `skeletonGap`, `skeletonName`: el relleno de una fila que carga | 52, 44, 8 y 24 | 36, 44, 5 y 16 |
+| `radarNameGap`, `radarFigureGap`: entre el valor de un eje y su nombre, al lado y debajo | 7 y 3 | 6 y 1 |
 
 El afiche mide el 56 % del alto de su panel y nunca menos de 400 px. El arte mide 300 px, o el 78 % del ancho si es menos, y sobresale 48 px por debajo. El radar mide como mucho 300 px de ancho; junto al afiche, lo que dé la altura del panel.
 

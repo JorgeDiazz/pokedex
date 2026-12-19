@@ -119,7 +119,6 @@ class SkeletonRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final metrics = AppMetrics.of(context);
-    final compact = metrics == AppMetrics.compact;
     return Container(
       height: metrics.rowHeight,
       padding: const EdgeInsetsDirectional.only(
@@ -135,8 +134,8 @@ class SkeletonRow extends StatelessWidget {
             width: metrics.sprite,
             child: Center(
               child: Skeleton(
-                width: compact ? 36 : 52,
-                height: compact ? 36 : 52,
+                width: metrics.skeletonSprite,
+                height: metrics.skeletonSprite,
               ),
             ),
           ),
@@ -146,11 +145,11 @@ class SkeletonRow extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Skeleton(width: 44, height: AppSpacing.s12),
-                SizedBox(height: compact ? 5 : AppSpacing.s8),
+                Skeleton(width: metrics.skeletonNumber, height: AppSpacing.s12),
+                SizedBox(height: metrics.skeletonGap),
                 FractionallySizedBox(
                   widthFactor: _nameWidths[index % _nameWidths.length],
-                  child: Skeleton(height: compact ? AppSpacing.s16 : 24),
+                  child: Skeleton(height: metrics.skeletonName),
                 ),
               ],
             ),

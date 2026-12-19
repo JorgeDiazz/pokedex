@@ -381,7 +381,7 @@ class _StateBlockState extends State<StateBlock>
                   PositionedDirectional(
                     end: -constraints.maxWidth * 0.1,
                     top: AppSpacing.s8,
-                    width: math.min(420, width * 0.86).toDouble(),
+                    width: math.min(AppSizes.backdrop, width * 0.86),
                     child: ExcludeSemantics(
                       child: AspectRatio(aspectRatio: 1, child: backdrop),
                     ),

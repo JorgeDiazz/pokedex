@@ -154,7 +154,7 @@ class Cover extends StatelessWidget {
                   end: size.width * 0.04,
                   bottom: size.height * 0.11,
                   width: [
-                    384.0,
+                    AppSizes.coverSprite,
                     size.width * 0.46,
                     size.height * 0.52,
                   ].reduce(math.min),

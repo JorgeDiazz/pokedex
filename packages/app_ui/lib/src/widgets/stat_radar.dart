@@ -348,6 +348,7 @@ class _AxisLabel extends StatelessWidget {
     final colors = AppColors.of(context);
     final text = AppTextStyles.of(context);
     final compact = AppDensity.isCompact(context);
+    final metrics = AppMetrics.of(context);
     final figureStyle = text.radarValue.copyWith(
       color: over ? colors.paper : colors.ink,
     );
@@ -372,7 +373,7 @@ class _AxisLabel extends StatelessWidget {
         _ => TextAlign.start,
       },
     );
-    final gap = SizedBox(width: compact ? AppSpacing.s6 : 7);
+    final gap = SizedBox(width: metrics.radarNameGap);
     final label = switch (place) {
       // The figure stays on the axis: the name hangs at its side.
       _AxisPlace.top => Row(
@@ -429,7 +430,7 @@ class _AxisLabel extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             FittedBox(fit: BoxFit.scaleDown, child: figure),
-            SizedBox(height: compact ? 1 : 3),
+            SizedBox(height: metrics.radarFigureGap),
             name,
           ],
         ),
@@ -441,7 +442,7 @@ class _AxisLabel extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             FittedBox(fit: BoxFit.scaleDown, child: figure),
-            SizedBox(height: compact ? 1 : 3),
+            SizedBox(height: metrics.radarFigureGap),
             name,
           ],
         ),

@@ -1,7 +1,8 @@
 import 'package:app_ui/src/tokens/app_density.dart';
 import 'package:flutter/widgets.dart';
 
-/// The sizes that do not change with the density: touch, lines and focus.
+/// The sizes that do not change with the density: touch, lines, focus and
+/// the largest images.
 abstract final class AppSizes {
   /// The least width and height of anything that can be pressed (AC-R8,
   /// G-U10).
@@ -38,6 +39,12 @@ abstract final class AppSizes {
 
   /// The longest line of running text, in characters.
   static const double measure = 36;
+
+  /// The widest that the silhouette behind a state gets.
+  static const double backdrop = 420;
+
+  /// The widest that the image of a row previewed on the cover gets.
+  static const double coverSprite = 384;
 }
 
 /// The sizes of the components, which shrink in a pane with little height.
@@ -63,6 +70,12 @@ enum AppMetrics {
     stateHeight: 340,
     stateMotifGap: 26,
     stateActionGap: 26,
+    skeletonSprite: 52,
+    skeletonNumber: 44,
+    skeletonGap: 8,
+    skeletonName: 24,
+    radarNameGap: 7,
+    radarFigureGap: 3,
   ),
 
   /// The sizes of a pane with little height.
@@ -86,6 +99,12 @@ enum AppMetrics {
     stateHeight: 250,
     stateMotifGap: 10,
     stateActionGap: 12,
+    skeletonSprite: 36,
+    skeletonNumber: 44,
+    skeletonGap: 5,
+    skeletonName: 16,
+    radarNameGap: 6,
+    radarFigureGap: 1,
   );
 
   new({
@@ -108,6 +127,12 @@ enum AppMetrics {
     required this.stateHeight,
     required this.stateMotifGap,
     required this.stateActionGap,
+    required this.skeletonSprite,
+    required this.skeletonNumber,
+    required this.skeletonGap,
+    required this.skeletonName,
+    required this.radarNameGap,
+    required this.radarFigureGap,
   });
 
   /// The sizes of [context]: [compact] under a compact [AppDensity].
@@ -171,4 +196,23 @@ enum AppMetrics {
 
   /// The gap over the action of a state.
   final double stateActionGap;
+
+  /// The side of the placeholder of the sprite of a row that loads.
+  final double skeletonSprite;
+
+  /// The width of the placeholder of the number of a row that loads.
+  final double skeletonNumber;
+
+  /// The gap between the placeholders of the number and the name of a row.
+  final double skeletonGap;
+
+  /// The height of the placeholder of the name of a row that loads.
+  final double skeletonName;
+
+  /// The gap between the value of an axis of the radar and its name.
+  final double radarNameGap;
+
+  /// The gap between the value of a side axis of the radar and its name,
+  /// under it.
+  final double radarFigureGap;
 }

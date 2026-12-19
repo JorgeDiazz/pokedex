@@ -8,6 +8,10 @@ typedef Source = ({String path, String content});
 /// Where the tokens live: the only files that may write these values.
 const _tokens = 'lib/src/tokens/';
 
+/// Where the previews live. They stage a component with the width of a
+/// phone and sample data, and never reach the app, so they may write them.
+const _previews = 'lib/src/previews/';
+
 final _lineToSkip = RegExp(r'^\s*(?://|import\s|export\s|part\s)');
 
 /// What is wrong with each literal, by the pattern that finds it.
@@ -20,8 +24,13 @@ final _literals = {
 /// A call or an argument whose numbers have to be tokens.
 final _measured = RegExp(
   r'\b(?:EdgeInsets|BorderRadius)(?:Directional)?\.\w+\(|\bRadius\.\w+\('
-  r'|\bfontSize:',
+  r'|\bSize(?:\.\w+)?\('
+  r'|\b(?:fontSize|width|height|dimension|(?:min|max)(?:Width|Height)):',
 );
+
+/// The calls where a `height` is the height of a line of text, a share of
+/// its size and not a measure.
+final _textStyle = RegExp(r'\b(?:TextStyle|StrutStyle|copyWith)\s*$');
 
 /// A number that multiplies or divides: a share of something measured, not
 /// a measure.
@@ -49,6 +58,36 @@ String _argumentAt(String code, int start, {required bool call}) {
   return code.substring(start);
 }
 
+/// [line] without a comment at its end, unless the `//` is inside a
+/// string.
+String _withoutComment(String line) {
+  String? quote;
+  for (var index = 0; index < line.length; index++) {
+    final character = line[index];
+    if (quote != null) {
+      if (character == r'\') index++;
+      if (character == quote) quote = null;
+    } else if (character == "'" || character == '"') {
+      quote = character;
+    } else if (line.startsWith('//', index)) {
+      return line.substring(0, index);
+    }
+  }
+  return line;
+}
+
+/// The name of the call whose arguments hold [offset] of [code].
+String _calleeAt(String code, int offset) {
+  var depth = 0;
+  for (var index = offset - 1; index >= 0; index--) {
+    if (')]}'.contains(code[index])) depth++;
+    if ('([{'.contains(code[index]) && depth-- == 0) {
+      return code.substring(0, index);
+    }
+  }
+  return '';
+}
+
 /// Whether [argument] holds a number other than zero that is not a factor.
 bool _hasMeasure(String argument) => _number
     .allMatches(argument.replaceAll(_factor, ''))
@@ -58,16 +97,18 @@ bool _hasMeasure(String argument) => _number
 /// [sources] write as a literal instead of taking it from the tokens
 /// (AC-M4, G-U4, G-U7).
 ///
-/// Comments do not count, the token files may write them, a zero is not a
-/// measure, and a number that multiplies or divides is a share, not a
-/// measure.
+/// Comments do not count, the token files and the previews may write them,
+/// a zero is not a measure, a number that multiplies or divides is a share,
+/// and the height of a text style is the one of its lines.
 List<String> literalValues(Iterable<Source> sources) {
   final found = <String>[];
   for (final source in sources) {
-    if (source.path.contains(_tokens)) continue;
+    if (source.path.contains(_tokens) || source.path.contains(_previews)) {
+      continue;
+    }
     final code = source.content
         .split('\n')
-        .map((line) => _lineToSkip.hasMatch(line) ? '' : line)
+        .map((line) => _lineToSkip.hasMatch(line) ? '' : _withoutComment(line))
         .join('\n');
     String at(int offset) {
       final line = '\n'.allMatches(code.substring(0, offset)).length + 1;
@@ -79,9 +120,11 @@ List<String> literalValues(Iterable<Source> sources) {
         for (final match in pattern.allMatches(code))
           (match.start, '${at(match.start)} has $what: ${match[0]}'),
       for (final match in _measured.allMatches(code))
-        if (_hasMeasure(
-          _argumentAt(code, match.end, call: match[0]!.endsWith('(')),
-        ))
+        if (!(match[0] == 'height:' &&
+                _textStyle.hasMatch(_calleeAt(code, match.start))) &&
+            _hasMeasure(
+              _argumentAt(code, match.end, call: match[0]!.endsWith('(')),
+            ))
           (match.start, '${at(match.start)} has a measure: ${match[0]}'),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
     found.addAll(lines.map((line) => line.$2));
