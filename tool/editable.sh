@@ -75,7 +75,7 @@ for path in "$@"; do
         refuse 'Change lib/l10n/arb/ and run: flutter gen-l10n'
         ;;
       */goldens/*.png)
-        refuse 'Change the widget and run in its package, on macOS: flutter test --update-goldens --tags golden'
+        refuse 'Change the widget and run, on macOS: tool/check.sh --update-goldens'
         ;;
       */docs/traceability.md)
         refuse 'Run: dart run tool/traceability.dart'

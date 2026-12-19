@@ -4,8 +4,9 @@
 #
 #   tool/check.sh               everything
 #   tool/check.sh --quick       only format and analysis
-#   tool/check.sh --goldens     only the golden tests, which need macOS
-#   tool/check.sh --no-goldens  everything but the golden tests, as on Linux
+#   tool/check.sh --goldens         only the golden tests, which need macOS
+#   tool/check.sh --update-goldens  writes the golden images again, on macOS
+#   tool/check.sh --no-goldens      everything but the golden tests, as on Linux
 #
 # With FVM: fvm exec tool/check.sh
 
@@ -19,8 +20,8 @@ fail() { printf 'FAILED: %s\n' "$1" >&2; exit 1; }
 
 mode=${1:-}
 case "$mode" in
-  '' | --quick | --goldens | --no-goldens) ;;
-  *) fail "unknown option $mode. Options: --quick, --goldens, --no-goldens" ;;
+  '' | --quick | --goldens | --update-goldens | --no-goldens) ;;
+  *) fail "unknown option $mode. Options: --quick, --goldens, --update-goldens, --no-goldens" ;;
 esac
 
 # G-T3: the golden images are generated on macOS, and only macOS compares
@@ -28,11 +29,12 @@ esac
 goldens=true
 [[ "$(uname)" == Darwin && "$mode" != --no-goldens ]] || goldens=false
 
-# Runs the tests tagged golden of every Flutter package, and nothing else.
-# They are not part of the coverage: a golden test shows that something looks
-# the same, not that it behaves.
+# Runs the tests tagged golden of every Flutter package, and nothing else,
+# with the options given, like --update-goldens. Every package runs, so that
+# one run shows every image that changed. They are not part of the coverage:
+# a golden test shows that something looks the same, not that it behaves.
 golden_tests() {
-  local package code ran=false
+  local package code ran=false failed=''
   for package in . packages/*/; do
     code=0
     (
@@ -40,14 +42,15 @@ golden_tests() {
       # Only Flutter draws, and the test runner ends with 79 when nothing
       # has the tag: a package without golden tests is not a failure.
       [[ -d test ]] && grep -q 'sdk: flutter' pubspec.yaml || exit 79
-      flutter test --tags golden --reporter failures-only
+      flutter test --tags golden --reporter failures-only "$@"
     ) || code=$?
     case "$code" in
       0) ran=true ;;
       79) ;;
-      *) fail "golden tests of ${package%/}" ;;
+      *) failed+=" ${package%/}" ;;
     esac
   done
+  [[ -z "$failed" ]] || fail "golden tests of$failed"
   [[ "$ran" == true ]] || fail 'no golden test ran'
 }
 
@@ -82,17 +85,24 @@ generated() {
     -print0 | sort -z | xargs -0 shasum
 }
 
-if [[ "$mode" == --goldens ]]; then
+if [[ "$mode" == --goldens || "$mode" == --update-goldens ]]; then
   [[ "$goldens" == true ]] ||
-    fail 'the golden images are compared only on macOS (G-T3)'
+    fail 'the golden images are written and compared only on macOS (G-T3)'
 
   step 'Dependencies'
   flutter pub get --enforce-lockfile
 
-  step 'Golden tests'
-  golden_tests
-
-  printf '\nThe golden tests passed.\n'
+  if [[ "$mode" == --update-goldens ]]; then
+    # Both variants: the one of CI, which is versioned, and the one with
+    # the fonts of the design, to look at.
+    step 'Golden images'
+    golden_tests --update-goldens
+    printf '\nThe golden images were written. Look at each one that changed.\n'
+  else
+    step 'Golden tests'
+    golden_tests
+    printf '\nThe golden tests passed.\n'
+  fi
   exit 0
 fi
 
