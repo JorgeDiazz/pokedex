@@ -10,7 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// test databases of drift writes the file `regenerated` of the package, if
 /// any, over the one that is versioned, and exporting its schema ends with
 /// the code in `schema_exit`. The search for skipped tests ends with the
-/// code in `skipped_exit`.
+/// code in `skipped_exit`. `chromedriver` says that it started, and
+/// `flutter drive` ends with the code in `drive_exit`.
 const _program = r'''
 #!/bin/sh
 name=$(basename "$0")
@@ -31,6 +32,10 @@ case "$name $*" in
     if [ -f schema_exit ]; then exit "$(cat schema_exit)"; fi ;;
   'node --check'*)
     if [ -f node_exit ]; then exit "$(cat node_exit)"; fi ;;
+  'chromedriver'*)
+    echo 'ChromeDriver was started successfully on port 4444.' ;;
+  'flutter drive'*)
+    if [ -f drive_exit ]; then exit "$(cat drive_exit)"; fi ;;
   'dart run drift_dev schema generate'*)
     if [ -f regenerated ]; then
       cp regenerated test/drift/pokedex/generated/schema_v1.dart
@@ -499,6 +504,74 @@ void main() {
         expectPassed(check(option: '--quick'));
 
         expect(calls(), isNot(contains(contains('drift_dev'))));
+      });
+    });
+
+    group('--e2e', () {
+      /// A Chrome that the check can find: it never starts.
+      String chrome() {
+        write('bin/chrome', '#!/bin/sh\n');
+        Process.runSync('chmod', ['+x', '${sandbox.path}/bin/chrome']);
+        return '${sandbox.path}/bin/chrome';
+      }
+
+      /// The chromedriver that comes with Chrome for Testing.
+      void writeChromedriver() {
+        write('bin/chromedriver', _program.trimLeft());
+        Process.runSync('chmod', ['+x', '${sandbox.path}/bin/chromedriver']);
+      }
+
+      test('AC-E10 runs only the end-to-end flow, on Chrome through '
+          'chromedriver', () {
+        writeChromedriver();
+        const drive =
+            '/ flutter drive --driver test_driver/integration_test.dart '
+            '--target integration_test/app_test.dart -d web-server '
+            '--browser-name chrome';
+
+        final result = check(option: '--e2e', on: 'Linux', chrome: chrome());
+
+        expectPassed(result);
+        expect(
+          calls(),
+          equals([
+            '/ flutter pub get --enforce-lockfile',
+            '/ chromedriver --port=4444',
+            drive,
+          ]),
+        );
+      });
+
+      test('AC-E10 fails when the flow fails', () {
+        writeChromedriver();
+        write('drive_exit', '1');
+
+        final result = check(option: '--e2e', on: 'Linux', chrome: chrome());
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('end-to-end flow'));
+      });
+
+      test('AC-E10 says what is missing without chromedriver', () {
+        final result = check(option: '--e2e', on: 'Linux', chrome: chrome());
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('chromedriver'));
+        expect(calls(), isEmpty);
+      });
+
+      test('AC-E10 says what is missing without Chrome', () {
+        writeChromedriver();
+
+        final result = check(
+          option: '--e2e',
+          on: 'Linux',
+          chrome: '${sandbox.path}/bin/no_chrome',
+        );
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('Chrome'));
+        expect(calls(), isEmpty);
       });
     });
 
