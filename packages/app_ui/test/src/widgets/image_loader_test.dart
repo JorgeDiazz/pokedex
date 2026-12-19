@@ -21,6 +21,9 @@ class _FakeLoads {
 
   void arrive(Uint8List bytes) => _pending.removeAt(0).complete(bytes);
 
+  /// Ends the load that started last, before the ones that started earlier.
+  void arriveLast(Uint8List bytes) => _pending.removeLast().complete(bytes);
+
   void fail([Object error = const _Failure()]) =>
       _pending.removeAt(0).completeError(error);
 }
@@ -158,6 +161,29 @@ void main() {
         built.reversed.take(2).map((image) => image.late),
         unorderedEquals([false, true]),
       );
+    });
+
+    testWidgets('ignores the bytes of an old source that arrive after the ones '
+        'of the new source', (tester) async {
+      await tester.pumpApp(subject(source: sprite));
+      await tester.pumpApp(subject(source: other));
+
+      loads.arriveLast(bytes);
+      await tester.pump(Duration.zero);
+      loads.arrive(Uint8List.fromList([9]));
+      await tester.pump(Duration.zero);
+
+      expect(built.last.bytes, same(bytes));
+    });
+
+    testWidgets('cancels its wait when it goes away before the bytes arrive', (
+      tester,
+    ) async {
+      await tester.pumpApp(subject(source: sprite));
+
+      await tester.pumpApp(const SizedBox.shrink());
+
+      expect(find.byType(ImageLoader), findsNothing);
     });
   });
 }
