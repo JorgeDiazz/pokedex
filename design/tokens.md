@@ -88,7 +88,7 @@ El texto del sistema hasta el 200 % no desborda nada: un nombre que no cabe se e
 | `AppSpacing.gutter` | 20 px: el margen lateral de una pantalla. 16 en compacto |
 | `AppSpacing.block` | 30 px entre los bloques de un detalle. 6 en compacto |
 | `AppRadius.none` | 0: todo es de esquinas rectas. Solo la marca del botón de información es redonda |
-| `AppSizes.touchTarget` | 48 px: lo que mide y como se dibuja todo lo que se pulsa (AC-R8, G-U10) |
+| `AppSizes.touchTarget` | 48 px: lo que mide todo lo que se pulsa (AC-R8, G-U10). Los botones, las opciones de un interruptor y las filas también se dibujan de ese tamaño. El botón de ícono y el de información no: dibujan un ícono de 24 px y una marca redonda de 26 sobre un área que queda transparente. Si deben mostrar una superficie de 48 está por decidirse |
 | `AppSizes.hairline`, `outline`, `stroke`, `rule` | 1, 1,5, 2 y 4 px: línea entre filas, contorno de un control, trazo de un ícono y regla gruesa |
 | `AppSizes.focusRing`, `focusGap` | Anillo de foco de 3 px, a 2 px del control. Solo aparece con el teclado, y al instante |
 | `AppSizes.bar` | 56 px: la barra de un detalle |

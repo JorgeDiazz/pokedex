@@ -13,10 +13,13 @@ typedef PressableBuilder = Widget Function(
 /// The base of every control of the design: something that can be pressed
 /// with a finger, a pointer or the keyboard.
 ///
-/// It is never smaller than 48 by 48, and that box is the one it draws on:
-/// there is no small drawing with an invisible area around it (AC-R8,
-/// G-U10). It shows the focus ring only for the keyboard, at once, and it
-/// tells screen readers that it is a button.
+/// Its touch area is never smaller than 48 by 48 (AC-R8, G-U10). What it
+/// draws in that area is up to [builder]: the buttons, the options of a
+/// switch and the rows fill or outline the whole area, but `AppIconButton`
+/// draws an icon of 24 and `InfoTip` a round mark of 26 on an area that
+/// stays transparent. Whether those two must show a surface of 48 is still
+/// to be decided. It shows the focus ring only for the keyboard, at once,
+/// and it tells screen readers that it is a button.
 class Pressable extends StatefulWidget {
   /// Creates a control that calls [onPressed] and looks like what
   /// [builder] returns.
