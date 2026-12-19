@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,8 +13,15 @@ class _FakeConnectionMonitor implements ConnectionMonitor {
   Stream<ConnectionStatus> watchStatus() => const Stream.empty();
 }
 
-/// A repository that nothing in these tests asks for anything.
+/// A repository with nothing saved whose requests never end: the screens
+/// stay in their first state.
 class _FakePokemonRepository implements PokemonRepository {
+  @override
+  Stream<PokedexListing> watchPokedex() => const Stream.empty();
+
+  @override
+  Future<void> ensurePage(int page) => Completer<void>().future;
+
   @override
   Stream<NetworkAttempt> get networkAttempts => const Stream.empty();
 
@@ -27,6 +36,11 @@ void main() {
         tester.platformDispatcher.localesTestValue = [locale];
         addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       }
+      // Wide, so that the home shows the cover next to the list.
+      tester.view
+        ..physicalSize = const Size(1280, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         App(
           dependencies: Dependencies(
@@ -43,7 +57,7 @@ void main() {
     ) async {
       await pumpApp(tester, locale: const Locale('es', 'CO'));
 
-      expect(find.text('En construcción'), findsOneWidget);
+      expect(find.text('ELIGE UN POKÉMON'), findsOneWidget);
     });
 
     testWidgets('AC-I1 shows the home in English on an English system', (
@@ -51,7 +65,7 @@ void main() {
     ) async {
       await pumpApp(tester, locale: const Locale('en', 'US'));
 
-      expect(find.text('Under construction'), findsOneWidget);
+      expect(find.text('CHOOSE A POKÉMON'), findsOneWidget);
     });
 
     testWidgets('AC-I1 falls back to English on an unsupported language', (
@@ -59,7 +73,7 @@ void main() {
     ) async {
       await pumpApp(tester, locale: const Locale('fr', 'FR'));
 
-      expect(find.text('Under construction'), findsOneWidget);
+      expect(find.text('CHOOSE A POKÉMON'), findsOneWidget);
     });
 
     testWidgets('AC-N5 tells over the app that nothing is kept while the '
