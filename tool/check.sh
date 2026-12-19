@@ -7,6 +7,7 @@
 #   tool/check.sh --goldens         only the golden tests, which need macOS
 #   tool/check.sh --update-goldens  writes the golden images again, on macOS
 #   tool/check.sh --no-goldens      everything but the golden tests, as on Linux
+#   tool/check.sh --e2e             only the end-to-end flow, on Chrome
 #
 # With FVM: fvm exec tool/check.sh
 
@@ -20,8 +21,9 @@ fail() { printf 'FAILED: %s\n' "$1" >&2; exit 1; }
 
 mode=${1:-}
 case "$mode" in
-  '' | --quick | --goldens | --update-goldens | --no-goldens) ;;
-  *) fail "unknown option $mode. Options: --quick, --goldens, --update-goldens, --no-goldens" ;;
+  '' | --quick | --goldens | --update-goldens | --no-goldens | --e2e) ;;
+  *) fail "unknown option $mode. Options: --quick, --goldens,
+  --update-goldens, --no-goldens, --e2e" ;;
 esac
 
 # G-T3: the golden images are generated on macOS, and only macOS compares
@@ -103,6 +105,42 @@ if [[ "$mode" == --goldens || "$mode" == --update-goldens ]]; then
     golden_tests
     printf '\nThe golden tests passed.\n'
   fi
+  exit 0
+fi
+
+if [[ "$mode" == --e2e ]]; then
+  # AC-E10: the end-to-end flow, against the fake API of integration_test/.
+  # flutter drive reaches Chrome through chromedriver, which comes with
+  # Chrome for Testing and must be the version of the Chrome it drives.
+  command -v chromedriver >/dev/null ||
+    fail 'the end-to-end flow on Chrome needs chromedriver: put the one of
+  your Chrome, from Chrome for Testing, on the PATH'
+  chrome=$(chrome_path) ||
+    fail 'the end-to-end flow needs Chrome: install it, or set
+  CHROME_EXECUTABLE to its executable'
+
+  step 'Dependencies'
+  flutter pub get --enforce-lockfile
+
+  step 'End-to-end flow on Chrome'
+  driver_log=$(mktemp)
+  chromedriver --port=4444 >"$driver_log" 2>&1 &
+  driver=$!
+  trap 'kill "$driver" 2>/dev/null || true; rm -f "$driver_log"' EXIT
+  # flutter drive does not wait for chromedriver: wait until it listens.
+  until grep -q 'started successfully' "$driver_log"; do
+    if ! kill -0 "$driver" 2>/dev/null; then
+      grep -q 'started successfully' "$driver_log" && break
+      fail "chromedriver did not start: $(cat "$driver_log")"
+    fi
+    sleep 0.1
+  done
+  CHROME_EXECUTABLE=$chrome flutter drive \
+    --driver test_driver/integration_test.dart \
+    --target integration_test/app_test.dart -d web-server \
+    --browser-name chrome || fail 'the end-to-end flow on Chrome'
+
+  printf '\nThe end-to-end flow passed.\n'
   exit 0
 fi
 
