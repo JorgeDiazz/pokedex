@@ -8,6 +8,9 @@
 #   tool/check.sh --update-goldens  writes the golden images again, on macOS
 #   tool/check.sh --no-goldens      everything but the golden tests, as on Linux
 #   tool/check.sh --e2e             only the end-to-end flow, on Chrome
+#   tool/check.sh --e2e <device> [--profile]
+#                                   only the end-to-end flow, on a booted
+#                                   simulator or emulator
 #
 # With FVM: fvm exec tool/check.sh
 
@@ -110,6 +113,28 @@ fi
 
 if [[ "$mode" == --e2e ]]; then
   # AC-E10: the end-to-end flow, against the fake API of integration_test/.
+  flow=(--driver test_driver/integration_test.dart
+    --target integration_test/app_test.dart)
+  device=${2:-}
+  if [[ -n "$device" ]]; then
+    # A profile build is the smaller and the faster on an Android emulator;
+    # an iOS simulator runs only debug builds.
+    case "${3:-}" in
+      '' | --profile) ;;
+      *) fail "unknown option $3 of the flow on a device. Options: --profile" ;;
+    esac
+
+    step 'Dependencies'
+    flutter pub get --enforce-lockfile
+
+    step "End-to-end flow on $device"
+    flutter drive "${flow[@]}" -d "$device" ${3:+"$3"} ||
+      fail "the end-to-end flow on $device"
+
+    printf '\nThe end-to-end flow passed.\n'
+    exit 0
+  fi
+
   # flutter drive reaches Chrome through chromedriver, which comes with
   # Chrome for Testing and must be the version of the Chrome it drives.
   command -v chromedriver >/dev/null ||
@@ -135,9 +160,7 @@ if [[ "$mode" == --e2e ]]; then
     fi
     sleep 0.1
   done
-  CHROME_EXECUTABLE=$chrome flutter drive \
-    --driver test_driver/integration_test.dart \
-    --target integration_test/app_test.dart -d web-server \
+  CHROME_EXECUTABLE=$chrome flutter drive "${flow[@]}" -d web-server \
     --browser-name chrome || fail 'the end-to-end flow on Chrome'
 
   printf '\nThe end-to-end flow passed.\n'
