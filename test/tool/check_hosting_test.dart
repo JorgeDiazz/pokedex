@@ -78,6 +78,26 @@ void main() {
       expect(result.stderr, contains('/service_worker.js'));
     });
 
+    test('AC-O11 fails a site that serves the service worker without the '
+        'isolation of the origin', () async {
+      worker = {...?worker}..remove('cross-origin-embedder-policy');
+
+      final result = await check();
+
+      expect(result.exitCode, equals(1));
+      expect(result.stderr, contains('/service_worker.js'));
+    });
+
+    test('AC-O11 fails a site that serves the service worker as something '
+        'other than JavaScript', () async {
+      worker = {...?worker, 'content-type': 'text/html; charset=utf-8'};
+
+      final result = await check();
+
+      expect(result.exitCode, equals(1));
+      expect(result.stderr, contains('/service_worker.js'));
+    });
+
     test('AC-O11 fails a site without the service worker', () async {
       worker = null;
 
