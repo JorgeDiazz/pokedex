@@ -70,17 +70,21 @@ void main() {
     tearDown(() => sandbox.deleteSync(recursive: true));
 
     /// Runs the script with [option] on a machine whose system is [on].
-    ProcessResult check({String? option, String on = 'Darwin'}) =>
-        Process.runSync(
-          '${sandbox.path}/tool/check.sh',
-          [?option],
-          environment: {
-            'PATH': '${sandbox.path}/bin:/usr/bin:/bin',
-            'SANDBOX': sandbox.path,
-            'SYSTEM': on,
-          },
-          includeParentEnvironment: false,
-        );
+    ProcessResult check({
+      String? option,
+      String on = 'Darwin',
+      String? chrome,
+    }) => Process.runSync(
+      '${sandbox.path}/tool/check.sh',
+      [?option],
+      environment: {
+        'PATH': '${sandbox.path}/bin:/usr/bin:/bin',
+        'SANDBOX': sandbox.path,
+        'SYSTEM': on,
+        'CHROME_EXECUTABLE': ?chrome,
+      },
+      includeParentEnvironment: false,
+    );
 
     /// What the script called, as `directory/ program arguments`.
     List<String> calls() {
@@ -146,6 +150,75 @@ void main() {
         ]) {
           expect(calls(), contains(contains(step)));
         }
+      });
+    });
+
+    group('the code only for the web', () {
+      /// A Chrome that the check can find: it never starts.
+      String chrome() {
+        write('bin/chrome', '#!/bin/sh\n');
+        Process.runSync('chmod', ['+x', '${sandbox.path}/bin/chrome']);
+        return '${sandbox.path}/bin/chrome';
+      }
+
+      void writeWebCode() =>
+          write('lib/app/platform_web.dart', 'void main() {}\n');
+
+      // Found by its name, whatever its @TestOn says.
+      void writeWebTest() => write(
+        'test/app/platform_web_test.dart',
+        "@TestOn('chrome')\nlibrary;\n",
+      );
+
+      test('G-P1 is tested on Chrome by every test named after it', () {
+        writeWebCode();
+        writeWebTest();
+        const run =
+            '/ flutter test --platform chrome '
+            '--test-randomize-ordering-seed random '
+            '--reporter failures-only --exclude-tags golden '
+            'test/app/platform_web_test.dart';
+
+        final result = check(on: 'Linux', chrome: chrome());
+
+        expectPassed(result);
+        expect(
+          calls().where((call) => call.contains(' --platform chrome ')),
+          equals([run]),
+        );
+      });
+
+      test('G-P1 fails the check when no test of it runs on Chrome', () {
+        writeWebCode();
+        write('test/app/platform_test.dart', "@TestOn('browser')\nlibrary;\n");
+
+        final result = check(on: 'Linux', chrome: chrome());
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('no test of the code only for the web'));
+        expect(calls(), everyElement(isNot(contains('--platform chrome'))));
+      });
+
+      test('G-P1 fails the check when Chrome is missing', () {
+        writeWebCode();
+        writeWebTest();
+
+        final result = check(
+          on: 'Linux',
+          chrome: '${sandbox.path}/bin/no_chrome',
+        );
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('need Chrome'));
+        expect(calls(), everyElement(isNot(contains('--platform chrome'))));
+      });
+
+      test('G-P1 says so when there is none to test on Chrome', () {
+        final result = check(on: 'Linux');
+
+        expectPassed(result);
+        expect(result.stdout, contains('No code only for the web'));
+        expect(calls(), everyElement(isNot(contains('--platform chrome'))));
       });
     });
 
