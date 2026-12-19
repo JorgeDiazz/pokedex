@@ -31,30 +31,41 @@ Todo cambio en `packages/pokedex_data/lib/src/tables.dart`, o en la lista de tab
 
    `migration` en `lib/src/database.dart` corre la migración entera en una transacción, con la versión que escribe cada paso: una base de `_keptFrom` en adelante migra paso a paso y conserva lo guardado; una más antigua, o de una versión desconocida, se vacía con `_recreate`.
 
-   - **Conservarlo**, que es lo normal desde que la versión 1 está publicada en el demo: un visitante tiene páginas, detalles e imágenes guardados. Escribe el paso:
+   - **Conservarlo**, que en este proyecto es la regla: el demo en vivo ya tiene bases de la versión 1, con las páginas, los detalles y las imágenes de sus visitantes. Escribe el paso de modo que pueda correr sobre una base que ya tiene lo que añade:
 
      ```dart
      from2To3: (migrator, schema) async {
-       await migrator.addColumn(
-         schema.pokemonDetails,
-         schema.pokemonDetails.baseExperience,
-       );
+       final columns = await customSelect(
+         "SELECT name FROM pragma_table_info('pokemon_details')",
+       ).map((column) => column.read<String>('name')).get();
+       if (!columns.contains('base_experience')) {
+         await migrator.addColumn(
+           schema.pokemonDetails,
+           schema.pokemonDetails.baseExperience,
+         );
+       }
      },
      ```
 
      Si la versión anterior no guardaba un dato que ahora se muestra, el paso marca vencido lo guardado, con su fecha al inicio del tiempo: se muestra al momento y se vuelve a pedir (AC-O6).
-   - **Vaciarlo**, cuando lo guardado ya no sirve: sube `_keptFrom` a la versión nueva y deja el paso vacío, con un comentario que diga que no corre nunca, porque toda base anterior se recrea:
+   - **Vaciarlo**, solo cuando lo guardado ya no sirve y Jorge lo decide, porque los visitantes pierden lo suyo: sube `_keptFrom` a la versión nueva y deja el paso vacío, con un comentario que diga que no corre nunca, porque toda base anterior se recrea:
 
      ```dart
      // Never runs: every database before _keptFrom is emptied.
      from2To3: (migrator, schema) async {},
      ```
 
-     Vaciar rompe los tests que prometían conservar lo de las versiones anteriores, como los de `migration_from_v1_test.dart`: cámbialos, en el commit `test(data):` del cambio, a que la base abre vacía, y escribe en la decisión 0003 por qué se deja de conservar.
+     Vaciar rompe los tests que prometían conservar lo de las versiones anteriores, como los de `migration_from_v1_test.dart`, y con ellos la evidencia de los criterios que llevaban, como AC-O6 y AC-O7 del bloque 16. En el commit `test(data):` del cambio, reemplázalos por tests de que la base abre vacía, da a esos criterios otra evidencia en el bloque o cámbialos con `add-criterion`, y escribe en la decisión 0003 por qué se deja de conservar.
 
    **Cada paso es atómico o se puede repetir.** Atómico es lo normal: corre dentro de la transacción de `migration`, así que no escribas nada fuera de ella. Si un paso no puede ir en una transacción, tiene que poder correr dos veces sin fallar, porque una migración cortada se repite en la siguiente apertura; una columna que ya existe hace fallar `addColumn` en cada apertura y la base queda inservible.
 
-   Los tests del paso van en un archivo propio del bloque, en `test/drift/pokedex/`, como `migration_from_v1_test.dart`: una base de la versión anterior con datos, guardados con `verifier.schemaAt(<N-1>)` y su `rawDatabase`, que se lee después de `migrateAndValidate` con todo lo que el camino promete; y la misma base con la migración cortada a mitad, con un trigger que aborte la última sentencia del paso, que tiene que quedar como la dejó la versión anterior y migrar en la siguiente apertura. Para vaciar basta el test de abrir y leer vacío.
+   Los tests del paso van en un archivo propio del bloque, en `test/drift/pokedex/`, como `migration_from_v1_test.dart`:
+
+   - Siempre, una base de la versión anterior con datos, guardados con `verifier.schemaAt(<N-1>)` y su `rawDatabase`, que se lee después de `migrateAndValidate` con todo lo que el camino promete.
+   - Siempre, la misma base con el resultado del paso ya aplicado y la versión anterior todavía marcada, como la columna ya añadida, que abre como la versión nueva con sus datos. Es lo que prueba un paso de una sola sentencia, como un `addColumn` solo: SQLite la aplica entera o no la aplica, así que no hay mitad que cortar.
+   - Si el paso tiene más de una sentencia, además la migración cortada a mitad, con un trigger que aborte su última sentencia, como el `UPDATE` que marca vencido: la base tiene que quedar como la dejó la versión anterior y migrar en la siguiente apertura.
+
+   Para vaciar basta el test de abrir y leer vacío.
 
 6. **Los tests de esquema ya cubren la versión nueva**, sin tocarlos. En `test/drift/pokedex/migration_test.dart`, `G-D4` falla si las tablas del código no son las del último esquema exportado o si la versión no coincide, y `AC-O7` abre una base de cada versión exportada, y una de versión desconocida, y exige el esquema nuevo.
 
