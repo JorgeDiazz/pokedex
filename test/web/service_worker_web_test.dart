@@ -414,6 +414,26 @@ void main() {
       );
     });
 
+    test('AC-O11 leaves pages to the network after a warm-up that could not '
+        'save every file the page loaded', () async {
+      final registration = await _register('service_worker.js');
+      await _seed(cache, _url('index.html'), '<title>saved</title>');
+
+      registration.active!.postMessage(
+        {
+          'loaded': [
+            _url('canvaskit/canvaskit.js'),
+            _url('canvaskit/skwasm.js'),
+          ],
+        }.jsify(),
+      );
+      // Long enough for the warm-up to fail: the first file is missing.
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      final page = await open('pokemon/25');
+
+      expect(page.contentDocument!.title, isNot(equals('saved')));
+    });
+
     test('AC-O11 answers with index.html a page, never a request of the '
         'page', () async {
       final registration = await _register('service_worker.js');
