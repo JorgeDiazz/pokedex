@@ -18,13 +18,18 @@ const _sharedPackages = {
 };
 
 /// Packages that only `lib/app/` may import: the data layer, the platform
-/// plugins and the navigation.
+/// plugins, the navigation, and the HTTP client and the database that the
+/// composition builds for each platform.
 const _appOnlyPackages = {
   'connectivity_plus',
+  'drift',
   'drift_flutter',
+  'fetch_client',
   'flutter_web_plugins',
   'go_router',
+  'http',
   'pokedex_data',
+  'sqlite3',
 };
 
 /// What a Cubit may not import: it only knows `package:bloc` and the domain.
@@ -57,6 +62,7 @@ const _httpAndDatabaseImports = [
   'dart:io',
   'package:drift/',
   'package:drift_flutter/',
+  'package:fetch_client/',
   'package:http/',
   'package:sqlite3/',
 ];
