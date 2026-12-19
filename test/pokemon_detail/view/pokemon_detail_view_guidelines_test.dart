@@ -22,7 +22,8 @@ void main() {
         });
 
         testWidgets('AC-R8 the detail in the state $name, on $screen, does not '
-            'overflow with the text at 200 %', (tester) async {
+            'overflow and keeps the labels of the radar apart with the text '
+            'at 200 %', (tester) async {
           await checkScreen(
             tester,
             () => pokemonDetailViewScreen(state, size: size, radar: radar),

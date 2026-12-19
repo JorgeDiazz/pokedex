@@ -75,6 +75,11 @@ Future<void> checkScreen(
     expect(tester.takeException(), isNull, reason: theme.brightness.name);
     expect(undersizedControls(tester), isEmpty, reason: theme.brightness.name);
     expect(smallDrawnText(tester), isEmpty, reason: theme.brightness.name);
+    expect(
+      overlappingTexts(tester, find.byType(StatRadar)),
+      isEmpty,
+      reason: theme.brightness.name,
+    );
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -111,6 +116,24 @@ List<String> smallDrawnText(WidgetTester tester) => [
             when drawn < _leastSizeAt(element) - _rounding)
           '"$text" is drawn at ${drawn.toStringAsFixed(1)} px',
 ];
+
+/// One line per pair of texts under [within] that overlap on the screen,
+/// like the figure of an axis of the radar and the name over it (AC-R8).
+List<String> overlappingTexts(WidgetTester tester, Finder within) {
+  final texts = [
+    for (final element
+        in find
+            .descendant(of: within, matching: find.byType(RichText))
+            .evaluate())
+      if (element.renderObject case final RenderParagraph paragraph)
+        (paragraph.text.toPlainText(), _rectOf(element).deflate(_rounding)),
+  ];
+  return [
+    for (final (index, (text, rect)) in texts.indexed)
+      for (final (other, otherRect) in texts.skip(index + 1))
+        if (rect.overlaps(otherRect)) '"$text" overlaps "$other"',
+  ];
+}
 
 /// What a size may lose to rounding, after the scales of a layout.
 const _rounding = 0.01;
