@@ -475,6 +475,24 @@ void main() {
         expect(sprite, findsOneWidget);
       });
 
+      testWidgets('AC-M1 a flight cut by a change of layout does not fly '
+          'again when the panes come back', (tester) async {
+        await pumpApp(tester, size: _wide, features: _fullMotion);
+        final sprite = spriteOf(2);
+        await tester.tap(row(2));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        tester.view.physicalSize = _narrow;
+        await tester.pump();
+        tester.view.physicalSize = _wide;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(sprite, findsOneWidget);
+        expect(inTheList(sprite), findsOneWidget);
+      });
+
       testWidgets('AC-M1 AC-M5 under reduced motion no copy crosses to the '
           'poster', (tester) async {
         await pumpApp(tester, size: _wide, features: _reducedMotion);
