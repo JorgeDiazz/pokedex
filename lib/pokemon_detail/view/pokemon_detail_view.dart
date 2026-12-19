@@ -554,7 +554,7 @@ class _DataSkeleton extends StatelessWidget {
                   top: AppSpacing.s10,
                   bottom: AppSpacing.s10,
                 ),
-                child: Skeleton(height: _bar),
+                child: Skeleton(width: double.infinity, height: _bar),
               ),
           ],
         ),
