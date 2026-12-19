@@ -118,6 +118,14 @@ dart run tool/config_files.dart || fail 'configuration files'
 for script in tool/*.sh; do
   bash -n "$script" || fail "$script does not parse"
 done
+# Nor the JavaScript of the web: Flutter copies the bootstrap into the build
+# without reading it, and a broken one leaves the site blank. Its
+# placeholders, like {{flutter_js}}, parse as blocks.
+command -v node >/dev/null ||
+  fail 'the JavaScript of the web is parsed with Node.js: install it'
+for script in web/flutter_bootstrap.js tool/service_worker.js; do
+  node --check "$script" || fail "$script does not parse"
+done
 
 step 'Bloc lint'
 # bloc_lint skips every file whose absolute path goes through a hidden

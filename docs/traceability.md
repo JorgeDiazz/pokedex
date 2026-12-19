@@ -290,7 +290,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 - **9. Pantallas**: con test
   - [test/pokedex/view/pokedex_view_test.dart](../test/pokedex/view/pokedex_view_test.dart)
 
-- **13. Web sin conexión**: pendiente
+- **13. Web sin conexión**: verificado a mano
 
 - También lo nombran, desde fuera de sus bloques:
   - [packages/pokedex_data/test/src/cached_pokemon_repository_test.dart](../packages/pokedex_data/test/src/cached_pokemon_repository_test.dart)
@@ -357,7 +357,10 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-O11
 
-- **13. Web sin conexión**: pendiente
+- **13. Web sin conexión**: con test y verificado a mano
+  - [test/tool/check_hosting_test.dart](../test/tool/check_hosting_test.dart)
+  - [test/web/service_worker_test.dart](../test/web/service_worker_test.dart)
+  - [test/web/service_worker_web_test.dart](../test/web/service_worker_web_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
   - [test/platform/web_database_files_test.dart](../test/platform/web_database_files_test.dart)

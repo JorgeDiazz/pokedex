@@ -265,6 +265,16 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 131 | Ningún texto ni control fuera del cartel puede cruzarse con el arte, en ninguna pantalla, estado, tamaño ni escala de texto | En el detalle compacto, con texto al 200 %, el sprite tapaba parte de un título. La primera comprobación medía una fórmula y solo lo que se pinta debajo, y dejaba pasar lo que se pinta encima | Agente revisor | AC-R8 |
 | 132 | El tema claro se construye en cada uso, no una sola vez | Conservaba la plataforma del primer test que lo pedía, y dos órdenes de tests hacían fallar el test de actualizar del listado. La verificación ordena los tests al azar precisamente para destapar esto | Agente | [0007](decisions/0007-toolchain-and-testing.md), [convenciones](conventions.md) |
 
+## 19 de diciembre de 2026: web sin conexión
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 133 | La web tiene un service worker propio, generado al compilar: guarda lo que la app necesita para arrancar, responde con la app guardada a cualquier navegación y nunca guarda nada de PokéAPI ni de los sprites | El de Flutter 3.50.3 no guarda la app. La base local es la única caché de datos | Agente | [0004](decisions/0004-offline-on-web.md), AC-O11 |
+| 134 | Una versión nueva espera a que ninguna pestaña use la anterior, y la caché lleva en su nombre la huella de la build, del worker y de las cabeceras de Hosting | Así la app nunca queda mezclada entre dos versiones, y un cambio de cabeceras llega a los visitantes | Agente | [0004](decisions/0004-offline-on-web.md) |
+| 135 | La app guardada solo responde a una navegación cuando terminó de guardarse todo lo necesario para arrancar | Una primera visita cortada a medias dejaba, sin red, una página en blanco | Lo encontró el agente revisor | AC-O11 |
+| 136 | La verificación comprueba con Node.js la sintaxis del script de arranque de la web | Con un error de sintaxis, la build terminaba bien y el sitio habría quedado en blanco | Agente revisor | G-P12 |
+| 137 | El test de "nunca guardar la API" pide como la app, a un servidor que responde como PokéAPI | En sus dos primeras versiones no podía fallar: el servidor no respondía, y después respondía de una forma que ninguna regla real guardaría | Agente revisor | [0003](decisions/0003-cache-policy.md) |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

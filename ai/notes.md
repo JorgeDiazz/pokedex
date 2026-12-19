@@ -290,3 +290,20 @@ iOS en el simulador: compila, pero el permiso para usar el simulador no se dio m
 **De paso**
 
 Apareció un test inestable que ya estaba en `main`: fallaba con dos órdenes concretos de los tests. La causa era el tema, que se construía una sola vez.
+
+### Web sin conexión, 19 de diciembre de 2026
+
+**Delegué**
+
+- Construir un service worker propio y verlo funcionar en Chrome: primera visita con red, recarga sin red de la raíz y de un detalle, y la llegada de una versión nueva.
+- Una revisión y dos reverificaciones.
+
+**Lo que encontró la revisión**
+
+- El test de la regla más importante del bloque, no guardar nunca datos de la API, no podía fallar, y le costó dos rondas quedar bien hecho.
+- Nada comprobaba el script de arranque: un error de sintaxis dejaba el sitio en blanco con la build en verde.
+- Una primera visita cortada a medias dejaba una página en blanco sin red.
+
+**Un incidente**
+
+Al levantar el emulador de Hosting, un revisor hizo sin querer una consulta de solo lectura a mi proyecto de Google Cloud. Google la rechazó y no se cambió nada. Desde entonces los agentes usan un proyecto de prueba local.
