@@ -208,6 +208,18 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     });
 
+    testWidgets('AC-R8 when the radar shrinks to fit the text at 200 %, its '
+        'info button keeps its size of 48', (tester) async {
+      await tester.pumpApp(textScale: 2, subject(width: 300));
+
+      expect(
+        tester.getSize(find.byType(StatRadar)).width,
+        lessThanOrEqualTo(300),
+      );
+      expect(undersizedControls(tester), isEmpty);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    });
+
     testWidgets('AC-R8 at 200 %, in a narrow pane and compact, it shrinks '
         'instead of overflowing', (tester) async {
       for (final compact in [false, true]) {

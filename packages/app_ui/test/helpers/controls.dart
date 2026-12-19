@@ -16,6 +16,9 @@ const iconOnlyControls = <Type>{AppIconButton, InfoTip};
 /// One line per control on screen whose touch area, or the surface that it
 /// draws, is smaller than [minimum] on either side (AC-R8, G-U10).
 ///
+/// Both are measured on the screen, after every scale above the control: a
+/// control inside something that shrinks to fit shrinks with it.
+///
 /// The surface is the largest fill or outline that the control paints; a
 /// transparent fill is not seen, so it does not count. An option with no
 /// surface of its own, like one of a segmented switch, is seen as its share
@@ -29,12 +32,15 @@ List<String> undersizedControls(
 }) => [
   for (final element in find.byType(Pressable).evaluate())
     for (final (part, size) in [
-      ('touch area', element.size ?? Size.zero),
+      ('touch area', _rectOf(element).size),
       if (!_isIconOnly(element, iconOnly)) ('surface', _surface(element).size),
     ])
-      if (size.width < minimum || size.height < minimum)
+      if (size.width < minimum - _rounding || size.height < minimum - _rounding)
         '${(element.widget as Pressable).semanticLabel} $part: $size',
 ];
+
+/// What a size may lose to rounding, after the scales of a layout.
+const _rounding = 0.01;
 
 bool _isIconOnly(Element control, Set<Type> iconOnly) {
   var found = false;
