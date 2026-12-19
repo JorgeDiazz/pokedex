@@ -123,6 +123,26 @@ final _charizard = PokemonDetail(
   ),
 );
 
+/// A Pokémon whose speed goes past the outer ring of the radar.
+final PokemonDetail _fast = PokemonDetail(
+  id: 6,
+  name: 'charizard',
+  spriteUrl: _sprite,
+  artworkUrl: _artwork,
+  types: const [PokemonType.fire],
+  heightMeters: 1.7,
+  weightKilograms: 90.5,
+  abilities: const ['blaze'],
+  stats: const PokemonStats(
+    hp: 78,
+    attack: 84,
+    defense: 78,
+    specialAttack: 109,
+    specialDefense: 85,
+    speed: 160,
+  ),
+);
+
 final _entry = PokedexEntry(
   id: 6,
   name: 'charizard',
@@ -157,6 +177,7 @@ void main() {
       bool reducedMotion = true,
       double textScale = 1,
       Offset? tapPosition,
+      bool openFirst = false,
     }) async {
       tester.view
         ..physicalSize = size
@@ -184,6 +205,7 @@ void main() {
         entry: entry,
       );
       addTearDown(cubit.close);
+      if (openFirst) await cubit.open();
       await tester.pumpWidget(
         MultiRepositoryProvider(
           providers: [
@@ -212,7 +234,7 @@ void main() {
           ),
         ),
       );
-      unawaited(cubit.open());
+      if (!openFirst) unawaited(cubit.open());
       await _settle(tester);
       return cubit;
     }
@@ -398,6 +420,109 @@ void main() {
         (widget) => widget is SegmentedSwitch && widget.expand,
       );
       expect(segmented, findsOneWidget);
+    });
+
+    testWidgets('AC-D6 tells screen readers each stat out of its full scale, '
+        'and each axis of the radar past its scale', (tester) async {
+      repository.answer = _fast;
+      final handle = tester.ensureSemantics();
+      await pumpDetail(tester);
+      final bars = tester
+          .widgetList<StatBar>(find.byType(StatBar))
+          .map((bar) => bar.semanticLabel)
+          .toList();
+
+      await tester.ensureVisible(find.text(l10n.statsRadar.toUpperCase()));
+      await tester.tap(find.text(l10n.statsRadar.toUpperCase()));
+      await _settle(tester);
+      final axes = tester
+          .widget<StatRadar>(find.byType(StatRadar))
+          .axes
+          .map((axis) => axis.semanticLabel);
+
+      expect(bars.first, equals(l10n.statBarLabel(l10n.statHp, 78, 255)));
+      expect(bars.last, equals(l10n.statBarLabel(l10n.statSpeed, 160, 255)));
+      expect(axes.first, equals(l10n.radarAxisLabel(l10n.statHp, 78)));
+      expect(axes, contains(l10n.radarAxisOverLabel(l10n.statSpeed, 160)));
+      handle.dispose();
+    });
+
+    testWidgets('AC-M2 a detail that is already loaded when it shows takes its '
+        'color only once the point that was touched is known', (tester) async {
+      const touch = Offset(120, 300);
+      repository.saved = _charizard;
+      final shown = <Poster>[];
+
+      final cubit = PokemonDetailCubit(
+        id: 6,
+        repository: repository,
+        connectionMonitor: monitor,
+      );
+      addTearDown(cubit.close);
+      await cubit.open();
+      await tester.pumpWidget(
+        MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider<PokemonRepository>.value(value: repository),
+            RepositoryProvider<ConnectionMonitor>.value(value: monitor),
+          ],
+          child: BlocProvider<PokemonDetailCubit>.value(
+            value: cubit,
+            child: MaterialApp(
+              theme: AppTheme.light,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const PokemonDetailView(
+                onBack: _noBack,
+                tapPosition: touch,
+              ),
+            ),
+          ),
+        ),
+      );
+      shown.add(poster(tester));
+      await _settle(tester);
+      shown.add(poster(tester));
+
+      expect(
+        shown.where((poster) => poster.primary != null),
+        everyElement(
+          isA<Poster>().having(
+            (poster) => poster.floodOrigin,
+            'floodOrigin',
+            isNotNull,
+          ),
+        ),
+      );
+      expect(shown.last.primary, isNotNull);
+    });
+
+    testWidgets('AC-M2 the giant number follows the scroll at half its speed', (
+      tester,
+    ) async {
+      await pumpDetail(tester, reducedMotion: false);
+
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(100);
+      await tester.pump();
+
+      expect(poster(tester).ghostShift, equals(const Offset(0, 50)));
+      await tester.pump(AppMotion.longest);
+    });
+
+    testWidgets('AC-M5 under reduced motion the giant number stays where it '
+        'is', (tester) async {
+      await pumpDetail(tester);
+
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(100);
+      await tester.pump();
+
+      expect(poster(tester).ghostShift, equals(Offset.zero));
     });
 
     testWidgets('AC-D3 a Pokémon that does not exist has its own state, with '
@@ -693,3 +818,5 @@ bool _announced(SemanticsNode node) {
   }
   return false;
 }
+
+void _noBack() {}
