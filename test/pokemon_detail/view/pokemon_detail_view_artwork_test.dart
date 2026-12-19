@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:app_ui/app_ui.dart';
@@ -199,6 +200,51 @@ void main() {
           });
         }
       }
+    }
+
+    for (final textScale in [1.0, 2.0]) {
+      testWidgets('AC-R8 the data of the compact detail starts past the drawn '
+          'artwork, with the text at ${(textScale * 100).round()} %', (
+        tester,
+      ) async {
+        final (state, :radar) = pokemonDetailViewStates['detail_radar']!;
+        await pumpDetail(
+          tester,
+          state,
+          size: const Size(844, 390),
+          radar: radar,
+          textScale: textScale,
+        );
+        bool inData(Element element) =>
+            element.findAncestorWidgetOfExactType<Poster>() == null &&
+            element.findAncestorWidgetOfExactType<PosterBar>() == null;
+
+        final artworkEnd = [
+          for (final (_, drawn) in drawnArtwork(tester)) drawn.right,
+        ].reduce(math.max);
+        final data = [
+          for (final element in find.byType(RichText).evaluate())
+            if (element.renderObject case final RenderParagraph paragraph
+                when inData(element))
+              ('"${paragraph.text.toPlainText()}"', _glyphs(paragraph).left),
+          for (final element in find.byType(Pressable).evaluate())
+            if (inData(element) && element.renderObject is RenderBox)
+              (
+                'the control "${(element.widget as Pressable).semanticLabel}"',
+                _globalRect(element.renderObject! as RenderBox).left,
+              ),
+        ];
+
+        expect(data, isNotEmpty);
+        expect(
+          [
+            for (final (name, start) in data)
+              if (start < artworkEnd) '$name starts at $start',
+          ],
+          isEmpty,
+          reason: 'the artwork ends at $artworkEnd',
+        );
+      });
     }
   });
 
