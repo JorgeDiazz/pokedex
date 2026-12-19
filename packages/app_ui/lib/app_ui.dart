@@ -1,4 +1,12 @@
 /// Design tokens, themes and shared widgets of the Pokédex.
 library;
 
-export 'src/app_theme.dart';
+export 'src/theme/app_theme.dart';
+export 'src/tokens/app_breakpoints.dart';
+export 'src/tokens/app_colors.dart';
+export 'src/tokens/app_density.dart';
+export 'src/tokens/app_motion.dart';
+export 'src/tokens/app_sizes.dart';
+export 'src/tokens/app_spacing.dart';
+export 'src/tokens/app_type_palette.dart';
+export 'src/tokens/app_typography.dart';
