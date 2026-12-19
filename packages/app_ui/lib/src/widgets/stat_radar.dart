@@ -185,6 +185,13 @@ class _StatRadarState extends State<StatRadar> with TickerProviderStateMixin {
         final plotHeight = plotWidth / _aspect;
         final plot = Rect.fromLTWH(side, top, plotWidth, plotHeight);
         final box = Size(plotWidth + side * 2, top + plotHeight + bottom);
+        // What the box below shrinks by. The info button does not shrink
+        // with it: it keeps its touch area and its sign at their size.
+        final shrink = [
+          1.0,
+          constraints.maxWidth / box.width,
+          constraints.maxHeight / box.height,
+        ].reduce(math.min);
         return FittedBox(
           fit: BoxFit.scaleDown,
           child: SizedBox.fromSize(
@@ -234,27 +241,31 @@ class _StatRadarState extends State<StatRadar> with TickerProviderStateMixin {
                 PositionedDirectional(
                   start: -13,
                   top: -AppSpacing.s8,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      InfoTip(
-                        semanticLabel: widget.infoLabel,
-                        title: widget.scaleTitle,
-                        rows: [
-                          for (final (index, label)
-                              in widget.ringLabels.indexed)
-                            (
-                              value: '${widget.ring * (index + 1) ~/ 3}',
-                              label: label,
-                            ),
-                        ],
-                        onOpenChanged: _showScale,
-                        clearance:
-                            widget.tipClearance ??
-                            AppSizes.bar + AppSpacing.s16,
-                      ),
-                      if (over) _OverNote(widget.overScaleNote),
-                    ],
+                  child: Transform.scale(
+                    scale: 1 / shrink,
+                    alignment: AlignmentDirectional.topStart,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        InfoTip(
+                          semanticLabel: widget.infoLabel,
+                          title: widget.scaleTitle,
+                          rows: [
+                            for (final (index, label)
+                                in widget.ringLabels.indexed)
+                              (
+                                value: '${widget.ring * (index + 1) ~/ 3}',
+                                label: label,
+                              ),
+                          ],
+                          onOpenChanged: _showScale,
+                          clearance:
+                              widget.tipClearance ??
+                              AppSizes.bar + AppSpacing.s16,
+                        ),
+                        if (over) _OverNote(widget.overScaleNote),
+                      ],
+                    ),
                   ),
                 ),
               ],

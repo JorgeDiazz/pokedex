@@ -86,24 +86,36 @@ class Cover extends StatelessWidget {
                       kicker.toUpperCase(),
                       style: text.captionMono.copyWith(color: colors.inkSoft),
                     ),
-                    ExcludeSemantics(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final (line, style) in [
-                            (first, preview ? solid : hollow),
-                            (last, solid),
-                          ])
-                            Visibility.maintain(
-                              visible: !preview || line == first,
-                              child: FitText(
-                                line,
-                                style: style,
-                                textScaler: TextScaler.noScaling,
-                              ),
+                    // The numerals are drawing: when large text leaves them
+                    // less room, they shrink instead of pushing the rest
+                    // out of the pane.
+                    Flexible(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: ExcludeSemantics(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (final (line, style) in [
+                                  (first, preview ? solid : hollow),
+                                  (last, solid),
+                                ])
+                                  Visibility.maintain(
+                                    visible: !preview || line == first,
+                                    child: Text(
+                                      line,
+                                      style: style,
+                                      textScaler: TextScaler.noScaling,
+                                    ),
+                                  ),
+                              ],
                             ),
-                        ],
+                          ),
+                        ),
                       ),
                     ),
                     Column(

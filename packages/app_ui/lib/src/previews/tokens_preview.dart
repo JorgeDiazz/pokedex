@@ -21,30 +21,32 @@ Widget colorsPreview() => PreviewFrame(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            for (final MapEntry(key: name, value: color) in neutrals.entries)
-              Expanded(
-                child: Container(
-                  height: AppSpacing.s48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: color,
-                    border: Border.all(color: colors.rule),
-                  ),
-                  child: FitText(
-                    name,
+        // Three to a row, so that each name fits at the least size of text.
+        for (final row in [neutrals.entries.take(3), neutrals.entries.skip(3)])
+          Row(
+            children: [
+              for (final MapEntry(key: name, value: color) in row)
+                Expanded(
+                  child: Container(
+                    height: AppSpacing.s48,
                     alignment: Alignment.center,
-                    style: text.keyCap.copyWith(
-                      color: contrastRatio(color, colors.ink) > 4.5
-                          ? colors.ink
-                          : colors.paper,
+                    decoration: BoxDecoration(
+                      color: color,
+                      border: Border.all(color: colors.rule),
+                    ),
+                    child: FitText(
+                      name,
+                      alignment: Alignment.center,
+                      style: text.keyCap.copyWith(
+                        color: contrastRatio(color, colors.ink) > 4.5
+                            ? colors.ink
+                            : colors.paper,
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
         const SizedBox(height: AppSpacing.s16),
         for (final type in AppType.values)
           Row(

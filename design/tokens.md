@@ -80,7 +80,7 @@ Hay dos escalas: `AppTextStyles.regular` y `AppTextStyles.compact`, para un pane
 
 El título de la portada mide el 9 % del alto de su panel, entre 30 y 64 px (`AppTextStyles.coverTitle`).
 
-El texto del sistema hasta el 200 % no desborda nada: un nombre que no cabe se encoge a su ancho, una fila crece, una barra pasa debajo de su nombre y el radar se encoge entero. Los numerales decorativos no crecen con el texto: son dibujo.
+El texto del sistema hasta el 200 % no desborda nada: un nombre que no cabe se encoge a su ancho, una fila crece, una barra pasa debajo de su nombre y el radar se encoge entero, salvo su botón de información, que conserva sus 48 px. Un texto que se encoge nunca baja de 12 px, ni de 11 en compacto: si a ese tamaño no cabe, pasa a otra línea. Los numerales decorativos no crecen con el texto: son dibujo, y los de la portada se encogen si el texto grande les quita sitio.
 
 ## Espaciado, radios y tamaños
 
