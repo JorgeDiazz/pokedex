@@ -274,6 +274,10 @@ void main() {
       expect(nativeImportsOnTheWeb(root), isEmpty);
     });
 
+    test('G-A8 no code chooses its platform outside lib/app', () {
+      expect(platformCodeOutsideApp(root), isEmpty);
+    });
+
     test('G-A6 app_ui depends only on Flutter and material_ui', () {
       final dependencies = dependenciesOf(pubspecOf('packages/app_ui'));
 

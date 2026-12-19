@@ -326,6 +326,18 @@ void main() {
       expect(failures(), isEmpty);
     });
 
+    test('AC-E11 does not take as a browser test one that names the file '
+        'only in a comment', () {
+      writeWorkspace([]);
+      write('lib/app/platform_web.dart', '');
+      write(
+        'test/platform/platform_web_test.dart',
+        "// import 'package:app/app/platform_web.dart';\nvoid main() {}\n",
+      );
+
+      expect(failures().keys, equals(['app']));
+    });
+
     test('AC-E11 fails a package with code and no report', () {
       writeWorkspace(['packages/one']);
       File('${root.path}/packages/one/coverage/lcov.info').deleteSync();

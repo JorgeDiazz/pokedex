@@ -111,4 +111,102 @@ void main() {
       expect(nativeImportsOnTheWeb(root), isEmpty);
     });
   });
+
+  group('platformCodeOutsideApp', () {
+    late Directory root;
+
+    setUp(() {
+      root = Directory.systemTemp.createTempSync('web_imports_test');
+      addTearDown(() => root.deleteSync(recursive: true));
+      write(root, 'pubspec.yaml', 'name: app\nworkspace:\n  - packages/ui\n');
+      write(root, 'packages/ui/pubspec.yaml', 'name: ui\n');
+      write(root, 'lib/main.dart', 'void main() {}\n');
+      write(
+        root,
+        'lib/app/dependencies.dart',
+        "import 'platform/io.dart' if (dart.library.js_interop) "
+            "'platform/platform_web.dart';\n",
+      );
+      write(root, 'lib/app/platform/platform_web.dart', '');
+    });
+
+    test('G-A8 lets lib/app/ hold the code of each platform', () {
+      expect(platformCodeOutsideApp(root), isEmpty);
+    });
+
+    test('G-A8 detects code only for the web in a package of the '
+        'workspace', () {
+      write(root, 'packages/ui/lib/src/sown_web.dart', '');
+
+      const problem =
+          'packages/ui/lib/src/sown_web.dart is code only for the web '
+          'outside lib/app/';
+
+      expect(platformCodeOutsideApp(root), equals([problem]));
+    });
+
+    test('G-A8 detects code only for the web in a feature', () {
+      write(root, 'lib/pokedex/view/list_web.dart', '');
+
+      const problem =
+          'lib/pokedex/view/list_web.dart is code only for the web outside '
+          'lib/app/';
+
+      expect(platformCodeOutsideApp(root), equals([problem]));
+    });
+
+    test('G-A8 detects a conditional import outside lib/app/', () {
+      write(
+        root,
+        'packages/ui/lib/ui.dart',
+        "export 'src/a.dart' if (dart.library.io) 'src/b.dart';\n",
+      );
+
+      const problem =
+          'packages/ui/lib/ui.dart chooses its code by platform outside '
+          'lib/app/';
+
+      expect(platformCodeOutsideApp(root), equals([problem]));
+    });
+
+    test('G-A8 does not take a conditional import in a comment', () {
+      write(
+        root,
+        'packages/ui/lib/ui.dart',
+        "// import 'a.dart' if (dart.library.io) 'b.dart';\n"
+            "/* export 'c.dart' if (dart.library.io) 'd.dart'; */\n",
+      );
+
+      expect(platformCodeOutsideApp(root), isEmpty);
+    });
+  });
+
+  group('importsOf', () {
+    test('G-A8 reads every library that a file imports, with each branch, '
+        'and none from its comments or its strings', () {
+      const source = '''
+// import 'package:a/commented.dart';
+/* import 'package:a/blocked.dart'; */
+import 'package:a/real.dart';
+import 'io.dart' if (dart.library.js_interop) 'web.dart' as platform;
+export "src/exported.dart" show A;
+const text = "import 'package:a/string.dart';";
+''';
+
+      expect(
+        importsOf(source),
+        equals([
+          'package:a/real.dart',
+          'io.dart',
+          'web.dart',
+          'src/exported.dart',
+        ]),
+      );
+    });
+  });
 }
+
+void write(Directory root, String path, String content) =>
+    File('${root.path}/$path')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(content);
