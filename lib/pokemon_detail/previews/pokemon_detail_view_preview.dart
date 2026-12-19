@@ -22,14 +22,55 @@ const Map<String, Widget Function()> pokemonDetailViewPreviews = {
   'detail_compact': detailCompactPreview,
 };
 
+/// Every state of the detail that has a preview, by name, with whether its
+/// stats show as a radar, to draw it at any size: the tests measure each
+/// one on a phone, on its side and wide (AC-E7, AC-R8).
+final Map<String, (PokemonDetailState, {bool radar})>
+pokemonDetailViewStates = {
+  'detail': (
+    PokemonDetailLoaded(id: 6, detail: _charizard, entry: _entry),
+    radar: false,
+  ),
+  'detail_radar': (
+    PokemonDetailLoaded(id: 6, detail: _charizard, entry: _entry),
+    radar: true,
+  ),
+  'detail_loading': (PokemonDetailLoading(id: 6, entry: _entry), radar: false),
+  'detail_loading_direct_link': (
+    const PokemonDetailLoading(id: 6),
+    radar: false,
+  ),
+  'detail_not_found': (const PokemonDetailNotFound(id: 99999), radar: false),
+  'detail_offline': (PokemonDetailOffline(id: 6, entry: _entry), radar: false),
+  'detail_failure': (
+    PokemonDetailFailure(id: 6, failure: const ServerError(), entry: _entry),
+    radar: false,
+  ),
+};
+
+/// The detail in [state] as the previews draw it, on a screen of [size],
+/// with its stats as a [radar] or as bars.
+Widget pokemonDetailViewScreen(
+  PokemonDetailState state, {
+  Size size = const Size(390, 844),
+  bool radar = false,
+}) => _Screen(state, size: size, radar: radar);
+
+/// The preview of the state called [name], on a screen of [size].
+Widget _preview(String name, {Size size = const Size(390, 844)}) {
+  final (state, :radar) =
+      pokemonDetailViewStates[name] ??
+      (const PokemonDetailLoading(id: 0), radar: false);
+  return pokemonDetailViewScreen(state, size: size, radar: radar);
+}
+
 /// A loaded detail on a phone, with its stats as bars.
 @ThemedPreview(
   name: 'Detail',
   group: 'Pokémon',
   localizations: previewLocalizations,
 )
-Widget detailPreview() =>
-    _Screen(PokemonDetailLoaded(id: 6, detail: _charizard, entry: _entry));
+Widget detailPreview() => _preview('detail');
 
 /// A loaded detail in the pane next to the list, with its stats as a
 /// radar.
@@ -38,11 +79,8 @@ Widget detailPreview() =>
   group: 'Pokémon',
   localizations: previewLocalizations,
 )
-Widget detailRadarPreview() => _Screen(
-  PokemonDetailLoaded(id: 6, detail: _charizard, entry: _entry),
-  size: const Size(880, 800),
-  radar: true,
-);
+Widget detailRadarPreview() =>
+    _preview('detail_radar', size: const Size(880, 800));
 
 /// A detail on its way, opened from its row: the name and the sprite are
 /// already there.
@@ -51,8 +89,7 @@ Widget detailRadarPreview() => _Screen(
   group: 'Pokémon',
   localizations: previewLocalizations,
 )
-Widget detailLoadingPreview() =>
-    _Screen(PokemonDetailLoading(id: 6, entry: _entry));
+Widget detailLoadingPreview() => _preview('detail_loading');
 
 /// A detail on its way, from a direct link: only the number is known.
 @ThemedPreview(
@@ -61,7 +98,7 @@ Widget detailLoadingPreview() =>
   localizations: previewLocalizations,
 )
 Widget detailLoadingDirectLinkPreview() =>
-    const _Screen(PokemonDetailLoading(id: 6));
+    _preview('detail_loading_direct_link');
 
 /// A number that no Pokémon has.
 @ThemedPreview(
@@ -69,8 +106,7 @@ Widget detailLoadingDirectLinkPreview() =>
   group: 'Pokémon',
   localizations: previewLocalizations,
 )
-Widget detailNotFoundPreview() =>
-    const _Screen(PokemonDetailNotFound(id: 99999));
+Widget detailNotFoundPreview() => _preview('detail_not_found');
 
 /// A detail that is not saved, without connection.
 @ThemedPreview(
@@ -78,8 +114,7 @@ Widget detailNotFoundPreview() =>
   group: 'Pokémon',
   localizations: previewLocalizations,
 )
-Widget detailOfflinePreview() =>
-    _Screen(PokemonDetailOffline(id: 6, entry: _entry));
+Widget detailOfflinePreview() => _preview('detail_offline');
 
 /// A detail whose request failed.
 @ThemedPreview(
@@ -87,9 +122,7 @@ Widget detailOfflinePreview() =>
   group: 'Pokémon',
   localizations: previewLocalizations,
 )
-Widget detailFailurePreview() => _Screen(
-  PokemonDetailFailure(id: 6, failure: const ServerError(), entry: _entry),
-);
+Widget detailFailurePreview() => _preview('detail_failure');
 
 /// A phone on its side: the poster at the side and nothing scrolls.
 @ThemedPreview(
@@ -97,10 +130,7 @@ Widget detailFailurePreview() => _Screen(
   group: 'Pokémon',
   localizations: previewLocalizations,
 )
-Widget detailCompactPreview() => _Screen(
-  PokemonDetailLoaded(id: 6, detail: _charizard, entry: _entry),
-  size: const Size(844, 390),
-);
+Widget detailCompactPreview() => _preview('detail', size: const Size(844, 390));
 
 final Uri _sprite = Uri(scheme: 'preview', path: 'sprite');
 final Uri _artwork = Uri(scheme: 'preview', path: 'artwork');

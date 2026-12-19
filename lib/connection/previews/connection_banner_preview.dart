@@ -21,10 +21,20 @@ const Map<String, Widget Function()> connectionBannerPreviews = {
   group: 'Connection',
   localizations: previewLocalizations,
 )
-Widget connectionLostPreview() => PreviewFrame(
-  height: 240,
+Widget connectionLostPreview() =>
+    connectionBannerScreen(ConnectionStatus.offline, height: 240);
+
+/// The notice in [status] over the header of the list, on a screen of
+/// [width] by [height], as the previews draw it (AC-E7, AC-R8).
+Widget connectionBannerScreen(
+  ConnectionStatus status, {
+  double width = 390,
+  double height = 844,
+}) => PreviewFrame(
+  width: width,
+  height: height,
   builder: (context, palette) => BlocProvider<ConnectionCubit>(
-    create: (_) => _SeededConnectionCubit(ConnectionStatus.offline),
+    create: (_) => _SeededConnectionCubit(status),
     child: ConnectionBanner(
       child: Align(
         alignment: AlignmentDirectional.topStart,

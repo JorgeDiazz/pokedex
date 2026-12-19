@@ -26,38 +26,19 @@ const Map<String, Widget Function()> pokedexViewPreviews = {
   'compact_list': compactListPreview,
 };
 
-/// The first page, with three Pokémon opened.
-@ThemedPreview(
-  name: 'List',
-  group: 'Pokédex',
-  localizations: previewLocalizations,
-)
-Widget listPreview() => _Screen(
-  PokedexState(
+/// Every state of the list that has a preview, by name, to draw it at any
+/// size: the tests measure each one on a phone, on its side and wide
+/// (AC-E7, AC-R8).
+final Map<String, PokedexState> pokedexViewStates = {
+  'list': PokedexState(
     status: PokedexStatus.success,
     entries: _entries(20),
     pageCount: 1,
     totalCount: 1351,
     openedCount: 3,
   ),
-);
-
-/// The first page on its way.
-@ThemedPreview(
-  name: 'Loading',
-  group: 'Pokédex',
-  localizations: previewLocalizations,
-)
-Widget listLoadingPreview() => const _Screen(PokedexState(pageCount: 1));
-
-/// The next page on its way, at the foot.
-@ThemedPreview(
-  name: 'Next page loading',
-  group: 'Pokédex',
-  localizations: previewLocalizations,
-)
-Widget nextPageLoadingPreview() => _Screen(
-  PokedexState(
+  'loading': const PokedexState(pageCount: 1),
+  'next_page_loading': PokedexState(
     status: PokedexStatus.success,
     entries: _entries(5),
     pageCount: 2,
@@ -65,6 +46,95 @@ Widget nextPageLoadingPreview() => _Screen(
     totalCount: 1351,
     openedCount: 3,
   ),
+  'next_page_failed': PokedexState(
+    status: PokedexStatus.success,
+    entries: _entries(5),
+    pageCount: 2,
+    pageFailure: const ServerError(),
+    totalCount: 1351,
+    openedCount: 3,
+  ),
+  'next_page_needs_connection': PokedexState(
+    status: PokedexStatus.success,
+    entries: _entries(5),
+    pageCount: 2,
+    pageFailure: const NoConnection(),
+    totalCount: 1351,
+    openedCount: 3,
+  ),
+  'list_end': PokedexState(
+    status: PokedexStatus.success,
+    entries: _entries(5),
+    pageCount: 1,
+    hasReachedEnd: true,
+    totalCount: 5,
+    openedCount: 3,
+  ),
+  'refreshing': PokedexState(
+    status: PokedexStatus.success,
+    entries: _entries(20),
+    pageCount: 1,
+    isRefreshing: true,
+    totalCount: 1351,
+    openedCount: 3,
+  ),
+  'refresh_failed': PokedexState(
+    status: PokedexStatus.success,
+    entries: _entries(20),
+    pageCount: 1,
+    refreshFailure: const RequestTimeout(),
+    totalCount: 1351,
+    openedCount: 3,
+  ),
+  'list_failure': const PokedexState(
+    status: PokedexStatus.failure,
+    pageCount: 1,
+    pageFailure: ServerError(),
+  ),
+  'list_empty_offline': const PokedexState(
+    status: PokedexStatus.empty,
+    pageCount: 1,
+    pageFailure: NoConnection(),
+  ),
+  'list_empty_no_results': const PokedexState(
+    status: PokedexStatus.empty,
+    pageCount: 1,
+    totalCount: 0,
+  ),
+};
+
+/// The list in [state] as the previews draw it, on a screen of [size].
+Widget pokedexViewScreen(
+  PokedexState state, {
+  Size size = const Size(390, 844),
+}) => _Screen(state, size: size);
+
+/// The first page, with three Pokémon opened.
+@ThemedPreview(
+  name: 'List',
+  group: 'Pokédex',
+  localizations: previewLocalizations,
+)
+Widget listPreview() =>
+    pokedexViewScreen(pokedexViewStates['list'] ?? const PokedexState());
+
+/// The first page on its way.
+@ThemedPreview(
+  name: 'Loading',
+  group: 'Pokédex',
+  localizations: previewLocalizations,
+)
+Widget listLoadingPreview() =>
+    pokedexViewScreen(pokedexViewStates['loading'] ?? const PokedexState());
+
+/// The next page on its way, at the foot.
+@ThemedPreview(
+  name: 'Next page loading',
+  group: 'Pokédex',
+  localizations: previewLocalizations,
+)
+Widget nextPageLoadingPreview() => pokedexViewScreen(
+  pokedexViewStates['next_page_loading'] ?? const PokedexState(),
 );
 
 /// The next page failed: the entries stay and the foot says why.
@@ -73,15 +143,8 @@ Widget nextPageLoadingPreview() => _Screen(
   group: 'Pokédex',
   localizations: previewLocalizations,
 )
-Widget nextPageFailedPreview() => _Screen(
-  PokedexState(
-    status: PokedexStatus.success,
-    entries: _entries(5),
-    pageCount: 2,
-    pageFailure: const ServerError(),
-    totalCount: 1351,
-    openedCount: 3,
-  ),
+Widget nextPageFailedPreview() => pokedexViewScreen(
+  pokedexViewStates['next_page_failed'] ?? const PokedexState(),
 );
 
 /// The saved pages ended without a connection.
@@ -90,15 +153,8 @@ Widget nextPageFailedPreview() => _Screen(
   group: 'Pokédex',
   localizations: previewLocalizations,
 )
-Widget nextPageNeedsConnectionPreview() => _Screen(
-  PokedexState(
-    status: PokedexStatus.success,
-    entries: _entries(5),
-    pageCount: 2,
-    pageFailure: const NoConnection(),
-    totalCount: 1351,
-    openedCount: 3,
-  ),
+Widget nextPageNeedsConnectionPreview() => pokedexViewScreen(
+  pokedexViewStates['next_page_needs_connection'] ?? const PokedexState(),
 );
 
 /// Every page is loaded.
@@ -107,16 +163,8 @@ Widget nextPageNeedsConnectionPreview() => _Screen(
   group: 'Pokédex',
   localizations: previewLocalizations,
 )
-Widget listEndPreview() => _Screen(
-  PokedexState(
-    status: PokedexStatus.success,
-    entries: _entries(5),
-    pageCount: 1,
-    hasReachedEnd: true,
-    totalCount: 5,
-    openedCount: 3,
-  ),
-);
+Widget listEndPreview() =>
+    pokedexViewScreen(pokedexViewStates['list_end'] ?? const PokedexState());
 
 /// A refresh on its way: the rule under the title sweeps.
 @ThemedPreview(
@@ -124,16 +172,8 @@ Widget listEndPreview() => _Screen(
   group: 'Pokédex',
   localizations: previewLocalizations,
 )
-Widget refreshingPreview() => _Screen(
-  PokedexState(
-    status: PokedexStatus.success,
-    entries: _entries(20),
-    pageCount: 1,
-    isRefreshing: true,
-    totalCount: 1351,
-    openedCount: 3,
-  ),
-);
+Widget refreshingPreview() =>
+    pokedexViewScreen(pokedexViewStates['refreshing'] ?? const PokedexState());
 
 /// A refresh failed: the list stays and a note says why.
 @ThemedPreview(
@@ -141,15 +181,8 @@ Widget refreshingPreview() => _Screen(
   group: 'Pokédex',
   localizations: previewLocalizations,
 )
-Widget refreshFailedPreview() => _Screen(
-  PokedexState(
-    status: PokedexStatus.success,
-    entries: _entries(20),
-    pageCount: 1,
-    refreshFailure: const RequestTimeout(),
-    totalCount: 1351,
-    openedCount: 3,
-  ),
+Widget refreshFailedPreview() => pokedexViewScreen(
+  pokedexViewStates['refresh_failed'] ?? const PokedexState(),
 );
 
 /// The first page failed with nothing saved.
@@ -158,12 +191,8 @@ Widget refreshFailedPreview() => _Screen(
   group: 'Pokédex',
   localizations: previewLocalizations,
 )
-Widget listFailurePreview() => const _Screen(
-  PokedexState(
-    status: PokedexStatus.failure,
-    pageCount: 1,
-    pageFailure: ServerError(),
-  ),
+Widget listFailurePreview() => pokedexViewScreen(
+  pokedexViewStates['list_failure'] ?? const PokedexState(),
 );
 
 /// The first opening, without a connection.
@@ -172,12 +201,8 @@ Widget listFailurePreview() => const _Screen(
   group: 'Pokédex',
   localizations: previewLocalizations,
 )
-Widget listEmptyOfflinePreview() => const _Screen(
-  PokedexState(
-    status: PokedexStatus.empty,
-    pageCount: 1,
-    pageFailure: NoConnection(),
-  ),
+Widget listEmptyOfflinePreview() => pokedexViewScreen(
+  pokedexViewStates['list_empty_offline'] ?? const PokedexState(),
 );
 
 /// PokéAPI has no results.
@@ -186,8 +211,8 @@ Widget listEmptyOfflinePreview() => const _Screen(
   group: 'Pokédex',
   localizations: previewLocalizations,
 )
-Widget listEmptyNoResultsPreview() => const _Screen(
-  PokedexState(status: PokedexStatus.empty, pageCount: 1, totalCount: 0),
+Widget listEmptyNoResultsPreview() => pokedexViewScreen(
+  pokedexViewStates['list_empty_no_results'] ?? const PokedexState(),
 );
 
 /// A phone on its side: the list takes its compact sizes.
@@ -196,14 +221,8 @@ Widget listEmptyNoResultsPreview() => const _Screen(
   group: 'Pokédex',
   localizations: previewLocalizations,
 )
-Widget compactListPreview() => _Screen(
-  PokedexState(
-    status: PokedexStatus.success,
-    entries: _entries(20),
-    pageCount: 1,
-    totalCount: 1351,
-    openedCount: 3,
-  ),
+Widget compactListPreview() => pokedexViewScreen(
+  pokedexViewStates['list'] ?? const PokedexState(),
   size: const Size(844, 390),
 );
 
