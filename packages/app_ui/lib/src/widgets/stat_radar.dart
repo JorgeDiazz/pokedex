@@ -106,6 +106,10 @@ class StatRadar extends StatefulWidget {
   /// screen gives it from the height of the pane, so the radar never asks
   /// for more height than there is. Defaults to 300, or to 176 with little
   /// height.
+  ///
+  /// The defaults give way to large text, so that the labels of an axis
+  /// never touch the next ones; a width given here does not, so it has to
+  /// leave room for them.
   final double? maxChartWidth;
 
   @override
@@ -125,6 +129,18 @@ class _StatRadarState extends State<StatRadar> with TickerProviderStateMixin {
 
   /// How far the name of a side axis may reach into the margin of the page.
   static const double _overhang = AppSpacing.s8;
+
+  /// Where the labels of the upper and the lower side axes sit, as a share
+  /// of the height of the chart.
+  static const _upperSide = 0.26;
+  static const _lowerSide = 0.74;
+
+  /// The most lines that the name of a side axis takes.
+  static const _nameLines = 2;
+
+  /// Where the info button sits, from the top start corner of the radar: a
+  /// little into the margin of the page, as the design draws it.
+  static const _infoStart = -13.0;
 
   late final AnimationController _grow = AnimationController(vsync: this);
   late final AnimationController _ticks = AnimationController(vsync: this);
@@ -173,15 +189,31 @@ class _StatRadarState extends State<StatRadar> with TickerProviderStateMixin {
     final top = gap + figure + AppSpacing.s6;
     final bottom = gap + figure + AppSpacing.s8;
     final over = widget.axes.any((axis) => axis.value > widget.ring);
+    // The two labels on a side never touch: unless the screen gives its
+    // width, the chart is at least as tall as needed to hold a figure over a
+    // name between them. Larger text makes it larger, and the whole radar
+    // shrinks to fit.
+    final label =
+        figure +
+        metrics.radarFigureGap +
+        scaler.scale(text.axisLabel.fontSize ?? 0) *
+            (text.axisLabel.height ?? 1) *
+            _nameLines;
+    final leastPlot = (label + gap) / (_lowerSide - _upperSide) * _aspect;
     return LayoutBuilder(
       builder: (context, constraints) {
         final widest =
             widget.maxChartWidth ??
             (metrics == AppMetrics.compact ? _maxCompactPlot : _maxPlot);
-        final plotWidth = math.min(
+        final fitted = math.min(
           math.max(constraints.maxWidth - side * 2, math.min(_minPlot, widest)),
           widest,
         );
+        // A width that the screen gives holds: it comes from the height
+        // there is.
+        final plotWidth = widget.maxChartWidth == null
+            ? math.max(fitted, leastPlot)
+            : fitted;
         final plotHeight = plotWidth / _aspect;
         final plot = Rect.fromLTWH(side, top, plotWidth, plotHeight);
         final box = Size(plotWidth + side * 2, top + plotHeight + bottom);
@@ -239,33 +271,48 @@ class _StatRadarState extends State<StatRadar> with TickerProviderStateMixin {
                     ),
                   ),
                 PositionedDirectional(
-                  start: -13,
+                  start: _infoStart,
                   top: -AppSpacing.s8,
-                  child: Transform.scale(
-                    scale: 1 / shrink,
-                    alignment: AlignmentDirectional.topStart,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        InfoTip(
-                          semanticLabel: widget.infoLabel,
-                          title: widget.scaleTitle,
-                          rows: [
-                            for (final (index, label)
-                                in widget.ringLabels.indexed)
-                              (
-                                value: '${widget.ring * (index + 1) ~/ 3}',
-                                label: label,
-                              ),
-                          ],
-                          onOpenChanged: _showScale,
-                          clearance:
-                              widget.tipClearance ??
-                              AppSizes.bar + AppSpacing.s16,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // The button keeps its size on screen, and its room in
+                      // the row, while the note next to it shrinks with the
+                      // radar.
+                      SizedBox.square(
+                        dimension: AppSizes.touchTarget / shrink,
+                        child: Align(
+                          alignment: AlignmentDirectional.topStart,
+                          child: Transform.scale(
+                            scale: 1 / shrink,
+                            alignment: AlignmentDirectional.topStart,
+                            child: InfoTip(
+                              semanticLabel: widget.infoLabel,
+                              title: widget.scaleTitle,
+                              rows: [
+                                for (final (index, label)
+                                    in widget.ringLabels.indexed)
+                                  (
+                                    value: '${widget.ring * (index + 1) ~/ 3}',
+                                    label: label,
+                                  ),
+                              ],
+                              onOpenChanged: _showScale,
+                              clearance:
+                                  widget.tipClearance ??
+                                  AppSizes.bar + AppSpacing.s16,
+                            ),
+                          ),
                         ),
-                        if (over) _OverNote(widget.overScaleNote),
-                      ],
-                    ),
+                      ),
+                      if (over)
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: _noteRoom(context, box, shrink),
+                          ),
+                          child: _OverNote(widget.overScaleNote),
+                        ),
+                    ],
                   ),
                 ),
               ],
@@ -274,6 +321,26 @@ class _StatRadarState extends State<StatRadar> with TickerProviderStateMixin {
         );
       },
     );
+  }
+
+  /// The width that the note over the scale has before the figure of the
+  /// first axis, which sits in the middle: with less, the note wraps.
+  double _noteRoom(BuildContext context, Size box, double shrink) {
+    final figure = TextPainter(
+      text: TextSpan(
+        text: '${widget.axes.first.value}',
+        style: AppTextStyles.of(context).radarValue,
+      ),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final room =
+        box.width / 2 -
+        figure.width / 2 -
+        (_infoStart + AppSizes.touchTarget / shrink) -
+        AppSpacing.s8;
+    figure.dispose();
+    return math.max(room, AppSizes.touchTarget);
   }
 
   /// How far from the center the corner of [value] goes, where the outer
@@ -307,7 +374,7 @@ class _StatRadarState extends State<StatRadar> with TickerProviderStateMixin {
     ),
     _AxisPlace.upperRight || _AxisPlace.lowerRight => Positioned(
       left: plot.right + gap,
-      top: plot.top + plot.height * (index == 1 ? 0.26 : 0.74),
+      top: plot.top + plot.height * (index == 1 ? _upperSide : _lowerSide),
       child: FractionalTranslation(
         translation: const Offset(0, -0.5),
         child: child,
@@ -315,7 +382,7 @@ class _StatRadarState extends State<StatRadar> with TickerProviderStateMixin {
     ),
     _AxisPlace.lowerLeft || _AxisPlace.upperLeft => Positioned(
       right: box.width - plot.left + gap,
-      top: plot.top + plot.height * (index == 5 ? 0.26 : 0.74),
+      top: plot.top + plot.height * (index == 5 ? _upperSide : _lowerSide),
       child: FractionalTranslation(
         translation: const Offset(0, -0.5),
         child: child,
@@ -479,7 +546,7 @@ class _OverNote extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.s6),
-        Text(text.toUpperCase(), style: style),
+        Flexible(child: Text(text.toUpperCase(), style: style)),
       ],
     );
   }
