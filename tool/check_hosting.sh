@@ -46,12 +46,20 @@ expect() {
 }
 
 # The root and a deep link are answered with the app, so reloading a detail
-# URL works, and the app is revalidated on every load, so a deploy shows up
-# at once.
+# URL works, and the app is revalidated on every load, so the browser sees a
+# deploy on the next load. The service worker serves it once no tab runs the
+# build before it (0004).
 for page in '' pokemon/25; do
   expect "$page" "$ok" \
     'content-type: text/html.*' 'cache-control: no-cache' "${isolation[@]}"
 done
+
+# The service worker of the app keeps the build for offline use (0004), and
+# the browser asks for it again on every load to find a new build. A copy
+# that a cache on the way may keep for long would keep the old build in
+# place.
+expect service_worker.js "$ok" \
+  'content-type: .*javascript.*' 'cache-control: no-cache' "${isolation[@]}"
 
 # The build lists its own files and says which names carry a content hash.
 # Only those may be cached forever; the graphics engine, for one, has none.
