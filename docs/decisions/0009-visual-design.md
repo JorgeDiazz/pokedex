@@ -64,6 +64,15 @@ El movimiento se decide aparte, en la [decisión 0010](0010-motion.md). Los toke
 - Que los degradados no muestren bandas en pantallas de baja calidad.
 - El radar en horizontal, donde hay solo 390 px de alto.
 
+## Verificado
+
+En `app_ui`, el 18 de diciembre de 2026, al construir el sistema de diseño:
+
+- **Las dos familias se empaquetan como subconjunto.** Ocupan 141 KB en lugar de los 2,6 MB de los archivos completos: solo los pesos y los ejes que el diseño usa y los caracteres del español y del inglés. Dibujan lo mismo que los originales, y cómo se produjeron está en [`packages/app_ui/assets/fonts/README.md`](../../packages/app_ui/assets/fonts/README.md).
+- **Un nombre largo se encoge a su ancho**, en la fila, en el afiche y en la barra: no se parte ni se corta. Con el texto del sistema al 200 % ninguna vista previa de los componentes desborda, en ninguno de los dos temas.
+- **El radar recibe su ancho máximo de quien lo usa.** Junto al afiche lo da la altura del panel, y con poca altura no pasa de 176 px. La pantalla en horizontal se comprueba en su bloque.
+- **La app se aparta del prototipo en siete puntos**, cada uno por un criterio o una regla. Están en [`design/README.md`](../../design/README.md).
+
 ## Qué sacrificamos
 
 - Un listado sin color al abrir la app por primera vez. Es consecuencia de no pedir el detalle de cada Pokémon.
