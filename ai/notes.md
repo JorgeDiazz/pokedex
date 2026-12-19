@@ -235,3 +235,21 @@ Las reglas del Cubit del listado, que las operaciones corran de una en una y cu�
 - El test de las tipografías comparaba con una lista de caracteres y no con la fuente.
 
 Al medir con las tipografías reales salieron dos errores más: el botón de información se encogía a 41 px con el texto al 200 %, y la portada se desbordaba.
+
+### Pantallas, 19 de diciembre de 2026
+
+**Delegué**
+
+- Construir el listado y el detalle con todos sus estados a partir de los Cubits y de los componentes del sistema de diseño, mirando cada estado junto al prototipo en claro y oscuro, en teléfono y en ancho.
+- Una revisión y una reverificación con el agente revisor del repositorio.
+
+**Lo que encontró la revisión**
+
+- El historial dejaba en rojo la cobertura en cinco commits de código, porque los tests de dos archivos habían llegado después dentro de un commit de fijación.
+- El tamaño táctil solo se comprobaba en dos pantallas: en el pie y en los estados del detalle sobrevivían botones de 36 px.
+- Las barras del esqueleto de carga del detalle se dibujaban con ancho cero.
+- Las imágenes que no existen se volvían a pedir cada vez que volvía la red.
+
+**Lo que el diseño mostraba y el contrato no traía**
+
+La marca de dos tipos en la fila y la etiqueta de habilidad oculta. Ningún criterio de aceptación las nombraba, así que ni la revisión del contrato ni la de las pantallas lo podían exigir: lo encontró el agente al comparar con el prototipo. Lección para la próxima especificación: lo que muestra el prototipo aprobado tiene que estar en los criterios.
