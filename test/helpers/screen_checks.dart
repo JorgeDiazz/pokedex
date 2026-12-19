@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show BoxHeightStyle;
 
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -137,9 +138,13 @@ List<String> brokenWords(WidgetTester tester) => [
 ];
 
 /// On how many lines [paragraph] draws its text from [start] to [end].
+///
+/// Each box takes the height of its whole line, so the parts of a word in
+/// two sizes, like a value and its unit, share their top.
 int _linesOf(RenderParagraph paragraph, int start, int end) => {
   for (final box in paragraph.getBoxesForSelection(
     TextSelection(baseOffset: start, extentOffset: end),
+    boxHeightStyle: BoxHeightStyle.max,
   ))
     box.top.round(),
 }.length;
