@@ -671,6 +671,64 @@ void main() {
       });
 
       testWidgets(
+        'AC-R3 the cover previews the row under the pointer, and invites '
+        'again when the pointer leaves',
+        variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+        (tester) async {
+          await pumpApp(tester, size: _wide);
+          final mouse = await tester.createGesture(
+            kind: PointerDeviceKind.mouse,
+          );
+          await mouse.addPointer(location: Offset.zero);
+          addTearDown(mouse.removePointer);
+
+          await mouse.moveTo(tester.getCenter(row(3)));
+          await tester.pumpAndSettle();
+
+          expect(find.text(_l10n.coverPreview.toUpperCase()), findsOneWidget);
+          expect(find.text('POKEMON 3'), findsWidgets);
+          expect(
+            find.descendant(
+              of: find.byType(Cover),
+              matching: find.text('0003'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: find.byType(Cover),
+              matching: find.byType(Image),
+            ),
+            findsOneWidget,
+          );
+
+          await mouse.moveTo(tester.getCenter(find.byType(Cover)));
+          await tester.pumpAndSettle();
+
+          expect(find.text(_l10n.coverTitle.toUpperCase()), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'AC-R3 the cover previews the row that has the focus of the keyboard',
+        variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+        (tester) async {
+          await pumpApp(tester, size: _wide);
+
+          await focusRow(tester, 5);
+          await tester.pumpAndSettle();
+
+          expect(
+            find.descendant(
+              of: find.byType(Cover),
+              matching: find.text('0005'),
+            ),
+            findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets(
         'AC-R6 where there is a pointer, the scrollbar of the list stays in '
         'sight in a room of its own, beside the refresh button',
         variant: TargetPlatformVariant.only(TargetPlatform.macOS),
