@@ -88,3 +88,18 @@ List<String> textsUnder(WidgetTester tester, Finder control, Finder texts) {
         '${(element.widget as RichText).text.toPlainText()}: $overlap',
   ];
 }
+
+/// One line per pair of the [texts] that overlap each other.
+List<String> overlappingTexts(Finder texts) {
+  final placed = [
+    for (final element in texts.evaluate())
+      ((element.widget as RichText).text.toPlainText(), _rectOf(element)),
+  ];
+  return [
+    for (final (index, (text, rect)) in placed.indexed)
+      for (final (other, otherRect) in placed.skip(index + 1))
+        if (rect.intersect(otherRect) case final overlap
+            when overlap.width > _rounding && overlap.height > _rounding)
+          '$text and $other',
+  ];
+}
