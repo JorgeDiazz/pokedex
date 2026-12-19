@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The release build needs it to make any request (AC-N3). The debug and
+         profile manifests carry it only for the tools of Flutter. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Pokédex"
         android:name="${applicationName}"

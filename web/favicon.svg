@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Drawn by tool/icons.dart: run it instead of editing this file. -->
+  <linearGradient id="field" gradientUnits="userSpaceOnUse" x1="-7.56" y1="10.8" x2="115.56" y2="97.2">
+    <stop offset="0.22" stop-color="#7BD26B"/>
+    <stop offset="0.78" stop-color="#C891EC"/>
+  </linearGradient>
+  <rect width="108" height="108" fill="url(#field)"/>
+  <path fill="#141A15" d="M41 29h9v50H41zM58 29h9v50H58zM34 40h40v9H34zM34 59h40v9H34z"/>
+</svg>

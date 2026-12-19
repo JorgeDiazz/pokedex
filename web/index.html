@@ -38,13 +38,33 @@
   <meta name="apple-mobile-web-app-title" content="Pokédex">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
-  <!-- Favicon -->
+  <!-- Favicon: the drawing, and a picture of it for browsers without SVG -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <title>Pokédex</title>
   <link rel="manifest" href="manifest.json">
+
+  <!--
+    The launch screen: the paper of the design, light or dark as the system,
+    with the icon in the middle until Flutter draws its first frame. It is
+    the background of every screen, so the app starts on its own color.
+  -->
+  <meta name="theme-color" content="#F4F6F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F110F" media="(prefers-color-scheme: dark)">
+  <style>
+    body { margin: 0; background: #F4F6F4; }
+    @media (prefers-color-scheme: dark) { body { background: #0F110F; } }
+    #launch { position: fixed; inset: 0; margin: auto; width: 96px; height: 96px; }
+  </style>
 </head>
 <body>
+  <img id="launch" src="favicon.svg" alt="">
+  <script>
+    window.addEventListener('flutter-first-frame', () => {
+      document.getElementById('launch').remove();
+    }, { once: true });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

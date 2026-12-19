@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The paper token of the design: the background of every screen. -->
+    <color name="paper">#F4F6F4</color>
+</resources>
