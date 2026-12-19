@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/app_scope.dart';
 import 'package:pokedex/app/dependencies.dart';
 import 'package:pokedex/app/routes.dart';
+import 'package:pokedex/connection/view/connection_banner.dart';
 import 'package:pokedex/l10n/l10n.dart';
 
 /// The root of the app: its dependencies, translations, themes and routes.
@@ -37,6 +38,9 @@ class _AppState extends State<App> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: _router,
+      // The notices of the connection and of the storage go over every
+      // screen.
+      builder: (context, child) => ConnectionBanner(child: child!),
     ),
   );
 }

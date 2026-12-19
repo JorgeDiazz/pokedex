@@ -12,6 +12,7 @@ import 'package:pokedex_domain/pokedex_domain.dart';
 /// their annotation, and the tests draw each one in both themes (AC-E7).
 const Map<String, Widget Function()> connectionBannerPreviews = {
   'connection_lost': connectionLostPreview,
+  'storage_temporary': storageTemporaryPreview,
 };
 
 /// The notice of saved data over the header of the list, without
@@ -42,6 +43,33 @@ Widget connectionBannerScreen(
           title: context.l10n.appTitle,
           counter: context.l10n.pokedexCounter(1351, 3),
           entrance: false,
+        ),
+      ),
+    ),
+  ),
+);
+
+/// The notices over the header of the list while the device cannot keep
+/// data and there is no connection either.
+@ThemedPreview(
+  name: 'Temporary storage, without connection',
+  group: 'Connection',
+  localizations: previewLocalizations,
+)
+Widget storageTemporaryPreview() => PreviewFrame(
+  height: 340,
+  builder: (context, palette) => RepositoryProvider.value(
+    value: StorageStatus.temporary,
+    child: BlocProvider<ConnectionCubit>(
+      create: (_) => _SeededConnectionCubit(ConnectionStatus.offline),
+      child: ConnectionBanner(
+        child: Align(
+          alignment: AlignmentDirectional.topStart,
+          child: Masthead(
+            title: context.l10n.appTitle,
+            counter: context.l10n.pokedexCounter(1351, 3),
+            entrance: false,
+          ),
         ),
       ),
     ),

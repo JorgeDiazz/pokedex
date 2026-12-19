@@ -69,6 +69,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'There is no connection and this device has no saved data yet. Connect and try again.';
 
   @override
+  String get listEmptyOfflineTemporary =>
+      'There is no connection, and this device cannot keep data right now. Connect and try again.';
+
+  @override
   String get listEmptyNoResults =>
       'PokéAPI sent no Pokémon. Try again in a while.';
 
@@ -111,6 +115,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectionBack => 'Connection restored';
+
+  @override
+  String get connectionLostTemporary =>
+      'No connection · showing what you opened in this session';
+
+  @override
+  String get storageTemporary =>
+      'This device cannot keep data · nothing is kept after you close the app';
 
   @override
   String get backToList => 'Back to the list';
@@ -225,6 +237,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get detailOfflineBodyUnknown =>
       'This Pokémon is not saved on this device yet. The ones you opened carry a mark in the list.';
+
+  @override
+  String detailOfflineBodyTemporary(String name) {
+    return '$name was not opened in this session, and this device cannot keep data right now.';
+  }
+
+  @override
+  String get detailOfflineBodyTemporaryUnknown =>
+      'This Pokémon was not opened in this session, and this device cannot keep data right now.';
 
   @override
   String get notFoundTitle => 'That Pokémon does not exist';

@@ -82,6 +82,10 @@
   "@listEmptyOffline": {
     "description": "Text of the empty state when there is no connection and nothing saved: the first time the app opens offline."
   },
+  "listEmptyOfflineTemporary": "There is no connection, and this device cannot keep data right now. Connect and try again.",
+  "@listEmptyOfflineTemporary": {
+    "description": "Text of the empty state without connection while the storage is temporary: it promises nothing saved."
+  },
   "listEmptyNoResults": "PokéAPI sent no Pokémon. Try again in a while.",
   "@listEmptyNoResults": {
     "description": "Text of the empty state when PokéAPI answered with no results."
@@ -140,6 +144,14 @@
   "connectionBack": "Connection restored",
   "@connectionBack": {
     "description": "What screen readers hear when the connection comes back."
+  },
+  "connectionLostTemporary": "No connection · showing what you opened in this session",
+  "@connectionLostTemporary": {
+    "description": "Notice over the screens without connection while the storage is temporary: what shows lives only until the app closes."
+  },
+  "storageTemporary": "This device cannot keep data · nothing is kept after you close the app",
+  "@storageTemporary": {
+    "description": "Notice over the screens while the storage of the device could not open and the data lives in memory."
   },
   "backToList": "Back to the list",
   "@backToList": {
@@ -297,6 +309,17 @@
   "detailOfflineBodyUnknown": "This Pokémon is not saved on this device yet. The ones you opened carry a mark in the list.",
   "@detailOfflineBodyUnknown": {
     "description": "Text of the offline state of a detail whose name is not known."
+  },
+  "detailOfflineBodyTemporary": "{name} was not opened in this session, and this device cannot keep data right now.",
+  "@detailOfflineBodyTemporary": {
+    "description": "Text of the offline state of a detail whose name is known, while the storage is temporary.",
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "detailOfflineBodyTemporaryUnknown": "This Pokémon was not opened in this session, and this device cannot keep data right now.",
+  "@detailOfflineBodyTemporaryUnknown": {
+    "description": "Text of the offline state of a detail whose name is not known, while the storage is temporary."
   },
   "notFoundTitle": "That Pokémon does not exist",
   "@notFoundTitle": {
