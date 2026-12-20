@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mutation testing of pokedex_data (decision 0007). Run by tool/mutation.sh. -->
+<mutations version="1.2">
+  <files>
+    <file>packages/pokedex_data/lib/**.dart</file>
+  </files>
+  <exclude>
+    <!-- Generated code, and the tables that only declare (G-P3, AC-E11). -->
+    <file>packages/pokedex_data/lib/**.g.dart</file>
+    <file>packages/pokedex_data/lib/src/database.steps.dart</file>
+    <file>packages/pokedex_data/lib/src/tables.dart</file>
+    <!-- drift migrates only between two different versions, so from == to
+         never arrives: `from >= to` is the same code. -->
+    <regex pattern="from &gt; to"/>
+  </exclude>
+  <commands>
+    <command group="test" expected-return="0" timeout="180"
+      working-directory="packages/pokedex_data">dart test</command>
+  </commands>
+  <!-- Every mutant: one survivor out of fewer than 100 falls below 99. Not
+       100, at which mutation_test labels each file FAILED even with none. -->
+  <threshold failure="99"/>
+</mutations>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mutation rules added to the builtin ones of mutation_test (decision 0007). -->
+<mutations version="1.2">
+  <rules>
+    <!-- The builtin rules flip no boolean and move no strict boundary. -->
+    <regex pattern="\btrue\b" id="boolean.true">
+      <mutation text="false"/>
+    </regex>
+    <regex pattern="\bfalse\b" id="boolean.false">
+      <mutation text="true"/>
+    </regex>
+    <!-- Spaced, so that type arguments like List<int> do not match. -->
+    <regex pattern="\s&lt;\s" id="boundary.less">
+      <mutation text=" &lt;= "/>
+    </regex>
+    <regex pattern="\s&gt;\s" id="boundary.greater">
+      <mutation text=" &gt;= "/>
+    </regex>
+  </rules>
+  <exclude>
+    <!-- An annotation only feeds a code generator, and tool/check.sh already
+         fails when the generated code disagrees with it (G-P3). -->
+    <regex pattern="@[A-Za-z]+\(.*?\)" dotAll="true"/>
+  </exclude>
+</mutations>

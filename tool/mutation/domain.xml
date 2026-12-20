@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mutation testing of pokedex_domain (decision 0007). Run by tool/mutation.sh. -->
+<mutations version="1.2">
+  <files>
+    <file>packages/pokedex_domain/lib/**.dart</file>
+  </files>
+  <exclude>
+    <!-- The data of the previews, which the golden images of the screens
+         draw: they catch a change to it, not the tests of the domain. -->
+    <file>packages/pokedex_domain/lib/src/preview_pokedex.dart</file>
+  </exclude>
+  <commands>
+    <command group="test" expected-return="0" timeout="120"
+      working-directory="packages/pokedex_domain">dart test</command>
+  </commands>
+  <!-- Every mutant: one survivor out of fewer than 100 falls below 99. Not
+       100, at which mutation_test labels each file FAILED even with none. -->
+  <threshold failure="99"/>
+</mutations>
