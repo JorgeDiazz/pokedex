@@ -84,7 +84,7 @@ Flutter acorta solo las animaciones simples cuando Android pide quitarlas. Las r
 
 ## Por verificar durante la construcción
 
-- El presupuesto de rendimiento: nada se ha medido en un dispositivo.
+- El presupuesto de rendimiento en un Android de gama baja físico. En Chrome ya se midió; el emulador no sirve para medir el pintado (ver "Verificado").
 - El vuelo del sprite durante el gesto de volver de Android y de iOS.
 - Que el radar animado no cree capas costosas.
 
@@ -103,6 +103,52 @@ En el bloque de navegación, el 19 de diciembre de 2026, con tests de widgets y 
 - **En dos paneles** una copia del sprite cruza en una capa sobre los dos paneles, en 400 ms con la curva de entrada, y sigue cada cuadro al lugar del arte, que se mueve mientras el panel aparece. Ese lugar queda vacío hasta que la copia aterriza.
 - **Un vuelo pertenece a los paneles donde empezó.** Si la ventana pasa a una columna en pleno vuelo, el vuelo termina, y los paneles que vuelven no lo repiten: antes volaba otra vez y quedaban dos sprites.
 - **Con movimiento reducido** no hay `HeroController` ni copia, y el detalle entra con un fundido de 150 ms en lugar de la transición de la plataforma. La bandera de Android ya acorta por sí sola la transición de Flutter; la de iOS no, y es la que se prueba.
+
+El 19 de diciembre de 2026, al medir el presupuesto de rendimiento (AC-M6):
+
+**Cómo se mide.** `integration_test/motion_performance_test.dart` arma la app sobre la API falsa del flujo de punta a punta ([0007](0007-toolchain-and-testing.md)) y mide con `watchPerformance` de `integration_test` los tiempos que el motor da de cada cuadro: construir, en el hilo de la interfaz, y pintar, en el de rasterizado. Los cuadros llegan cuando la app los pide, como en un dispositivo, y nunca porque el test bombea. Mide cinco momentos: la entrada del listado, recorrer tres páginas, abrir y cerrar un detalle cinco veces (el vuelo, la inundación de color y las barras, que empiezan mientras el sprite vuela y se miden juntos), cambiar la selección diez veces, solo con dos paneles, y pasar de barras a radar y de vuelta. Antes de tocar cada fila la trae a la vista, así que no depende de cuántas filas quepan en la ventana; la selección sí necesita los dos paneles, desde 840 px de ancho. Da el percentil 50, 90 y 99 de cada tiempo, elegidos como los elige `FrameTimingSummarizer`, y cuenta como perdido un cuadro que tarda más de 16 ms en construirse o en pintarse, y escribe el número y los tiempos de cada uno. Falla si en las páginas, los vuelos o la selección el percentil 90 de alguno de los dos pasa de 8 ms, o si en los vuelos o la selección se pierde un cuadro. Exige modo profile.
+
+- En Android: `flutter drive --profile --no-dds --driver test_driver/integration_test.dart --target integration_test/motion_performance_test.dart -d <id>`. Sin `--no-dds` no puede contar las recolecciones de memoria.
+- En Chrome, con chromedriver: `flutter drive --profile --wasm --no-headless --browser-dimension=1600x1024 --driver test_driver/integration_test.dart --target integration_test/motion_performance_test.dart -d web-server`. Sin `--no-headless` Chrome pinta sin GPU. Sin chromedriver: `flutter run --profile --wasm -d chrome -t integration_test/motion_performance_test.dart`, que abre una ventana de 1200 por 954 y escribe los números en la consola del navegador.
+
+**Chrome 159**, en el equipo de desarrollo, un Mac con Apple silicon, con WebAssembly y `skwasm` aislado entre orígenes, en profile, a 1200 por 954 y con dos paneles, con `flutter run`. Una corrida representativa, antes de traer cada fila a la vista:
+
+| Momento | Cuadros | Construir p50 / p90 / p99 (ms) | Pintar p50 / p90 / p99 (ms) | Perdidos |
+|---|---|---|---|---|
+| Entrada del listado | 61 | 0,41 / 0,51 / 4,75 | 0,94 / 1,21 / 5,65 | 1, el primero |
+| Tres páginas | 113 | 0,25 / 1,40 / 2,00 | 1,00 / 1,31 / 4,54 | 0 |
+| Abrir y cerrar un detalle cinco veces | 721 | 0,77 / 1,15 / 3,16 | 0,77 / 1,32 / 3,51 | 0 |
+| Cambiar la selección diez veces | 1.121 | 0,78 / 1,17 / 2,99 | 0,70 / 1,00 / 2,33 | 0 |
+| Barras y radar | 226 | 0,53 / 0,84 / 3,72 | 0,65 / 1,13 / 5,93 | 0 |
+
+En cinco corridas el percentil 90 nunca pasó de 1,4 ms al construir ni de 1,7 ms al pintar. Cuatro pasaron enteras; en una se perdieron 2 de 725 cuadros al abrir y cerrar el detalle.
+
+Tras traer cada fila a la vista, seis corridas más, en dos tandas de tres. El percentil 90 nunca pasó de 2,2 ms al construir ni de 1,8 ms al pintar, y el 99, de 5,5 ms, en ningún momento: el presupuesto de 8 ms se cumple con holgura. **Que no se pierda ningún cuadro en los vuelos no se cumple siempre**: tres de las seis corridas perdieron alguno, y todas lo hicieron con el equipo ocupado por otras corridas de tests, con una carga media de 6 a 12.
+
+| Corrida | Abrir y cerrar cinco veces | Cambiar la selección diez veces |
+|---|---|---|
+| 1 | 1 de 719: construir 36,8 ms | 2 de 1.165: pintar 228,3 ms y construir 214,8 ms |
+| 2 y 3 | 0 | 0 |
+| 4 | 1 de 727, el noveno, al empezar el primer vuelo: pintar 16,6 ms | 0 |
+| 5 | 0 | 1 de 1.191, a mitad de la selección: construir 19,8 ms |
+| 6 | 0 | 0 |
+
+Los cuadros perdidos no se repiten: caen en momentos distintos, en el hilo de construir unas veces y en el de pintar otras, y dos son pausas de más de 200 ms que ningún movimiento de 400 ms explica. Pero todas las corridas se hicieron con el equipo cargado y ninguna con una traza, así que no está probado que ninguno venga de la app: el de la corrida 4 cae justo al empezar el primer vuelo. Una séptima corrida, del agente revisor con carga media de 6, no perdió ninguno en los vuelos (0 de 734, percentil 90 de 1,22 ms al construir y 1,61 ms al pintar) ni en la selección (0 de 1.196); perdió uno en la entrada y otro al recorrer las páginas, momentos que el test no exige en cero. Sin una causa a la vista no hay test que escribir primero. Queda medirlo en un equipo sin otras cargas y con una traza de rendimiento, en Chrome y en el Android físico ([lista manual](../manual-checklist.md)). Hasta entonces el test exige cero, como dice AC-M6, y en este equipo cargado falla en la mitad de las corridas. Si en un equipo libre también se pierden cuadros sueltos, la traza dice si la causa es la app, que se arregla con su test, o el navegador, y en ese caso lo que cambia es el criterio, y lo decide Jorge.
+
+**No corre en CI ni en un emulador.** Su resultado solo vale donde el pintado es el de la app: en Chrome de un equipo con GPU y en un dispositivo físico. Los equipos de GitHub no tienen GPU, así que su Chrome pinta con una GPU emulada en el procesador, como el emulador de Android: la medida fallaría o pasaría por el equipo y no por la app. Se corre a mano, antes de una versión y tras cambiar un movimiento, y el flujo de punta a punta de CI no la incluye.
+
+La medida falla cuando debe: con 3 ms de más al pintar cada barra de las estadísticas, en Chrome el percentil 90 de construir sube a 20 ms al abrir un detalle y al cambiar la selección, y el test falla.
+
+**Emulador de Android**, un teléfono con Android 16 (API 36) en el mismo Mac, con Impeller sobre OpenGL ES:
+
+| Momento | Cuadros | Construir p50 / p90 / p99 (ms) | Pintar p50 / p90 / p99 (ms) |
+|---|---|---|---|
+| Entrada del listado | 40 | 0,46 / 0,71 / 5,71 | 16,51 / 17,62 / 22,38 |
+| Tres páginas | 61 | 0,31 / 1,28 / 1,67 | 16,26 / 17,80 / 19,69 |
+| Abrir y cerrar un detalle cinco veces | 448 | 0,56 / 0,91 / 2,52 | 16,51 / 17,89 / 21,79 |
+| Barras y radar | 122 | 0,68 / 0,96 / 1,82 | 1,45 / 1,96 / 17,37 |
+
+Construir cumple de sobra. Pintar no se puede medir ahí: en casi todos los momentos el percentil 50 es 16,3 a 16,6 ms, que es un refresco de la pantalla de 60 Hz del emulador, con Impeller y también con Skia, aunque lo que se pinta cambia mucho de un momento a otro y en Chrome los mismos cuadros se pintan en 1 ms. El tiempo de pintar del emulador incluye la espera de su GPU emulada por cada refresco; no mide la app. Por eso el test falla en el emulador, y el presupuesto en Android queda por medir en un dispositivo físico de gama baja, con el mismo comando ([lista manual](../manual-checklist.md)).
 
 ## Qué sacrificamos
 

@@ -455,6 +455,17 @@ void main() {
         expect(api.requests, hasLength(1));
       });
 
+      test('AC-O5 leaves the other saved pages fresh when it asks for '
+          'a page (G-D5)', () async {
+        await repository.ensurePage(0);
+        await repository.ensurePage(1);
+
+        await repository.ensurePage(0);
+        await pumpEventQueue();
+
+        expect(api.requests, hasLength(2));
+      });
+
       test('AC-O5 keeps a page fresh until its 24 hours pass, to the '
           'millisecond', () async {
         wait(const Duration(milliseconds: 900));

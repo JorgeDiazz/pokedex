@@ -1,0 +1,46 @@
+name: End to end on iOS
+
+# The end-to-end flow on an iOS simulator (AC-E10). It needs macOS, which
+# GitHub assigned too late too often to make a pull request wait for it
+# (decision 0007): it runs after every change of the default branch, every
+# week, and by hand.
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Mondays at 06:00 UTC.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+# Only the newest commit of the branch matters: an older run gives way.
+concurrency:
+  group: e2e-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    name: tool/check.sh --e2e on an iOS simulator
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          # Flutter 3.50.3, pinned for the project in .fvmrc (G-P2).
+          flutter-version-file: .fvmrc
+          cache: true
+      # The first iPhone that the Xcode of the runner brings, known by its
+      # type and not by its name, which can be changed. simctl boots it and
+      # returns once it has booted.
+      - name: Boot a simulator
+        run: |
+          simulator=$(xcrun simctl list devices available --json | jq -r \
+            '[.devices[][] | select(.deviceTypeIdentifier | contains("iPhone"))][0].udid')
+          xcrun simctl bootstatus "$simulator" -b
+          echo "SIMULATOR=$simulator" >> "$GITHUB_ENV"
+      - run: tool/check.sh --e2e "$SIMULATOR"

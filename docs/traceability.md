@@ -603,7 +603,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-M6
 
-- **14. Punta a punta y calidad**: pendiente
+- **14. Punta a punta y calidad**: con test y pendiente de verificación manual
+  - [integration_test/motion_performance_test.dart](../integration_test/motion_performance_test.dart)
 
 ### AC-M7
 
@@ -730,7 +731,8 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-E8
 
-- **14. Punta a punta y calidad**: pendiente
+- **14. Punta a punta y calidad**: con test y verificado a mano
+  - [test/tool/mutation_test.dart](../test/tool/mutation_test.dart)
 
 ### AC-E9
 
@@ -738,7 +740,11 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-E10
 
-- **14. Punta a punta y calidad**: pendiente
+- **14. Punta a punta y calidad**: con test y pendiente de verificación manual
+  - [integration_test/app_test.dart](../integration_test/app_test.dart)
+
+- También lo nombran, desde fuera de sus bloques:
+  - [test/tool/check_test.dart](../test/tool/check_test.dart)
 
 ### AC-E11
 

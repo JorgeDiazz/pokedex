@@ -10,7 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// test databases of drift writes the file `regenerated` of the package, if
 /// any, over the one that is versioned, and exporting its schema ends with
 /// the code in `schema_exit`. The search for skipped tests ends with the
-/// code in `skipped_exit`.
+/// code in `skipped_exit`. `chromedriver` says that it started, and
+/// `flutter drive` ends with the code in `drive_exit`.
 const _program = r'''
 #!/bin/sh
 name=$(basename "$0")
@@ -31,6 +32,10 @@ case "$name $*" in
     if [ -f schema_exit ]; then exit "$(cat schema_exit)"; fi ;;
   'node --check'*)
     if [ -f node_exit ]; then exit "$(cat node_exit)"; fi ;;
+  'chromedriver'*)
+    echo 'ChromeDriver was started successfully on port 4444.' ;;
+  'flutter drive'*)
+    if [ -f drive_exit ]; then exit "$(cat drive_exit)"; fi ;;
   'dart run drift_dev schema generate'*)
     if [ -f regenerated ]; then
       cp regenerated test/drift/pokedex/generated/schema_v1.dart
@@ -76,16 +81,19 @@ void main() {
 
     tearDown(() => sandbox.deleteSync(recursive: true));
 
-    /// Runs the script with [option] on a machine whose system is [on].
+    /// Runs the script with [option] and its [arguments] on a machine whose
+    /// system is [on] and whose programs are in [system].
     ProcessResult check({
       String? option,
+      List<String> arguments = const [],
       String on = 'Darwin',
       String? chrome,
+      String system = '/usr/bin:/bin',
     }) => Process.runSync(
       '${sandbox.path}/tool/check.sh',
-      [?option],
+      [?option, ...arguments],
       environment: {
-        'PATH': '${sandbox.path}/bin:/usr/bin:/bin',
+        'PATH': '${sandbox.path}/bin:$system',
         'SANDBOX': sandbox.path,
         'SYSTEM': on,
         'CHROME_EXECUTABLE': ?chrome,
@@ -499,6 +507,136 @@ void main() {
         expectPassed(check(option: '--quick'));
 
         expect(calls(), isNot(contains(contains('drift_dev'))));
+      });
+    });
+
+    group('--e2e', () {
+      /// A Chrome that the check can find: it never starts.
+      String chrome() {
+        write('bin/chrome', '#!/bin/sh\n');
+        Process.runSync('chmod', ['+x', '${sandbox.path}/bin/chrome']);
+        return '${sandbox.path}/bin/chrome';
+      }
+
+      /// The chromedriver that comes with Chrome for Testing.
+      void writeChromedriver() {
+        write('bin/chromedriver', _program.trimLeft());
+        Process.runSync('chmod', ['+x', '${sandbox.path}/bin/chromedriver']);
+      }
+
+      test('AC-E10 runs only the end-to-end flow, on Chrome through '
+          'chromedriver', () {
+        writeChromedriver();
+        const drive =
+            '/ flutter drive --driver test_driver/integration_test.dart '
+            '--target integration_test/app_test.dart -d web-server '
+            '--browser-name chrome';
+
+        final result = check(option: '--e2e', on: 'Linux', chrome: chrome());
+
+        expectPassed(result);
+        expect(
+          calls(),
+          equals([
+            '/ flutter pub get --enforce-lockfile',
+            '/ chromedriver --port=4444',
+            drive,
+          ]),
+        );
+      });
+
+      test('AC-E10 fails when the flow fails', () {
+        writeChromedriver();
+        write('drive_exit', '1');
+
+        final result = check(option: '--e2e', on: 'Linux', chrome: chrome());
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('end-to-end flow'));
+      });
+
+      test('AC-E10 runs the flow on the device that it is given, without '
+          'chromedriver', () {
+        const drive =
+            '/ flutter drive --driver test_driver/integration_test.dart '
+            '--target integration_test/app_test.dart -d emulator-5554 '
+            '--profile';
+
+        final result = check(
+          option: '--e2e',
+          arguments: ['emulator-5554', '--profile'],
+          on: 'Linux',
+        );
+
+        expectPassed(result);
+        expect(
+          calls(),
+          equals(['/ flutter pub get --enforce-lockfile', drive]),
+        );
+      });
+
+      test('AC-E10 fails when the flow fails on a device', () {
+        write('drive_exit', '1');
+
+        final result = check(option: '--e2e', arguments: ['emulator-5554']);
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('end-to-end flow on emulator-5554'));
+      });
+
+      test('AC-E10 refuses an option of the flow on a device that it does '
+          'not know', () {
+        final result = check(
+          option: '--e2e',
+          arguments: ['emulator-5554', '--release'],
+        );
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('--release'));
+        expect(calls(), isEmpty);
+      });
+
+      /// The programs of the system without its chromedriver, which the
+      /// runners of CI have in `/usr/bin`.
+      String systemWithoutChromedriver() {
+        final system = Directory('${sandbox.path}/system')..createSync();
+        for (final directory in ['/usr/bin', '/bin']) {
+          for (final program in Directory(directory).listSync()) {
+            final name = program.path.split('/').last;
+            final link = Link('${system.path}/$name');
+            if (name != 'chromedriver' && !link.existsSync()) {
+              link.createSync(program.path);
+            }
+          }
+        }
+        return system.path;
+      }
+
+      test('AC-E10 says what is missing without chromedriver', () {
+        final result = check(
+          option: '--e2e',
+          on: 'Linux',
+          chrome: chrome(),
+          system: systemWithoutChromedriver(),
+        );
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('chromedriver'));
+        expect(calls(), isEmpty);
+      });
+
+      test('AC-E10 says what is missing without Chrome', () {
+        writeChromedriver();
+
+        final result = check(
+          option: '--e2e',
+          on: 'Linux',
+          chrome: '${sandbox.path}/bin/no_chrome',
+        );
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('Chrome'));
+        expect(calls(), isEmpty);
       });
     });
 

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mutation testing of the Cubits of the app (decision 0007). Run by tool/mutation.sh. -->
+<mutations version="1.2">
+  <files>
+    <file>lib/*/cubit/*.dart</file>
+  </files>
+  <exclude>
+    <!-- Each operation sets these flags before it reads them: their first
+         value only reaches a call made before open, and the scopes open
+         every Cubit as they create it. -->
+    <regex pattern="bool _(isRunning|isAsking|hasReconnected) = false;"/>
+  </exclude>
+  <commands>
+    <!-- A whole run takes about 3 s. A mutant that leaves a test waiting
+         fails it in 10 s, not in the 30 s of the default; one that never
+         yields to the timers is stopped after 120 s. -->
+    <command group="test" expected-return="0" timeout="120">flutter test --timeout 10s test/connection/cubit test/pokedex/cubit test/pokemon_detail/cubit</command>
+  </commands>
+  <!-- 122 of 127. mutation_test counts a mutant that runs out of time as
+       not detected, and five always do: they turn a retry into a loop that
+       never ends. 96 is the score with those five, so one survivor more
+       (121 of 127, 95.3 %) fails the run. -->
+  <threshold failure="96"/>
+</mutations>

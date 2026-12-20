@@ -38,6 +38,9 @@ tool/check.sh --quick                     # solo formato y análisis, tres segun
 tool/check.sh --goldens                   # solo los golden tests, que necesitan macOS
 tool/check.sh --update-goldens            # vuelve a escribir las imágenes golden, en macOS
 tool/check.sh --no-goldens                # todo menos los golden, como CI en Linux
+tool/check.sh --e2e                       # el flujo de punta a punta en Chrome, con chromedriver
+tool/check.sh --e2e <id> [--profile]      # el mismo flujo en un simulador o un emulador
+tool/mutation.sh                          # mutation testing, antes de etiquetar una versión
 tool/format.sh                            # formatea el repositorio
 dart run build_runner build --workspace   # regenera modelos, base de datos y rutas
 flutter gen-l10n                          # regenera las traducciones
