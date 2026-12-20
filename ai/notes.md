@@ -368,3 +368,28 @@ Mantener AC-E10 con las tres plataformas en CI, en vez de dejar Android e iOS a 
 **Lo que quedó abierto**
 
 En Chrome, tres de siete corridas perdieron un cuadro suelto en los vuelos o en la selección. Todas se hicieron con el equipo cargado, y sin una traza no se sabe si la causa es la app. El criterio sigue en cero y falta medirlo con el equipo libre.
+
+### Entrega, 19 y 20 de diciembre de 2026
+
+**Delegué**
+
+- Diagnosticar y arreglar el flujo de iOS en CI, que se quedaba colgado tras compilar. El agente encontró la causa en un error conocido de Flutter y aplicó su arreglo oficial.
+- Seguir paso a paso la skill para añadir un criterio, en una copia desechable.
+
+**Decidí yo**
+
+- Dejar Safari y Firefox fuera de esta entrega, como pendientes: el enunciado solo nombra Chrome.
+- No configurar todavía el secreto de la revisión automática: sin él, el paso se omite y no bloquea.
+- Aprobar en Claude Code el servidor MCP de Dart del repositorio.
+- Recuperar la historia del bloque 14 con un pull request sin cambios, en lugar de dejar `main` con el bloque aplastado.
+- Que una comprobación se pueda posponer, solo si el README la nombra en sus pendientes, en lugar de etiquetar la versión con la verificación en rojo.
+
+**Lo que encontró la revisión**
+
+- Cifras del README que ya no valían: el número de tests y el mínimo de mutation testing, que no es el mismo en cada paquete.
+- La descripción del video decía más de lo que muestra: Charizard ya estaba guardado al empezar, y el aviso de sin conexión llega con el primer fallo, no al recargar.
+- El criterio AC-H5 sin actualizar al estado pospuesto.
+
+**Lo que le corregí al agente**
+
+Integró el pull request del bloque 14 aplastando sus commits, aunque la regla G-P7 y la skill de cerrar un bloque piden integrar sin aplastar. Se recuperó la historia sin reescribir `main`.

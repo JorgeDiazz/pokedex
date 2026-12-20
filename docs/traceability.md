@@ -2,7 +2,7 @@
 
 Generada por `tool/traceability.dart`. No se edita a mano: `tool/check.sh` la regenera y falla si quedó desactualizada.
 
-Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los bloques del [plan](../specs/03-plan.md) que lo cubren. Para un bloque, la evidencia de un criterio es un test que lo nombra en su descripción (G-T2) y que vive donde el plan dice que viven los tests de ese bloque, o una fila en la [lista de verificación manual](manual-checklist.md). Un bloque se cierra cuando cada uno de sus criterios tiene una de las dos (AC-H5). Un test que nombra el criterio desde otro lugar se lista aparte y no es evidencia de sus bloques. Una fila manual cuenta desde que existe, pero mientras nadie haya hecho la comprobación el criterio sale como pendiente de verificación manual, tenga test o no.
+Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los bloques del [plan](../specs/03-plan.md) que lo cubren. Para un bloque, la evidencia de un criterio es un test que lo nombra en su descripción (G-T2) y que vive donde el plan dice que viven los tests de ese bloque, o una fila en la [lista de verificación manual](manual-checklist.md). Un bloque se cierra cuando cada uno de sus criterios tiene una de las dos (AC-H5). Un test que nombra el criterio desde otro lugar se lista aparte y no es evidencia de sus bloques. Una fila manual cuenta desde que existe, pero mientras nadie haya hecho la comprobación el criterio sale como pendiente de verificación manual, tenga test o no. Una fila pospuesta es una comprobación que se dejó para después, y solo vale mientras los pendientes del [README](../README.md) nombran su criterio.
 
 No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos ramas no podrían integrarse sin conflicto. Cada criterio tiene su sección, y una rama solo cambia las de los criterios que toca. Los totales los imprime `dart run tool/traceability.dart`.
 
@@ -603,7 +603,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-M6
 
-- **14. Punta a punta y calidad**: con test y pendiente de verificación manual
+- **14. Punta a punta y calidad**: con test y pospuesto
   - [integration_test/motion_performance_test.dart](../integration_test/motion_performance_test.dart)
 
 ### AC-M7
@@ -689,11 +689,11 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-E1
 
-- **15. Entrega**: pendiente
+- **15. Entrega**: verificado a mano
 
 ### AC-E2
 
-- **15. Entrega**: pendiente
+- **15. Entrega**: verificado a mano
 
 ### AC-E3
 
@@ -736,11 +736,11 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-E9
 
-- **15. Entrega**: pendiente
+- **15. Entrega**: verificado a mano
 
 ### AC-E10
 
-- **14. Punta a punta y calidad**: con test y pendiente de verificación manual
+- **14. Punta a punta y calidad**: con test y verificado a mano
   - [integration_test/app_test.dart](../integration_test/app_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:
@@ -753,7 +753,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-E12
 
-- **2. Entrega continua**: con test y pendiente de verificación manual
+- **2. Entrega continua**: con test y pospuesto
   - [test/tool/deploy_preview_test.dart](../test/tool/deploy_preview_test.dart)
   - [test/tool/setup_deploy_identity_test.dart](../test/tool/setup_deploy_identity_test.dart)
 
@@ -771,7 +771,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-H2
 
-- **3. Harness de IA**: pendiente de verificación manual
+- **3. Harness de IA**: verificado a mano
 
 - **6. Datos**: verificado a mano
 
@@ -785,7 +785,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-H4
 
-- **3. Harness de IA**: con test y pendiente de verificación manual
+- **3. Harness de IA**: con test y verificado a mano
   - [test/tool/review_copy_test.dart](../test/tool/review_copy_test.dart)
 
 ### AC-H5
@@ -795,14 +795,14 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-H6
 
-- **3. Harness de IA**: pendiente de verificación manual
+- **3. Harness de IA**: verificado a mano
 
 ### AC-H7
 
 - **3. Harness de IA**: verificado a mano
 
-- **15. Entrega**: pendiente
+- **15. Entrega**: verificado a mano
 
 ### AC-H8
 
-- **3. Harness de IA**: pendiente de verificación manual
+- **3. Harness de IA**: pospuesto

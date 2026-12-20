@@ -69,8 +69,9 @@ Con las herramientas de Chrome conectadas a los workers de la página, una recar
 
 ## Por verificar durante la construcción
 
-- Lo mismo sobre Firebase Hosting real, donde el sitio sí revalida por ETag: cuánto suma de verdad la primera visita, y que la app recarga sin conexión.
-- Safari y Firefox, que cargan otras variantes del motor, y varias pestañas abiertas a la vez.
+- Sobre Firebase Hosting real, donde el sitio sí revalida por ETag: cuánto suma de verdad la primera visita. Que la app recarga sin conexión ya se comprobó ahí el 19 de diciembre, en Chrome: es el video del README (AC-E9).
+- Varias pestañas abiertas a la vez.
+- Safari y Firefox, que cargan otras variantes del motor, no se comprueban en esta entrega, por decisión de Jorge: quedan en los pendientes del README.
 
 ## Qué sacrificamos
 

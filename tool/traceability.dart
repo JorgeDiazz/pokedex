@@ -29,8 +29,9 @@
 // A row of the checklist is evidence for the block it names, even before
 // somebody does the check: some checks can only be done later. The matrix
 // always shows those rows as pending manual verification, next to the test
-// if there is one. Before a version is tagged, the strict mode fails while
-// any of them is pending:
+// if there is one. A row can also be postponed, while the pending items of
+// the README name its criterion. Before a version is tagged, the strict mode
+// fails while any row is pending, and not for a postponed one:
 //
 //     dart run tool/traceability.dart --strict
 
@@ -54,8 +55,9 @@ typedef Block = ({
 });
 
 /// A row of the manual checklist: the check of the criterion `id` for the
-/// block with the number `block`, and whether somebody has done it.
-typedef ManualCheck = ({String id, String block, bool done});
+/// block with the number `block`, whether somebody has done it, and whether
+/// it was postponed, as one of the pending items of the README.
+typedef ManualCheck = ({String id, String block, bool done, bool postponed});
 
 /// What the cross found: why it fails, the matrix and a one-line summary.
 typedef Trace = ({List<String> failures, String matrix, String summary});
@@ -63,6 +65,10 @@ typedef Trace = ({List<String> failures, String matrix, String summary});
 /// The state that a row of the manual checklist has when its check was done.
 /// Any other value, like "Pendiente", is a check that nobody has done yet.
 const checkedByHand = 'Verificado a mano';
+
+/// The state of a row whose check was decided to be left for later. It is
+/// valid only while the pending items of the README name its criterion.
+const postponedByDecision = 'Pospuesto';
 
 /// The functions that declare a test.
 const testFunctions = ['test', 'testWidgets', 'goldenTest', 'blocTest'];
@@ -80,6 +86,8 @@ final _path = RegExp(r'^[\w.-]+(?:/[\w.-]+)*/?$');
 final _range = RegExp(r'\b(AC-[A-Z]+)(\d+) a \1(\d+)\b');
 final _cited = RegExp('\\b$_id\\b');
 final _commentLine = RegExp(r'^\s*//.*$', multiLine: true);
+const _pendingItems = '### P-9';
+final _heading = RegExp('^#{2,3} ', multiLine: true);
 final _literal = RegExp(r'''\s*r?(['"])((?:\\.|(?!\1).)*)\1''');
 
 /// The IDs that open a table row of [markdown], in the order of the file.
@@ -104,6 +112,7 @@ List<ManualCheck> manualIn(String checklist) => [
         id: match.group(1)!,
         block: block.trim(),
         done: state.trim() == checkedByHand,
+        postponed: state.trim() == postponedByDecision,
       )
     else
       throw FormatException(
@@ -112,6 +121,16 @@ List<ManualCheck> manualIn(String checklist) => [
         match.group(0),
       ),
 ];
+
+/// The IDs that the pending items of [readme] name: its section P-9, up to
+/// the next heading.
+Set<String> pendingItemsIn(String readme) {
+  final start = readme.indexOf(_pendingItems);
+  if (start < 0) return {};
+  final rest = readme.substring(start + _pendingItems.length);
+  final section = rest.substring(0, _heading.firstMatch(rest)?.start);
+  return {for (final match in _cited.allMatches(section)) match.group(0)!};
+}
 
 /// The blocks of [plan]: the table rows that start with a number.
 ///
@@ -233,7 +252,11 @@ Set<String> _namedBy(String functions, String source) {
 /// with it name in each file: it is what a place for one kind of test reads.
 /// With [exists], the places of a closed block have to be in the repository.
 ///
-/// With [strict], a manual check that nobody has done yet is a failure.
+/// [deferred] has the IDs that the pending items of the README name: a
+/// postponed manual check is valid only for one of them.
+///
+/// With [strict], a manual check that nobody has done yet is a failure. A
+/// postponed one is not: the README says it is left for later.
 Trace trace({
   required List<String> criteria,
   required List<String> rules,
@@ -243,6 +266,7 @@ Trace trace({
   Map<String, Set<String>> groups = const {},
   Map<String, Map<String, Set<String>>> byFunction = const {},
   bool Function(String path)? exists,
+  Set<String> deferred = const {},
   bool strict = false,
 }) {
   final files = {...tests.keys, ...groups.keys}.toList()..sort();
@@ -294,6 +318,8 @@ Trace trace({
                 .take(1))
           if (row.done)
             'verificado a mano'
+          else if (row.postponed)
+            'pospuesto'
           else
             'pendiente de verificación manual',
       ];
@@ -328,7 +354,11 @@ Trace trace({
     }
     sections.add('### $id\n\n${entries.join('\n\n')}\n');
   }
-  final awaiting = manual.where((row) => !row.done);
+  final postponed = manual.where((row) => row.postponed);
+  failures.addAll(
+    postponed.where((row) => !deferred.contains(row.id)).map(_undeclared),
+  );
+  final awaiting = manual.where((row) => !row.done && !row.postponed);
   if (strict) {
     failures.addAll(awaiting.map(_awaits));
   }
@@ -338,7 +368,9 @@ Trace trace({
         '${criteria.length} criteria in $assignments blocks: '
         '$tested with a test, $byHand by hand only, $pending pending, '
         '$missing missing. Manual checks: '
-        '${manual.length - awaiting.length} done, ${awaiting.length} pending'
+        '${manual.where((row) => row.done).length} done, '
+        '${postponed.isEmpty ? '' : '${postponed.length} postponed, '}'
+        '${awaiting.length} pending'
         '${awaiting.isEmpty ? '' : ': '}'
         '${awaiting.map((row) => '${row.id} (block ${row.block})').join(', ')}',
     matrix: '''
@@ -346,7 +378,7 @@ Trace trace({
 
 Generada por `tool/traceability.dart`. No se edita a mano: `tool/check.sh` la regenera y falla si quedó desactualizada.
 
-Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los bloques del [plan](../specs/03-plan.md) que lo cubren. Para un bloque, la evidencia de un criterio es un test que lo nombra en su descripción (G-T2) y que vive donde el plan dice que viven los tests de ese bloque, o una fila en la [lista de verificación manual](manual-checklist.md). Un bloque se cierra cuando cada uno de sus criterios tiene una de las dos (AC-H5). Un test que nombra el criterio desde otro lugar se lista aparte y no es evidencia de sus bloques. Una fila manual cuenta desde que existe, pero mientras nadie haya hecho la comprobación el criterio sale como pendiente de verificación manual, tenga test o no.
+Cruza cada [criterio de aceptación](../specs/01-acceptance.md) con los bloques del [plan](../specs/03-plan.md) que lo cubren. Para un bloque, la evidencia de un criterio es un test que lo nombra en su descripción (G-T2) y que vive donde el plan dice que viven los tests de ese bloque, o una fila en la [lista de verificación manual](manual-checklist.md). Un bloque se cierra cuando cada uno de sus criterios tiene una de las dos (AC-H5). Un test que nombra el criterio desde otro lugar se lista aparte y no es evidencia de sus bloques. Una fila manual cuenta desde que existe, pero mientras nadie haya hecho la comprobación el criterio sale como pendiente de verificación manual, tenga test o no. Una fila pospuesta es una comprobación que se dejó para después, y solo vale mientras los pendientes del [README](../README.md) nombran su criterio.
 
 No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos ramas no podrían integrarse sin conflicto. Cada criterio tiene su sección, y una rama solo cambia las de los criterios que toca. Los totales los imprime `dart run tool/traceability.dart`.
 
@@ -396,6 +428,10 @@ List<String> _rowProblems(
 String _awaits(ManualCheck row) =>
     '${row.id} awaits its manual check for block ${row.block} in $_checklist';
 
+String _undeclared(ManualCheck row) =>
+    '${row.id} is postponed for block ${row.block} in $_checklist, but the '
+    'pending items of README.md do not name it';
+
 /// Whether [row] is a manual check for the criterion and the [block].
 bool _covers(Block block, ManualCheck row) =>
     block.criteria.contains(row.id) && block.name.startsWith('${row.block}. ');
@@ -417,6 +453,9 @@ Trace traceRepository(Directory root, {bool strict = false}) {
     rules: definedIn(read('specs/02-guardrails.md')),
     blocks: blocksIn(read('specs/03-plan.md')),
     manual: manualIn(read('docs/manual-checklist.md')),
+    deferred: File('${root.path}/README.md').existsSync()
+        ? pendingItemsIn(read('README.md'))
+        : const {},
     tests: sources.map((file, source) => MapEntry(file, citedIn(source))),
     groups: sources.map((file, source) => MapEntry(file, groupedIn(source))),
     byFunction: {

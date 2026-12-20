@@ -311,6 +311,19 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 152 | Los datos de las vistas previas quedan fuera de mutation testing del dominio | Son datos de muestra, no reglas. Sus tests detectan 16 de sus 34 mutantes; los 18 que sobreviven cambian valores sueltos que nada promete, y algunos ni siquiera cambian una imagen golden. La primera razón escrita, que los golden detectaban esos cambios, era falsa | Lo encontró el agente revisor | AC-E8 |
 | 153 | El trabajo de Android guarda entre corridas lo que baja Gradle | En la segunda corrida de CI, Maven Central respondió 429 (demasiadas peticiones) y Gradle no pudo armar la app. Sin caché, cada corrida le pide todo de nuevo | Agente | AC-E10, [0007](decisions/0007-toolchain-and-testing.md) |
 
+## 19 y 20 de diciembre de 2026: entrega
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 154 | Safari y Firefox no se comprueban en esta entrega y quedan en los pendientes del README | El enunciado solo nombra Chrome (A#12) | Jorge | A#12, README (P-9) |
+| 155 | El secreto de la revisión automática no se configura en esta entrega: verla comentar queda en los pendientes | Sin el secreto el paso se omite con un aviso y no bloquea, y eso ya está comprobado | Jorge | AC-H8, README (P-9) |
+| 156 | El servidor MCP de Dart del repositorio queda aprobado y conectado | AC-H6 pedía verlo conectado | Jorge | AC-H6, [lista manual](manual-checklist.md) |
+| 157 | En iOS la app guarda y relee lo guardado tras cerrarla, y en el sitio desplegado recarga sin red con lo guardado | Las dos cosas estaban por verificar en 0003 y 0004 | Agente | [0003](decisions/0003-cache-policy.md), [0004](decisions/0004-offline-on-web.md), AC-E9 |
+| 158 | Los 28 commits del pull request #25 vuelven a la historia de `main` con el #26, que no cambia ningún archivo y se integra con commit de merge | El agente integró el #25 aplastándolo, contra G-P7, y `main` perdía los commits `test:` en rojo antes del código del bloque 14. Recuperarlos así no reescribe `main` | Agente; el arreglo lo eligió Jorge | G-P7, G-T4 |
+| 159 | En CI, el flujo de iOS parchea la herramienta de Flutter con un arreglo que ninguna versión estable trae aún | Flutter 3.50.3 lanza la app antes de que esté listo el flujo de registros del simulador, pierde la dirección del servicio de la VM y espera para siempre ([flutter/flutter#181771](https://github.com/flutter/flutter/issues/181771)): la primera corrida en `main` se canceló a los 45 min. El parche deja de aplicar, y el flujo falla, cuando `.fvmrc` fije una versión que lo traiga | Agente | AC-E10, [0007](decisions/0007-toolchain-and-testing.md) |
+| 160 | Una fila de la lista manual puede quedar `Pospuesto`, y el modo estricto la acepta solo si los pendientes del README nombran su criterio | Etiquetar exigía `--strict` en verde, y eso no admitía las comprobaciones que Jorge decidió dejar para después (AC-H8, AC-M6, AC-E12). Así la regla se sigue comprobando con código | Jorge eligió la opción; el agente la implementó | AC-H5, [convenciones](conventions.md) |
+| 161 | La skill `add-criterion` dice qué hacer con un criterio de algo ya construido, que llega en verde (un commit `pin`), y con un bloque ya cerrado, y que el control del paso 8 está fuera del repositorio | Un agente la siguió al pie de la letra en una copia desechable para verificarla (AC-H2), y esos cuatro puntos no estaban o no eran ciertos | Agente | AC-H2, `.claude/skills/add-criterion/` |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

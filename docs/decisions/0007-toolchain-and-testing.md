@@ -45,7 +45,7 @@ Por qué se mantiene `http` y no se pasa a un cliente con interceptores: el clie
 | Arquitectura | Reglas G-A1 a G-A7, G-U1 y G-U3 a G-U5 | Test que revisa imports y `pubspec.yaml` |
 | Punta a punta | El flujo de AC-E10 contra una API falsa, en Chrome, en un simulador de iOS y en un emulador de Android | `integration_test` y `flutter drive`. En Chrome, con chromedriver |
 | Calidad de los tests | Que detecten errores reales en datos y Cubits | `mutation_test` |
-| Manual | Sin conexión en Chrome, Safari y Firefox, build de release en Android, giro del dispositivo, lector de pantalla | Lista de verificación en `docs/` |
+| Manual | Sin conexión en Chrome, build de release en Android, giro del dispositivo, lector de pantalla | Lista de verificación en `docs/` |
 
 El cliente de la API se sustituye por un doble escrito a mano, como recomienda la guía oficial de Flutter: obliga a que la interfaz sea clara. La base de datos no se sustituye: los tests usan SQLite real en memoria, así que prueban las consultas de verdad.
 
