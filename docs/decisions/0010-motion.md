@@ -106,12 +106,12 @@ En el bloque de navegación, el 19 de diciembre de 2026, con tests de widgets y 
 
 El 19 de diciembre de 2026, al medir el presupuesto de rendimiento (AC-M6):
 
-**Cómo se mide.** `integration_test/motion_performance_test.dart` arma la app sobre la API falsa del flujo de punta a punta ([0007](0007-toolchain-and-testing.md)) y mide con `watchPerformance` de `integration_test` los tiempos que el motor da de cada cuadro: construir, en el hilo de la interfaz, y pintar, en el de rasterizado. Los cuadros llegan cuando la app los pide, como en un dispositivo, y nunca porque el test bombea. Mide cinco momentos: la entrada del listado, recorrer tres páginas, abrir y cerrar un detalle cinco veces (el vuelo, la inundación de color y las barras, que empiezan mientras el sprite vuela y se miden juntos), cambiar la selección diez veces, solo con dos paneles, y pasar de barras a radar y de vuelta. Da el percentil 50, 90 y 99 de cada tiempo, elegidos como los elige `FrameTimingSummarizer`, y cuenta como perdido un cuadro que tarda más de 16 ms en construirse o en pintarse. Falla si en las páginas, los vuelos o la selección el percentil 90 de alguno de los dos pasa de 8 ms, o si en los vuelos o la selección se pierde un cuadro. Exige modo profile.
+**Cómo se mide.** `integration_test/motion_performance_test.dart` arma la app sobre la API falsa del flujo de punta a punta ([0007](0007-toolchain-and-testing.md)) y mide con `watchPerformance` de `integration_test` los tiempos que el motor da de cada cuadro: construir, en el hilo de la interfaz, y pintar, en el de rasterizado. Los cuadros llegan cuando la app los pide, como en un dispositivo, y nunca porque el test bombea. Mide cinco momentos: la entrada del listado, recorrer tres páginas, abrir y cerrar un detalle cinco veces (el vuelo, la inundación de color y las barras, que empiezan mientras el sprite vuela y se miden juntos), cambiar la selección diez veces, solo con dos paneles, y pasar de barras a radar y de vuelta. Antes de tocar cada fila la trae a la vista, así que no depende de cuántas filas quepan en la ventana; la selección sí necesita los dos paneles, desde 840 px de ancho. Da el percentil 50, 90 y 99 de cada tiempo, elegidos como los elige `FrameTimingSummarizer`, y cuenta como perdido un cuadro que tarda más de 16 ms en construirse o en pintarse, y escribe el número y los tiempos de cada uno. Falla si en las páginas, los vuelos o la selección el percentil 90 de alguno de los dos pasa de 8 ms, o si en los vuelos o la selección se pierde un cuadro. Exige modo profile.
 
 - En Android: `flutter drive --profile --no-dds --driver test_driver/integration_test.dart --target integration_test/motion_performance_test.dart -d <id>`. Sin `--no-dds` no puede contar las recolecciones de memoria.
-- En Chrome, con chromedriver: lo mismo con `-d web-server`. Sin él: `flutter run --profile --wasm -d chrome -t integration_test/motion_performance_test.dart`, que escribe los números en la consola del navegador.
+- En Chrome, con chromedriver: `flutter drive --profile --wasm --no-headless --browser-dimension=1600x1024 --driver test_driver/integration_test.dart --target integration_test/motion_performance_test.dart -d web-server`. Sin `--no-headless` Chrome pinta sin GPU. Sin chromedriver: `flutter run --profile --wasm -d chrome -t integration_test/motion_performance_test.dart`, que abre una ventana de 1200 por 954 y escribe los números en la consola del navegador.
 
-**Chrome 159**, en el equipo de desarrollo, un Mac con Apple silicon, con WebAssembly y `skwasm` aislado entre orígenes, a 1200 por 954 y con dos paneles. Una corrida representativa:
+**Chrome 159**, en el equipo de desarrollo, un Mac con Apple silicon, con WebAssembly y `skwasm` aislado entre orígenes, en profile, a 1200 por 954 y con dos paneles, con `flutter run`. Una corrida representativa, antes de traer cada fila a la vista:
 
 | Momento | Cuadros | Construir p50 / p90 / p99 (ms) | Pintar p50 / p90 / p99 (ms) | Perdidos |
 |---|---|---|---|---|
@@ -121,7 +121,19 @@ El 19 de diciembre de 2026, al medir el presupuesto de rendimiento (AC-M6):
 | Cambiar la selección diez veces | 1.121 | 0,78 / 1,17 / 2,99 | 0,70 / 1,00 / 2,33 | 0 |
 | Barras y radar | 226 | 0,53 / 0,84 / 3,72 | 0,65 / 1,13 / 5,93 | 0 |
 
-En cinco corridas el percentil 90 nunca pasó de 1,4 ms al construir ni de 1,7 ms al pintar: queda muy por debajo de los 8 ms. Cuatro pasaron enteras; en una se perdieron 2 de 725 cuadros al abrir y cerrar el detalle, con el equipo cargado por otras corridas de tests (carga media cercana a 10). Ningún momento necesita arreglo: la inundación y el escalonado, que son lo primero que se quitaría, se quedan.
+En cinco corridas el percentil 90 nunca pasó de 1,4 ms al construir ni de 1,7 ms al pintar. Cuatro pasaron enteras; en una se perdieron 2 de 725 cuadros al abrir y cerrar el detalle.
+
+Tras traer cada fila a la vista, seis corridas más, en dos tandas de tres. El percentil 90 nunca pasó de 2,2 ms al construir ni de 1,8 ms al pintar, y el 99, de 5,5 ms, en ningún momento: el presupuesto de 8 ms se cumple con holgura. **Que no se pierda ningún cuadro en los vuelos no se cumple siempre**: tres de las seis corridas perdieron alguno, y todas lo hicieron con el equipo ocupado por otras corridas de tests, con una carga media de 6 a 12.
+
+| Corrida | Abrir y cerrar cinco veces | Cambiar la selección diez veces |
+|---|---|---|
+| 1 | 1 de 719: construir 36,8 ms | 2 de 1.165: pintar 228,3 ms y construir 214,8 ms |
+| 2 y 3 | 0 | 0 |
+| 4 | 1 de 727, el noveno, al empezar el primer vuelo: pintar 16,6 ms | 0 |
+| 5 | 0 | 1 de 1.191, a mitad de la selección: construir 19,8 ms |
+| 6 | 0 | 0 |
+
+Los cuadros perdidos no se repiten: caen en momentos distintos, en el hilo de construir unas veces y en el de pintar otras, y dos son pausas de más de 200 ms que ningún movimiento de 400 ms explica. Ninguno apunta a un momento de la app, así que no hay qué arreglar con un test primero: quitar la inundación o el escalonado no cambiaría una pausa del equipo. Queda medirlo en un equipo sin otras cargas, en Chrome y en el Android físico ([lista manual](../manual-checklist.md)). Hasta entonces el test exige cero, como dice AC-M6, y en este equipo cargado falla en la mitad de las corridas. Si en un equipo libre también se pierden cuadros sueltos sin causa en la app, lo que cambia es el criterio, y lo decide Jorge.
 
 **No corre en CI ni en un emulador.** Su resultado solo vale donde el pintado es el de la app: en Chrome de un equipo con GPU y en un dispositivo físico. Los equipos de GitHub no tienen GPU, así que su Chrome pinta con una GPU emulada en el procesador, como el emulador de Android: la medida fallaría o pasaría por el equipo y no por la app. Se corre a mano, antes de una versión y tras cambiar un movimiento, y el flujo de punta a punta de CI no la incluye.
 
