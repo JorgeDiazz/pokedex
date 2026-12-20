@@ -49,8 +49,12 @@ const _awaitsDetail =
     'AC-D1 awaits its manual check for block 2 in docs/manual-checklist.md';
 
 /// A row of the manual checklist for the criterion [id] in a [block].
-ManualCheck _manual(String id, String block, {required bool done}) =>
-    (id: id, block: block, done: done);
+ManualCheck _manual(
+  String id,
+  String block, {
+  required bool done,
+  bool postponed = false,
+}) => (id: id, block: block, done: done, postponed: postponed);
 
 /// The lines of the matrix about the criterion [id].
 String _section(Trace result, String id) => result.matrix
@@ -99,10 +103,51 @@ void main() {
       );
     });
 
+    test('AC-H5 reads a manual check that was postponed, only with the '
+        'exact state', () {
+      const checklist = '''
+| AC-L1 | 1 | Read the list | Pospuesto | 2026-12-19: a pending item |
+| AC-L2 | 1 | Read each item | pospuesto | |
+''';
+
+      expect(
+        manualIn(checklist),
+        equals([
+          _manual('AC-L1', '1', done: false, postponed: true),
+          _manual('AC-L2', '1', done: false),
+        ]),
+      );
+    });
+
     test('AC-H5 rejects a manual check without its block or its state', () {
       const row = '| AC-L1 | Read the list | Verificado a mano |';
 
       expect(() => manualIn(row), throwsFormatException);
+    });
+  });
+
+  group('pendingItemsIn', () {
+    test('AC-H5 reads the IDs that the pending items of the README name', () {
+      const readme = '''
+### P-7. Testing
+
+AC-L1 has its tests.
+
+### P-9. Pendientes
+
+1. **The detail on Safari** (AC-D1).
+2. **The review, commenting** (AC-L2, G-A1).
+
+## How it was built
+
+AC-L9 comes after the pending items.
+''';
+
+      expect(pendingItemsIn(readme), equals({'AC-D1', 'AC-L2', 'G-A1'}));
+    });
+
+    test('AC-H5 reads no pending items from a README without them', () {
+      expect(pendingItemsIn('# App\n\nAC-L1 is done.\n'), isEmpty);
     });
   });
 
@@ -249,6 +294,7 @@ void main() {
       Map<String, Set<String>> tests = const {},
       Map<String, Set<String>> groups = const {},
       List<ManualCheck> manual = const [],
+      Set<String> deferred = const {},
       Map<String, Map<String, Set<String>>> byFunction = const {},
       bool Function(String path)? exists,
       String plan = _plan,
@@ -256,6 +302,7 @@ void main() {
       bool strict = false,
     }) => trace(
       strict: strict,
+      deferred: deferred,
       byFunction: byFunction,
       exists: exists,
       criteria: definedIn(_acceptance),
@@ -682,6 +729,49 @@ void main() {
       expect(failures, isEmpty);
     });
 
+    test('AC-H5 the strict mode passes a postponed check that the pending '
+        'items of the README name', () {
+      final failures = run(
+        tests: covered,
+        manual: [
+          _manual('AC-L1', '1', done: true),
+          _manual('AC-D1', '2', done: false, postponed: true),
+        ],
+        deferred: {'AC-D1'},
+        strict: true,
+      ).failures;
+
+      expect(failures, isEmpty);
+    });
+
+    test('AC-H5 fails a postponed check that the pending items of the README '
+        'do not name', () {
+      final failures = run(
+        tests: covered,
+        manual: [_manual('AC-D1', '2', done: false, postponed: true)],
+        deferred: {'AC-L1'},
+      ).failures;
+
+      const postponed =
+          'AC-D1 is postponed for block 2 in docs/manual-checklist.md, but '
+          'the pending items of README.md do not name it';
+      expect(failures, equals([postponed]));
+    });
+
+    test('AC-H5 shows a postponed check in the matrix and the summary', () {
+      final result = run(
+        tests: covered,
+        manual: [_manual('AC-D1', '2', done: false, postponed: true)],
+        deferred: {'AC-D1'},
+      );
+
+      expect(_section(result, 'AC-D1'), contains('- **2. Detail**: pospuesto'));
+      expect(
+        result.summary,
+        endsWith('Manual checks: 0 done, 1 postponed, 0 pending'),
+      );
+    });
+
     test('AC-H5 counts each criterion once for every block that has it', () {
       final result = run(
         tests: {
@@ -772,7 +862,9 @@ void main() {
 
     String matrix({
       Map<String, Set<String>> tests = const {},
-      List<ManualCheck> manual = const [(id: 'AC-D1', block: '2', done: false)],
+      List<ManualCheck> manual = const [
+        (id: 'AC-D1', block: '2', done: false, postponed: false),
+      ],
     }) => trace(
       criteria: definedIn(_acceptance),
       rules: const [],
@@ -825,7 +917,7 @@ void main() {
       const one = {
         _listTest: {'AC-L1', 'AC-L2'},
       };
-      const done = [(id: 'AC-D1', block: '2', done: true)];
+      const done = [(id: 'AC-D1', block: '2', done: true, postponed: false)];
 
       final merged = merge(matrix(), matrix(tests: one), matrix(manual: done));
 
@@ -843,7 +935,9 @@ void main() {
         head(
           matrix(
             tests: tests,
-            manual: const [(id: 'AC-L1', block: '1', done: true)],
+            manual: const [
+              (id: 'AC-L1', block: '1', done: true, postponed: false),
+            ],
           ),
         ),
         equals(head(matrix())),
@@ -1035,6 +1129,21 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('AC-H5 takes the pending items from README.md', () {
+      write('pubspec.yaml', 'name: app\n');
+      write('specs/01-acceptance.md', _acceptance);
+      write('specs/02-guardrails.md', '');
+      write('specs/03-plan.md', _plan);
+      write(
+        'docs/manual-checklist.md',
+        '| AC-D1 | 2 | By hand | Pospuesto | |',
+      );
+      write(_listTest, _declare('AC-L1 and AC-L2 show the list'));
+      write('README.md', '### P-9. Pendientes\n\n1. **The detail** (AC-D1).\n');
+
+      expect(traceRepository(root, strict: true).failures, isEmpty);
     });
 
     test('AC-H5 tells the golden tests of a file from its other tests', () {
