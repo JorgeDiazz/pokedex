@@ -353,17 +353,18 @@ Dos errores de diseño en el teléfono apaisado: el interruptor de barras y rada
 - Mutation testing sobre el dominio, los datos y los Cubits.
 - Una revisión y una reverificación.
 
-**Decidí yo**
+**Lo que decidió el agente**
 
-Mantener AC-E10 con las tres plataformas en CI, en vez de dejar Android e iOS a mano. Chrome bloquea cada pull request, Android corre sin bloquear hasta que su emulador sea estable, e iOS corre después de integrar en `main`.
+Mantener AC-E10 con las tres plataformas en CI, en vez de dejar Android e iOS a mano, por mi regla de no recortar alcance. Chrome bloquea cada pull request, Android corre sin bloquear hasta que su emulador sea estable, e iOS corre después de integrar en `main`.
 
 **Lo que encontró la revisión**
 
 - La rama ya no entraba limpia: los golden se habían integrado mientras tanto.
 - El test del movimiento tocaba filas que no estaban en pantalla, y en una ventana pequeña fallaba antes de medir.
 - Con el mínimo de 95 %, mutation testing pasaba con un mutante vivo de verdad.
+- La razón para excluir los datos de las vistas previas era falsa: decía que los golden detectaban sus cambios.
 - El script de mutation testing no tenía test y había entrado sin el commit de su test.
 
 **Lo que quedó abierto**
 
-En Chrome, algunas corridas pierden un cuadro suelto en los vuelos, siempre con el equipo cargado. El criterio sigue en cero y falta medirlo con el equipo libre.
+En Chrome, tres de siete corridas perdieron un cuadro suelto en los vuelos o en la selección. Todas se hicieron con el equipo cargado, y sin una traza no se sabe si la causa es la app. El criterio sigue en cero y falta medirlo con el equipo libre.

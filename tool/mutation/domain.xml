@@ -5,8 +5,9 @@
     <file>packages/pokedex_domain/lib/**.dart</file>
   </files>
   <exclude>
-    <!-- The data of the previews, which the golden images of the screens
-         draw: they catch a change to it, not the tests of the domain. -->
+    <!-- The sample data of the previews and the goldens, not rules: its
+         tests pin what the screens need, and the mutants that survive
+         change single values that nothing promises. -->
     <file>packages/pokedex_domain/lib/src/preview_pokedex.dart</file>
   </exclude>
   <commands>
