@@ -376,3 +376,8 @@ En Chrome, tres de siete corridas perdieron un cuadro suelto en los vuelos o en 
 - Dejar Safari y Firefox fuera de esta entrega, como pendientes: el enunciado solo nombra Chrome.
 - No configurar todavía el secreto de la revisión automática: sin él, el paso se omite y no bloquea.
 - Aprobar en Claude Code el servidor MCP de Dart del repositorio.
+- Recuperar la historia del bloque 14 con un pull request sin cambios, en lugar de dejar `main` con el bloque aplastado.
+
+**Lo que le corregí al agente**
+
+Integró el pull request del bloque 14 aplastando sus commits, aunque la regla G-P7 y la skill de cerrar un bloque piden integrar sin aplastar. Se recuperó la historia sin reescribir `main`.

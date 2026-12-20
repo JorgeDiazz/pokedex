@@ -319,6 +319,7 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 155 | El secreto de la revisión automática no se configura en esta entrega: verla comentar queda en los pendientes | Sin el secreto el paso se omite con un aviso y no bloquea, y eso ya está comprobado | Jorge | AC-H8, README (P-9) |
 | 156 | El servidor MCP de Dart del repositorio queda aprobado y conectado | AC-H6 pedía verlo conectado | Jorge | AC-H6, [lista manual](manual-checklist.md) |
 | 157 | En iOS la app guarda y relee lo guardado tras cerrarla, y en el sitio desplegado recarga sin red con lo guardado | Las dos cosas estaban por verificar en 0003 y 0004 | Agente | [0003](decisions/0003-cache-policy.md), [0004](decisions/0004-offline-on-web.md), AC-E9 |
+| 158 | Los 28 commits del pull request #25 vuelven a la historia de `main` con el #26, que no cambia ningún archivo y se integra con commit de merge | El agente integró el #25 aplastándolo, contra G-P7, y `main` perdía los commits `test:` en rojo antes del código del bloque 14. Recuperarlos así no reescribe `main` | Agente; el arreglo lo eligió Jorge | G-P7, G-T4 |
 
 ## Entorno, 17 de diciembre de 2026
 
