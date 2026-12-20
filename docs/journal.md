@@ -309,6 +309,7 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 150 | Mutation testing sobre el dominio, los datos y los Cubits, con un mínimo por paquete. Corre antes de cada versión, no en CI | Una corrida completa tarda 22 min. Encontró una regla del 404 con un valor por defecto que nadie usaba, que se quitó, y una página que nada probaba que siguiera vigente, que ahora tiene su test | Agente | AC-E8, [0007](decisions/0007-toolchain-and-testing.md) |
 | 151 | El mínimo de los Cubits pasa de 95 a 96 %, y los mutantes que agotan el tiempo cuentan como no detectados | Con 95 % pasaba una corrida con un mutante vivo de verdad. Con 96 %, un mutante vivo más hace fallar la corrida | Lo encontró el agente revisor | AC-E8 |
 | 152 | Los datos de las vistas previas quedan fuera de mutation testing del dominio | Son datos de muestra, no reglas. Sus tests detectan 16 de sus 34 mutantes; los 18 que sobreviven cambian valores sueltos que nada promete, y algunos ni siquiera cambian una imagen golden. La primera razón escrita, que los golden detectaban esos cambios, era falsa | Lo encontró el agente revisor | AC-E8 |
+| 153 | El trabajo de Android guarda entre corridas lo que baja Gradle | En la segunda corrida de CI, Maven Central respondió 429 (demasiadas peticiones) y Gradle no pudo armar la app. Sin caché, cada corrida le pide todo de nuevo | Agente | AC-E10, [0007](decisions/0007-toolchain-and-testing.md) |
 
 ## Entorno, 17 de diciembre de 2026
 
