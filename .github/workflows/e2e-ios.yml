@@ -24,7 +24,9 @@ jobs:
   ios:
     name: tool/check.sh --e2e on an iOS simulator
     runs-on: macos-26
-    timeout-minutes: 45
+    # A run takes about 12 minutes. A hang ends the job before it
+    # holds the macOS runner much longer.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,7 +35,18 @@ jobs:
         with:
           # Flutter 3.50.3, pinned for the project in .fvmrc (G-P2).
           flutter-version-file: .fvmrc
-          cache: true
+          # The tool is patched below: with the cache, which the other macOS
+          # workflows share, a run could save it there patched.
+          cache: false
+      # Flutter 3.50.3 can launch the app before the log stream that the
+      # address of its VM service is read from is ready, and then waits for
+      # it forever (flutter/flutter#181771). The tool gets the upstream fix
+      # and is built again; the patch says when to remove this step.
+      - name: Patch the Flutter tool
+        run: |
+          git -C "$FLUTTER_ROOT" apply "$PWD/.github/patches/flutter_simulator_log_stream.diff"
+          rm -f "$FLUTTER_ROOT/bin/cache/flutter_tools.stamp"
+          flutter --version
       # The first iPhone that the Xcode of the runner brings, known by its
       # type and not by its name, which can be changed. simctl boots it and
       # returns once it has booted.
