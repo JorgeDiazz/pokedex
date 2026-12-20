@@ -371,12 +371,18 @@ En Chrome, tres de siete corridas perdieron un cuadro suelto en los vuelos o en 
 
 ### Entrega, 19 de diciembre de 2026
 
+**Delegué**
+
+- Diagnosticar y arreglar el flujo de iOS en CI, que se quedaba colgado tras compilar. El agente encontró la causa en un error conocido de Flutter y aplicó su arreglo oficial.
+- Seguir paso a paso la skill para añadir un criterio, en una copia desechable.
+
 **Decidí yo**
 
 - Dejar Safari y Firefox fuera de esta entrega, como pendientes: el enunciado solo nombra Chrome.
 - No configurar todavía el secreto de la revisión automática: sin él, el paso se omite y no bloquea.
 - Aprobar en Claude Code el servidor MCP de Dart del repositorio.
 - Recuperar la historia del bloque 14 con un pull request sin cambios, en lugar de dejar `main` con el bloque aplastado.
+- Que una comprobación se pueda posponer, solo si el README la nombra en sus pendientes, en lugar de etiquetar la versión con la verificación en rojo.
 
 **Lo que le corregí al agente**
 
