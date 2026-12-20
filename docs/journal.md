@@ -311,6 +311,15 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 152 | Los datos de las vistas previas quedan fuera de mutation testing del dominio | Son datos de muestra, no reglas. Sus tests detectan 16 de sus 34 mutantes; los 18 que sobreviven cambian valores sueltos que nada promete, y algunos ni siquiera cambian una imagen golden. La primera razón escrita, que los golden detectaban esos cambios, era falsa | Lo encontró el agente revisor | AC-E8 |
 | 153 | El trabajo de Android guarda entre corridas lo que baja Gradle | En la segunda corrida de CI, Maven Central respondió 429 (demasiadas peticiones) y Gradle no pudo armar la app. Sin caché, cada corrida le pide todo de nuevo | Agente | AC-E10, [0007](decisions/0007-toolchain-and-testing.md) |
 
+## 19 de diciembre de 2026: entrega
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 154 | Safari y Firefox no se comprueban en esta entrega y quedan en los pendientes del README | El enunciado solo nombra Chrome (A#12) | Jorge | A#12, README (P-9) |
+| 155 | El secreto de la revisión automática no se configura en esta entrega: verla comentar queda en los pendientes | Sin el secreto el paso se omite con un aviso y no bloquea, y eso ya está comprobado | Jorge | AC-H8, README (P-9) |
+| 156 | El servidor MCP de Dart del repositorio queda aprobado y conectado | AC-H6 pedía verlo conectado | Jorge | AC-H6, [lista manual](manual-checklist.md) |
+| 157 | En iOS la app guarda y relee lo guardado tras cerrarla, y en el sitio desplegado recarga sin red con lo guardado | Las dos cosas estaban por verificar en 0003 y 0004 | Agente | [0003](decisions/0003-cache-policy.md), [0004](decisions/0004-offline-on-web.md), AC-E9 |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.

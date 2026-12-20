@@ -368,3 +368,11 @@ Mantener AC-E10 con las tres plataformas en CI, en vez de dejar Android e iOS a 
 **Lo que quedó abierto**
 
 En Chrome, tres de siete corridas perdieron un cuadro suelto en los vuelos o en la selección. Todas se hicieron con el equipo cargado, y sin una traza no se sabe si la causa es la app. El criterio sigue en cero y falta medirlo con el equipo libre.
+
+### Entrega, 19 de diciembre de 2026
+
+**Decidí yo**
+
+- Dejar Safari y Firefox fuera de esta entrega, como pendientes: el enunciado solo nombra Chrome.
+- No configurar todavía el secreto de la revisión automática: sin él, el paso se omite y no bloquea.
+- Aprobar en Claude Code el servidor MCP de Dart del repositorio.

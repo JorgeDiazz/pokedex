@@ -125,8 +125,13 @@ En un emulador de Android 16, con el APK de release: el manifiesto lleva el perm
 
 ## Por verificar durante la construcción
 
-- El mismo comportamiento ya desplegado en Firebase Hosting, en Safari, en Firefox y con varias pestañas abiertas.
-- En un simulador de iOS, guardar una página y leerla tras reiniciar. La app ya arranca en el simulador con su base persistente; falta comprobar la relectura cuando la navegación muestre el listado.
+- Con varias pestañas abiertas a la vez.
+- Safari y Firefox no se comprueban en esta entrega, por decisión de Jorge: quedan en los pendientes del README.
+
+Comprobado el 19 de diciembre:
+
+- En un simulador de iOS 26.5, con la app de `main`: se abre Charizard con red, la base del dispositivo guarda 20 entradas, el detalle y 12 imágenes, con el esquema en la versión 2, y al cerrar y volver a abrir la app el listado dice "1 of 1351 opened" y marca a Charizard con sus dos tipos.
+- En el sitio desplegado, en Chrome: con red se abren tres Pokémon; sin red, una recarga completa abre la app con el listado y los tres guardados, y un Pokémon no abierto muestra su estado sin conexión. Es el video del README (AC-E9).
 
 ## Qué sacrificamos
 

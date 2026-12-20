@@ -167,7 +167,7 @@ Limitaciones, encontradas o previstas:
 | Algunos navegadores embebidos no dejan que el worker de la base haga peticiones, y la base no abre | A los 30 segundos la app sigue sobre una base en memoria, lo reporta y muestra un aviso fijo de que no se guardará nada ([`dependencies.dart`](lib/app/dependencies.dart)) |
 | Un despliegue nuevo solo se ve cuando ninguna pestaña usa el anterior | Es a propósito: una página nunca mezcla archivos de dos builds (0004) |
 | Chrome no mide cobertura del código de la app que solo compila para Web | Cada archivo `*_web.dart` tiene un test que corre en Chrome y lo importa, y `tool/check.sh` falla sin él o sin Chrome (AC-E11) |
-| La prueba automática corre solo en Chrome | Safari y Firefox se comprueban a mano, en la [lista de verificación](docs/manual-checklist.md) (A#12) |
+| La prueba automática de Web corre solo en Chrome | Safari y Firefox no se comprobaron en esta entrega: están en los pendientes (A#12) |
 
 ### P-6. Calidad
 
@@ -193,7 +193,7 @@ Qué se probó, por nivel ([0007](docs/decisions/0007-toolchain-and-testing.md),
 | Código solo para Web | [`test/platform/platform_web_test.dart`](test/platform/platform_web_test.dart), [`test/web/`](test/web/) | En Chrome: el cliente de Web nunca usa la caché del navegador, y el service worker guarda y responde lo que debe |
 | Scripts | [`test/tool/`](test/tool/) | Que cada verificación falle cuando debe: commits, cobertura, trazabilidad, hosting, configuración |
 | Punta a punta | `integration_test/` <!-- FINAL: enlace a integration_test/ y a la corrida de CI, del bloque 14 --> | Abrir, paginar, abrir un detalle, volver, quedar sin conexión y seguir viendo lo guardado, contra una API falsa, en Chrome, iOS y Android (AC-E10) |
-| Manual | [`docs/manual-checklist.md`](docs/manual-checklist.md) | Lo que depende de un equipo real o de GitHub: lector de pantalla, Safari, Firefox, el APK |
+| Manual | [`docs/manual-checklist.md`](docs/manual-checklist.md) | Lo que depende de un equipo real o de GitHub: lector de pantalla, el APK, la medida del movimiento en un Android físico |
 
 Por qué así:
 
@@ -234,11 +234,12 @@ Dos excepciones, anotadas en la bitácora: los mensajes de los primeros commits 
 Lo que quedó fuera está en "[Fuera de alcance](specs/01-acceptance.md#fuera-de-alcance)", cada punto con una razón técnica o de producto. En orden de prioridad para un producto real:
 
 1. **Reporte de errores en producción.** Hoy todo error no controlado de Flutter, de la plataforma y de los Cubits llega a un único punto, [`ErrorReporter`](packages/pokedex_domain/lib/src/error_reporter.dart), que escribe en la consola (AC-N5). Conectar Sentry o Crashlytics es escribir otra implementación en `lib/app/` y pasarla a `bootstrap` en lugar de `ConsoleErrorReporter`, sin tocar pantallas ni Cubits. Va primero porque hoy un error en el equipo de un usuario no lo ve nadie.
-2. **Búsqueda por nombre, también sin conexión.** Los nombres salen del mismo endpoint del listado: una petición con `limit` igual al total que ya se guarda, escrita en la tabla de entradas. Buscar es una consulta de `drift`, expuesta como otro stream del contrato, y esa pantalla pasa a Bloc con transformadores, para esperar entre teclas y cancelar la búsqueda anterior (0005, "Qué nos haría cambiar"). Filtrar por tipo necesita el tipo de cada Pokémon, que solo da el detalle o un endpoint que el enunciado no fija: es una decisión de producto antes que técnica.
-3. **Publicación en tiendas.** Hoy [`release.yml`](.github/workflows/release.yml) compila para cada etiqueta un APK firmado con la llave de depuración, que sirve para probar y no para una tienda. Faltan una firma propia, con la llave y los certificados como secretos de CI, y que ese flujo suba a la pista interna de Google Play y a TestFlight.
-4. **Nombres de habilidades traducidos.** Piden `GET /ability/{nombre}`, una petición por habilidad, fuera de los dos endpoints del enunciado. Se pedirían al guardar un detalle y se guardarían con él, en una versión 3 del esquema con su migración, siguiendo la skill [`change-db-schema`](.claude/skills/change-db-schema/).
-
-<!-- FINAL: si algo del plan no llega a la entrega, por ejemplo del bloque 14, entra en esta lista con su prioridad y cómo se haría -->
+2. **Safari y Firefox.** La app web se comprobó en Chrome, el navegador que nombra el enunciado (A#12). En iPhone todos los navegadores usan el motor de Safari, y los dos cargan otras variantes del motor de Flutter y guardan los datos de otra forma, así que para un producto real es lo siguiente: recorrer en cada uno la [lista sin conexión](docs/manual-checklist.md) (primera visita, recarga sin red, la base en su worker, varias pestañas) y llevar la prueba de punta a punta a Safari con `safaridriver`, que `flutter drive` soporta de forma experimental. Quedó fuera por decisión de Jorge.
+3. **Búsqueda por nombre, también sin conexión.** Los nombres salen del mismo endpoint del listado: una petición con `limit` igual al total que ya se guarda, escrita en la tabla de entradas. Buscar es una consulta de `drift`, expuesta como otro stream del contrato, y esa pantalla pasa a Bloc con transformadores, para esperar entre teclas y cancelar la búsqueda anterior (0005, "Qué nos haría cambiar"). Filtrar por tipo necesita el tipo de cada Pokémon, que solo da el detalle o un endpoint que el enunciado no fija: es una decisión de producto antes que técnica.
+4. **Publicación en tiendas.** Hoy [`release.yml`](.github/workflows/release.yml) compila para cada etiqueta un APK firmado con la llave de depuración, que sirve para probar y no para una tienda. Faltan una firma propia, con la llave y los certificados como secretos de CI, y que ese flujo suba a la pista interna de Google Play y a TestFlight.
+5. **Nombres de habilidades traducidos.** Piden `GET /ability/{nombre}`, una petición por habilidad, fuera de los dos endpoints del enunciado. Se pedirían al guardar un detalle y se guardarían con él, en una versión 3 del esquema con su migración, siguiendo la skill [`change-db-schema`](.claude/skills/change-db-schema/).
+6. **El presupuesto de cuadros, medido donde importa (AC-M6).** En Chrome, el percentil 90 queda muy por debajo de los 8 ms, pero tres de siete corridas, todas con el equipo cargado, perdieron un cuadro suelto. Falta medirlo con el equipo libre y con una traza, y en un Android físico de gama baja ([0010](docs/decisions/0010-motion.md)). Si la traza muestra que la causa es la app, se arregla con su test; si es el navegador, se revisa el criterio.
+7. **La revisión automática, comentando (AC-H8).** El trabajo `Agent review` corre en cada pull request y, sin su secreto, se omite con un aviso y no bloquea; eso está comprobado. Falta guardar el secreto en GitHub y verlo comentar. Quedó fuera por decisión de Jorge.
 
 ## Cómo se construyó con agentes de IA
 
