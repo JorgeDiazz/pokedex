@@ -299,6 +299,17 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 145 | Las vistas previas y los golden toman cada Pokémon de un único juego de datos | Una vista previa daba a Charizard un solo tipo y quedó así en seis imágenes, mientras otras lo mostraban con dos | Agente revisor | AC-E7 |
 | 146 | Una comprobación nueva rechaza una palabra partida en cualquier pantalla | Los golden mostraron que el interruptor de barras y radar partía las palabras en el teléfono apaisado | Agente | AC-R8 |
 
+## 19 de diciembre de 2026: punta a punta y calidad
+
+| # | Qué | Por qué | Quién | Dónde |
+|---|---|---|---|---|
+| 147 | El flujo de punta a punta corre sobre una API falsa en Chrome, en un emulador de Android y en un simulador de iOS: lista, página siguiente, detalle, datos guardados sin red y ningún reintento al volver la red | AC-E10 pide las tres plataformas. Chrome bloquea cada pull request. Android no bloquea hasta que su emulador sea estable en CI, e iOS corre después de integrar en `main`, cada semana y a mano, nunca en un pull request, porque sus equipos son lentos y caros | Agente orquestador | AC-E10, [0007](decisions/0007-toolchain-and-testing.md) |
+| 148 | La medida del movimiento (AC-M6) se corre a mano, en Chrome con el equipo libre y en un Android físico de gama baja, y no en CI ni en emuladores | En el emulador, pintar tarda unos 16,5 ms por la GPU emulada, no por la app, y los equipos compartidos de CI no dan tiempos repetibles | Agente | AC-M6, [0010](decisions/0010-motion.md) |
+| 149 | En Chrome, el percentil 90 queda muy por debajo del presupuesto, pero algunas corridas pierden un cuadro suelto en los vuelos. El criterio sigue en cero y falta medirlo con el equipo libre | Los cuadros perdidos caen en momentos distintos y solo con el equipo cargado (carga media de 6 a 12). Ninguno apunta a un momento de la app, así que no hubo nada que arreglar | Agente, tras la revisión | AC-M6, [0010](decisions/0010-motion.md) |
+| 150 | Mutation testing sobre el dominio, los datos y los Cubits, con un mínimo por paquete. Corre antes de cada versión, no en CI | Una corrida completa tarda 22 min. Encontró una regla del 404 con un valor por defecto que nadie usaba, que se quitó, y una página que nada probaba que siguiera vigente, que ahora tiene su test | Agente | AC-E8, [0007](decisions/0007-toolchain-and-testing.md) |
+| 151 | El mínimo de los Cubits pasa de 95 a 96 %, y los mutantes que agotan el tiempo cuentan como no detectados | Con 95 % pasaba una corrida con un mutante vivo de verdad. Con 96 %, un mutante vivo más hace fallar la corrida | Lo encontró el agente revisor | AC-E8 |
+| 152 | Los datos de las vistas previas quedan fuera de mutation testing del dominio | Los golden detectan un cambio en esos datos, no los tests del dominio. Sin excluirlos, los 18 mutantes que sobrevivían en ellos tapaban la puntuación del resto | Agente | AC-E8 |
+
 ## Entorno, 17 de diciembre de 2026
 
 - Flutter 3.50.3 instalado con FVM. Jorge decidió dejarla además como versión global del equipo; la anterior sigue instalada.
