@@ -771,7 +771,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-H2
 
-- **3. Harness de IA**: pendiente de verificación manual
+- **3. Harness de IA**: verificado a mano
 
 - **6. Datos**: verificado a mano
 
