@@ -689,11 +689,11 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-E1
 
-- **15. Entrega**: pendiente
+- **15. Entrega**: verificado a mano
 
 ### AC-E2
 
-- **15. Entrega**: pendiente
+- **15. Entrega**: verificado a mano
 
 ### AC-E3
 
@@ -736,7 +736,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-E9
 
-- **15. Entrega**: pendiente
+- **15. Entrega**: verificado a mano
 
 ### AC-E10
 
@@ -785,7 +785,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-H4
 
-- **3. Harness de IA**: con test y pendiente de verificación manual
+- **3. Harness de IA**: con test y verificado a mano
   - [test/tool/review_copy_test.dart](../test/tool/review_copy_test.dart)
 
 ### AC-H5
@@ -795,13 +795,13 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-H6
 
-- **3. Harness de IA**: pendiente de verificación manual
+- **3. Harness de IA**: verificado a mano
 
 ### AC-H7
 
 - **3. Harness de IA**: verificado a mano
 
-- **15. Entrega**: pendiente
+- **15. Entrega**: verificado a mano
 
 ### AC-H8
 

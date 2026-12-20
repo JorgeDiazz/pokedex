@@ -1,12 +1,12 @@
 # Pokédex
 
-<!-- FINAL: borrador. Antes de publicar, completar cada marcador FINAL de este archivo y quitarlos. -->
-
 App de Flutter para Android, iOS y Web que lista los Pokémon de [PokéAPI](https://pokeapi.co/) por páginas, abre el detalle de cada uno y sigue funcionando sin conexión con lo que ya guardó. Desde 840 px de ancho muestra listado y detalle lado a lado, y en Web cada detalle tiene su propia URL. Es la entrega de una prueba técnica: el alcance de producto es pequeño a propósito y la ingeniería es la de un proyecto grande.
 
 - **Demo web:** <https://pokedex-87220.web.app>. Se publica sola con cada cambio de `main`.
-- **Video sin conexión:** <!-- FINAL: enlace al video corto de la app funcionando sin conexión (AC-E9), grabado en el bloque 15 del plan -->
-- **APK de Android:** <!-- FINAL: enlace a la release v1.0.0, a la que .github/workflows/release.yml adjunta el APK al crear la etiqueta (AC-E12) -->
+- **Video sin conexión:** [47 segundos sobre el sitio publicado](docs/media/pokedex-offline.mp4). Con red se abren tres Pokémon; sin red, una recarga completa abre la app con el listado y lo guardado, y un Pokémon que nunca se abrió muestra su estado sin conexión.
+- **APK de Android:** en la [versión v1.0.0](https://github.com/JorgeDiazz/pokedex/releases/tag/v1.0.0), que CI arma al crear la etiqueta.
+
+[![La app sin conexión: el aviso arriba, el listado con los Pokémon guardados y el detalle de Charizard leído de la base local](docs/media/pokedex-offline.jpg)](docs/media/pokedex-offline.mp4)
 
 ## Cómo correr
 
@@ -84,10 +84,9 @@ El enunciado pide como máximo un día de desarrollo efectivo (T-1). No lo cumpl
 
 - Jueves 17: especificación, diseño y andamiaje.
 - Viernes 18: entrega continua, harness de IA, dominio, datos y Cubits.
-- Sábado 19: sistema de diseño, pantallas, plataforma, datos del diseño, navegación y Web sin conexión.
-- Domingo 20: <!-- FINAL: lo que se hizo el domingo 20 (bloques 11, 14 y 15), según la bitácora -->
+- Sábado 19: sistema de diseño, pantallas, plataforma, datos del diseño, navegación, Web sin conexión, golden de pantallas, punta a punta y calidad, y la entrega.
 
-Cada bloque anota su tiempo efectivo en la columna "Real" del [plan](specs/03-plan.md), separado en construcción y correcciones tras las revisiones. Varios bloques se construyeron en paralelo, cada uno con su agente ([ai/notes.md](ai/notes.md)): la suma mide trabajo, no horas de reloj. <!-- FINAL: total de la columna "Real" del plan, separado en preparación (bloques 0 y 4, que el plan aún no anota) y construcción (los demás), tomado de specs/03-plan.md al cerrar el bloque 15 --> Con lo anotado hasta hoy, la suma ya pasa de un día.
+Cada bloque anota su tiempo efectivo en la columna "Real" del [plan](specs/03-plan.md), separado en construcción y correcciones tras las revisiones. Varios bloques se construyeron en paralelo, cada uno con su agente ([ai/notes.md](ai/notes.md)): la suma mide trabajo, no horas de reloj. Los bloques 1 a 16 suman 30 h 25 min, más de tres veces el día del enunciado. Los bloques 0 (especificación, diseño y entorno) y 4 (pruebas desechables) no tienen tiempo anotado: se hicieron el jueves 17, antes de que el plan anotara cada bloque.
 
 **Por qué.** El presupuesto de un día dejaba fuera la recarga sin conexión en Web, el reintento automático al volver la red, las vistas previas de cada estado, mutation testing y el video (bitácora, fila 16). Y lo caro de introducir tarde, como el motor de almacenamiento, la generación de código o los tokens de diseño, se adoptó desde el inicio, porque migrar después cuesta más (0001).
 
@@ -155,7 +154,7 @@ Las decisiones están en [0004](docs/decisions/0004-offline-on-web.md) y [0006](
 - **Responsive.** Un solo corte, en 840 px, escrito en [`app_breakpoints.dart`](packages/app_ui/lib/src/tokens/app_breakpoints.dart) y en ningún otro lugar (G-U3). Por debajo, el listado ocupa la pantalla y el detalle se abre encima. Desde ahí, listado a la izquierda y detalle a la derecha, con una portada que muestra los atajos de teclado mientras no hay selección. Girar o cambiar el ancho conserva lo cargado, la selección y el primer ítem visible (AC-R4).
 - **Navegación.** `go_router` con rutas tipadas: `/` y `/pokemon/:id` son rutas hermanas que construyen la misma página con la misma clave ([`routes.dart`](lib/app/routes.dart)), así que pasar de una a otra no pierde el estado. La URL es la selección: recargar y abrir un enlace directo funcionan, atrás y adelante recorren los Pokémon visitados y las URLs van sin `#`. Hosting responde con `index.html` a toda ruta sin extensión.
 - **Escritorio.** Tab y Enter recorren el listado y abren un detalle, Esc devuelve el foco al listado y el foco siempre se ve. Las filas responden al puntero, el cursor cambia sobre lo que se puede pulsar, la barra de desplazamiento es visible y el título de la pestaña sigue a la pantalla (AC-R5 a AC-R7, [`pokedex_page.dart`](lib/app/view/pokedex_page.dart)). Actualizar es un botón en todas las plataformas, no solo un gesto.
-- **Performance.** La build lleva `--wasm` y el motor gráfico dentro (`--no-web-resources-cdn`), con huella en los nombres de archivo: Hosting guarda un año los archivos con huella y revalida los demás. Las dos tipografías van empaquetadas y recortadas, 141.584 bytes en lugar de 2.598.664 ([`fonts/README.md`](packages/app_ui/assets/fonts/README.md)). Las filas no usan desenfoque ni opacidad animada (G-U6). <!-- FINAL: resultado de la medición de AC-M6 en Chrome (percentil 90 de construir y pintar, cuadros perdidos durante el vuelo), del bloque 14 -->
+- **Performance.** La build lleva `--wasm` y el motor gráfico dentro (`--no-web-resources-cdn`), con huella en los nombres de archivo: Hosting guarda un año los archivos con huella y revalida los demás. Las dos tipografías van empaquetadas y recortadas, 141.584 bytes en lugar de 2.598.664 ([`fonts/README.md`](packages/app_ui/assets/fonts/README.md)). Las filas no usan desenfoque ni opacidad animada (G-U6). En Chrome, la medida del movimiento (AC-M6) da un percentil 90 de entre 1,2 y 2,2 ms al construir y al pintar cada cuadro, lejos de los 8 ms del presupuesto. Tres de siete corridas, todas con el equipo cargado, perdieron un cuadro suelto: medirlo con el equipo libre y con una traza está en los pendientes ([0010](docs/decisions/0010-motion.md)).
 - **Sin conexión.** Las imágenes se guardan en la base propia, porque GitHub sirve los sprites con 5 minutos de caché y `cached_network_image` no guarda nada en Web. Un service worker propio, [`tool/service_worker.js`](tool/service_worker.js), guarda el arranque de la app, así que recargar la pestaña sin red la vuelve a abrir con sus datos (AC-O11). Flutter 3.50.3 ya no genera uno que lo haga.
 
 Limitaciones, encontradas o previstas:
@@ -188,26 +187,26 @@ Qué se probó, por nivel ([0007](docs/decisions/0007-toolchain-and-testing.md),
 | Dominio y datos | [`packages/pokedex_domain/test/`](packages/pokedex_domain/test/), [`packages/pokedex_data/test/`](packages/pokedex_data/test/) | El id desde la URL, la vigencia con un reloj falso, la revalidación, el tope de imágenes, el 404, la cancelación y la migración. Con un cliente de la API falso, escrito a mano, y SQLite real en memoria: las consultas se prueban de verdad |
 | Cubits | [`test/pokedex/cubit/`](test/pokedex/cubit/), [`test/pokemon_detail/cubit/`](test/pokemon_detail/cubit/), [`test/connection/cubit/`](test/connection/cubit/) | La secuencia completa de estados de cada caso: carga, una sola petición por página (AC-L9), fallo de página que conserva los ítems, regreso de la red. Con `bloc_test` |
 | Pantallas y accesibilidad | [`test/pokedex/view/`](test/pokedex/view/), [`test/pokemon_detail/view/`](test/pokemon_detail/view/), [`test/app/view/`](test/app/view/) | Cada estado, en español y en inglés. En los `*_guidelines_test.dart`, áreas de 48 px medidas en lo que se dibuja, contraste y texto al 200 %, en los dos temas, en vertical y apaisado |
-| Golden | [`packages/app_ui/test/src/previews/goldens/ci/`](packages/app_ui/test/src/previews/goldens/ci/) <!-- FINAL: carpetas de los golden de pantallas, del bloque 11 --> | Componentes y estados en claro y oscuro. Se comparan solo en macOS |
+| Golden | [`test/pokedex/view/goldens/ci/`](test/pokedex/view/goldens/ci/), [`test/pokemon_detail/view/goldens/ci/`](test/pokemon_detail/view/goldens/ci/), [`test/app/view/goldens/ci/`](test/app/view/goldens/ci/), [`packages/app_ui/test/src/previews/goldens/ci/`](packages/app_ui/test/src/previews/goldens/ci/) | Cada pantalla y cada estado en teléfono vertical, apaisado y ventana ancha, y cada componente, en claro y oscuro. Se comparan solo en macOS |
 | Arquitectura | [`architecture_test.dart`](test/architecture/architecture_test.dart), [`literals_test.dart`](packages/app_ui/test/architecture/literals_test.dart) | Las reglas de capas y de tokens |
 | Código solo para Web | [`test/platform/platform_web_test.dart`](test/platform/platform_web_test.dart), [`test/web/`](test/web/) | En Chrome: el cliente de Web nunca usa la caché del navegador, y el service worker guarda y responde lo que debe |
 | Scripts | [`test/tool/`](test/tool/) | Que cada verificación falle cuando debe: commits, cobertura, trazabilidad, hosting, configuración |
-| Punta a punta | `integration_test/` <!-- FINAL: enlace a integration_test/ y a la corrida de CI, del bloque 14 --> | Abrir, paginar, abrir un detalle, volver, quedar sin conexión y seguir viendo lo guardado, contra una API falsa, en Chrome, iOS y Android (AC-E10) |
+| Punta a punta | [`integration_test/`](integration_test/), con su [corrida en CI](https://github.com/JorgeDiazz/pokedex/actions/runs/50568221014) | Abrir, paginar, abrir un detalle, volver, quedar sin conexión y seguir viendo lo guardado, contra una API falsa, en Chrome, iOS y Android (AC-E10) |
 | Manual | [`docs/manual-checklist.md`](docs/manual-checklist.md) | Lo que depende de un equipo real o de GitHub: lector de pantalla, el APK, la medida del movimiento en un Android físico |
 
 Por qué así:
 
-- **El riesgo está en la caché y en las transiciones de red**, y ahí se concentra la exigencia: CI pide 100 % de cobertura en dominio y datos, 90 % en la app y `app_ui`, y ningún archivo por debajo de 80 % ([`tool/coverage_gate.dart`](tool/coverage_gate.dart), AC-E11). <!-- FINAL: cobertura medida por paquete, tomada de la salida de tool/check.sh en la punta de main -->
-- **Un test que no puede fallar no cuenta.** Cada bloque lo revisó un agente que no lo escribió, sembrando errores para ver qué tests los detectaban. Los Cubits pasaron tres revisiones con más de 150 mutaciones sembradas (bitácora, fila 111). <!-- FINAL: puntaje de mutation testing sobre pokedex_data y los Cubits (AC-E8), del bloque 14, con el comando que lo reproduce -->
+- **El riesgo está en la caché y en las transiciones de red**, y ahí se concentra la exigencia: CI pide 100 % de cobertura en dominio y datos, 90 % en la app y `app_ui`, y ningún archivo por debajo de 80 % ([`tool/coverage_gate.dart`](tool/coverage_gate.dart), AC-E11). Hoy: 100 % en dominio (61 líneas) y datos (329), 97,9 % en la app (1.682) y 98,3 % en `app_ui` (2.691).
+- **Un test que no puede fallar no cuenta.** Cada bloque lo revisó un agente que no lo escribió, sembrando errores para ver qué tests los detectaban. Los Cubits pasaron tres revisiones con más de 150 mutaciones sembradas (bitácora, fila 111). Después, mutation testing lo midió ([`tool/mutation.sh`](tool/mutation.sh), AC-E8): los tests detectan el 100 % de los mutantes del dominio y de los datos, y el 96,1 % de los de los Cubits (122 de 127). Bajar de 96 % hace fallar la corrida ([0007](docs/decisions/0007-toolchain-and-testing.md)).
 - **Cada test nombra el criterio que ejercita**, y [`tool/traceability.dart`](tool/traceability.dart) cruza criterios y tests en la [matriz de trazabilidad](docs/traceability.md) (AC-H5).
 - Ningún test toca la red ni se salta, y corren en orden aleatorio (G-T1, G-T9).
 
-<!-- FINAL: número total de tests, sumado de los reportes de tool/check.sh en la punta de main -->
+En total, `tool/check.sh` corre 2.040 tests: 1.010 de la app, 685 de `app_ui`, 243 de datos y 48 de dominio en la máquina virtual de Dart, 25 en Chrome y 29 golden. Aparte están los dos de `integration_test/`: el flujo de punta a punta y la medida del movimiento.
 
 ### P-8. Git
 
 - **Una rama y un pull request por bloque** del [plan](specs/03-plan.md), con nombre `tipo/descripcion_corta` (G-P10). Nadie sube a `main`: todo entra por pull request con CI en verde (G-P7).
-- **Se integra sin aplastar**, con un commit de integración que lleva el título del pull request y su número (G-P11), como `8d0308b feat(design_data): show both types of a row and the hidden ability (#19)`. `git log --first-parent main` se lee como un bloque por línea, y el historial completo conserva cada ciclo de test.
+- **Se integra sin aplastar**, con un commit de integración que lleva el título del pull request y su número (G-P11), como `8d0308b feat(design_data): show both types of a row and the hidden ability (#19)`. `git log --first-parent main` se lee como un bloque por línea, y el historial completo conserva cada ciclo de test. Una excepción: el #25 entró aplastado por error, y el #26, que no cambia ningún archivo, devolvió sus commits a la historia (bitácora, fila 158).
 - **Mensajes.** Título según Conventional Commits, en inglés, en imperativo y minúsculas, de 72 caracteres como máximo. El cuerpo es solo una lista con `* `: cada línea empieza por un verbo en pasado, como `Added`, `Fixed` o `Changed`, y lleva los criterios entre paréntesis. Sin líneas de coautoría (G-P4).
 - **El test primero, en su propio commit.** En dominio, datos, Cubits y scripts, un commit `test:` trae solo el test y queda en rojo; el `feat:` o `fix:` siguiente lo pone en verde (G-T4). Solo la punta de la rama pasa `tool/check.sh` entero.
 - **Pin.** Un test que fija un comportamiento que ya existe, por ejemplo para que una mutación deje de sobrevivir, va en un commit `test:` cuyo título empieza por `pin` y que llega en verde: `b0b4755 test(data): pin the data of the version 1 up to the last schema`. Solo vale si sus tests fallan al romper lo que fija.
