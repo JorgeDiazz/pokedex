@@ -384,6 +384,12 @@ En Chrome, tres de siete corridas perdieron un cuadro suelto en los vuelos o en 
 - Recuperar la historia del bloque 14 con un pull request sin cambios, en lugar de dejar `main` con el bloque aplastado.
 - Que una comprobación se pueda posponer, solo si el README la nombra en sus pendientes, en lugar de etiquetar la versión con la verificación en rojo.
 
+**Lo que encontró la revisión**
+
+- Cifras del README que ya no valían: el número de tests y el mínimo de mutation testing, que no es el mismo en cada paquete.
+- La descripción del video decía más de lo que muestra: Charizard ya estaba guardado al empezar, y el aviso de sin conexión llega con el primer fallo, no al recargar.
+- El criterio AC-H5 sin actualizar al estado pospuesto.
+
 **Lo que le corregí al agente**
 
 Integró el pull request del bloque 14 aplastando sus commits, aunque la regla G-P7 y la skill de cerrar un bloque piden integrar sin aplastar. Se recuperó la historia sin reescribir `main`.

@@ -740,7 +740,7 @@ No lleva totales ni listas que crucen criterios: cambiarían con cada rama y dos
 
 ### AC-E10
 
-- **14. Punta a punta y calidad**: con test y pendiente de verificación manual
+- **14. Punta a punta y calidad**: con test y verificado a mano
   - [integration_test/app_test.dart](../integration_test/app_test.dart)
 
 - También lo nombran, desde fuera de sus bloques:

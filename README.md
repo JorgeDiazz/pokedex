@@ -87,7 +87,7 @@ El enunciado pide como máximo un día de desarrollo efectivo (T-1). No lo cumpl
 - Sábado 19: plataforma, datos del diseño, Web sin conexión, navegación, golden de pantallas, y punta a punta y calidad.
 - Del sábado 19 por la noche al domingo 20: la entrega, con el video, la verificación manual, este README y la versión v1.0.0.
 
-Cada bloque anota su tiempo efectivo en la columna "Real" del [plan](specs/03-plan.md), separado en construcción y correcciones tras las revisiones. Varios bloques se construyeron en paralelo, cada uno con su agente ([ai/notes.md](ai/notes.md)): la suma mide trabajo, no horas de reloj. Los bloques 1 a 16 suman 30 h 25 min, más de tres veces el día del enunciado. Los bloques 0 (especificación, diseño y entorno) y 4 (pruebas desechables) no tienen tiempo anotado: se hicieron el jueves 17, antes de que el plan anotara cada bloque.
+Cada bloque anota su tiempo efectivo en la columna "Real" del [plan](specs/03-plan.md), separado en construcción y correcciones tras las revisiones. Varios bloques se construyeron en paralelo, cada uno con su agente ([ai/notes.md](ai/notes.md)): la suma mide trabajo, no horas de reloj. Los bloques 1 a 16 suman 32 h 55 min, más de tres veces el día del enunciado. Los bloques 0 (especificación, diseño y entorno) y 4 (pruebas desechables) no tienen tiempo anotado: se hicieron el jueves 17, antes de que el plan anotara cada bloque.
 
 **Por qué.** El presupuesto de un día dejaba fuera la recarga sin conexión en Web, el reintento automático al volver la red, las vistas previas de cada estado, mutation testing y el video (bitácora, fila 16). Y lo caro de introducir tarde, como el motor de almacenamiento, la generación de código o los tokens de diseño, se adoptó desde el inicio, porque migrar después cuesta más (0001).
 
@@ -197,12 +197,12 @@ Qué se probó, por nivel ([0007](docs/decisions/0007-toolchain-and-testing.md),
 
 Por qué así:
 
-- **El riesgo está en la caché y en las transiciones de red**, y ahí se concentra la exigencia: CI pide 100 % de cobertura en dominio y datos, 90 % en la app y `app_ui`, y ningún archivo por debajo de 80 % ([`tool/coverage_gate.dart`](tool/coverage_gate.dart), AC-E11). Hoy: 100 % en dominio (61 líneas) y datos (329), 97,9 % en la app (1.682) y 98,3 % en `app_ui` (2.691).
+- **El riesgo está en la caché y en las transiciones de red**, y ahí se concentra la exigencia: CI pide 100 % de cobertura en dominio y datos, 90 % en la app y `app_ui`, y ningún archivo por debajo de 80 % ([`tool/coverage_gate.dart`](tool/coverage_gate.dart), AC-E11). Hoy: 100 % en dominio (61 líneas) y datos (329), 97,9 % en la app (1.682) y entre 98,1 % y 98,3 % en `app_ui` (2.691), según la corrida.
 - **Un test que no puede fallar no cuenta.** Cada bloque lo revisó un agente que no lo escribió, sembrando errores para ver qué tests los detectaban. Los Cubits pasaron tres revisiones con más de 150 mutaciones sembradas (bitácora, fila 111). Después, mutation testing lo midió ([`tool/mutation.sh`](tool/mutation.sh), AC-E8): los tests detectan el 100 % de los mutantes del dominio y de los datos, y el 96,1 % de los de los Cubits (122 de 127). Cada paquete tiene su mínimo, 99 % en dominio y datos y 96 % en los Cubits, y quedar por debajo hace fallar la corrida ([0007](docs/decisions/0007-toolchain-and-testing.md)).
 - **Cada test nombra el criterio que ejercita**, y [`tool/traceability.dart`](tool/traceability.dart) cruza criterios y tests en la [matriz de trazabilidad](docs/traceability.md) (AC-H5).
 - Ningún test toca la red ni se salta, y corren en orden aleatorio (G-T1, G-T9).
 
-En total, `tool/check.sh` corre 2.040 tests: 1.010 de la app, 685 de `app_ui`, 243 de datos y 48 de dominio en la máquina virtual de Dart, 25 en Chrome y 29 golden. Aparte están los dos de `integration_test/`: el flujo de punta a punta y la medida del movimiento.
+En total, `tool/check.sh` corre 2.047 tests: 1.017 de la app, 685 de `app_ui`, 243 de datos y 48 de dominio en la máquina virtual de Dart, 25 en Chrome y 29 golden. Aparte están los dos de `integration_test/`: el flujo de punta a punta y la medida del movimiento.
 
 ### P-8. Git
 
