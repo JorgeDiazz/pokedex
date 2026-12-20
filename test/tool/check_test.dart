@@ -82,17 +82,18 @@ void main() {
     tearDown(() => sandbox.deleteSync(recursive: true));
 
     /// Runs the script with [option] and its [arguments] on a machine whose
-    /// system is [on].
+    /// system is [on] and whose programs are in [system].
     ProcessResult check({
       String? option,
       List<String> arguments = const [],
       String on = 'Darwin',
       String? chrome,
+      String system = '/usr/bin:/bin',
     }) => Process.runSync(
       '${sandbox.path}/tool/check.sh',
       [?option, ...arguments],
       environment: {
-        'PATH': '${sandbox.path}/bin:/usr/bin:/bin',
+        'PATH': '${sandbox.path}/bin:$system',
         'SANDBOX': sandbox.path,
         'SYSTEM': on,
         'CHROME_EXECUTABLE': ?chrome,
@@ -595,8 +596,29 @@ void main() {
         expect(calls(), isEmpty);
       });
 
+      /// The programs of the system without its chromedriver, which the
+      /// runners of CI have in `/usr/bin`.
+      String systemWithoutChromedriver() {
+        final system = Directory('${sandbox.path}/system')..createSync();
+        for (final directory in ['/usr/bin', '/bin']) {
+          for (final program in Directory(directory).listSync()) {
+            final name = program.path.split('/').last;
+            final link = Link('${system.path}/$name');
+            if (name != 'chromedriver' && !link.existsSync()) {
+              link.createSync(program.path);
+            }
+          }
+        }
+        return system.path;
+      }
+
       test('AC-E10 says what is missing without chromedriver', () {
-        final result = check(option: '--e2e', on: 'Linux', chrome: chrome());
+        final result = check(
+          option: '--e2e',
+          on: 'Linux',
+          chrome: chrome(),
+          system: systemWithoutChromedriver(),
+        );
 
         expect(result.exitCode, isNot(0));
         expect(result.stderr, contains('chromedriver'));
