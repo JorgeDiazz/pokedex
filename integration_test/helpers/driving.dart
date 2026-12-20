@@ -77,6 +77,17 @@ extension Driving on WidgetTester {
     expect(finder, matcher);
   }
 
+  /// Waits until no animation runs and no frame is asked for.
+  Future<void> settle() async {
+    final clock = Stopwatch()..start();
+    bool moving() =>
+        binding.hasScheduledFrame || binding.transientCallbackCount > 0;
+    while (moving() && clock.elapsed < _timeLimit) {
+      await pump(const Duration(milliseconds: 50));
+    }
+    expect(moving(), isFalse, reason: 'the screen never stopped moving');
+  }
+
   /// Scrolls the list down until [finder] is built, as a person would, and
   /// then brings it fully into sight.
   Future<void> scrollListTo(Finder finder) async {
