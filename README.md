@@ -3,7 +3,7 @@
 App de Flutter para Android, iOS y Web que lista los Pokémon de [PokéAPI](https://pokeapi.co/) por páginas, abre el detalle de cada uno y sigue funcionando sin conexión con lo que ya guardó. Desde 840 px de ancho muestra listado y detalle lado a lado, y en Web cada detalle tiene su propia URL. Es la entrega de una prueba técnica: el alcance de producto es pequeño a propósito y la ingeniería es la de un proyecto grande.
 
 - **Demo web:** <https://pokedex-87220.web.app>. Se publica sola con cada cambio de `main`.
-- **Video sin conexión:** [47 segundos sobre el sitio publicado](docs/media/pokedex-offline.mp4). Con red se abren tres Pokémon; sin red, una recarga completa abre la app con el listado y lo guardado, y un Pokémon que nunca se abrió muestra su estado sin conexión.
+- **Video sin conexión:** [47 segundos sobre el sitio publicado](docs/media/pokedex-offline.mp4). Con red se abren Bulbasaur y Charmander; Charizard ya estaba guardado de antes. Sin red, una recarga completa abre la app desde su service worker con el listado y los tres guardados. Al abrir Squirtle, que nunca se abrió, la petición falla, sale el aviso de sin conexión y Squirtle muestra su estado sin conexión. La red se cortó con las herramientas de Chrome, que no cambian lo que el navegador reporta como conexión: por eso el aviso llega con el primer fallo y no al recargar (AC-O1).
 - **APK de Android:** en la [versión v1.0.0](https://github.com/JorgeDiazz/pokedex/releases/tag/v1.0.0), que CI arma al crear la etiqueta.
 
 [![La app sin conexión: el aviso arriba, el listado con los Pokémon guardados y el detalle de Charizard leído de la base local](docs/media/pokedex-offline.jpg)](docs/media/pokedex-offline.mp4)
@@ -83,8 +83,9 @@ El enunciado pide como máximo un día de desarrollo efectivo (T-1). No lo cumpl
 **Cómo se repartió**, según la bitácora y las fechas de los commits:
 
 - Jueves 17: especificación, diseño y andamiaje.
-- Viernes 18: entrega continua, harness de IA, dominio, datos y Cubits.
-- Sábado 19: sistema de diseño, pantallas, plataforma, datos del diseño, navegación, Web sin conexión, golden de pantallas, punta a punta y calidad, y la entrega.
+- Viernes 18: entrega continua, harness de IA, dominio, datos, Cubits, sistema de diseño y pantallas.
+- Sábado 19: plataforma, datos del diseño, Web sin conexión, navegación, golden de pantallas, y punta a punta y calidad.
+- Del sábado 19 por la noche al domingo 20: la entrega, con el video, la verificación manual, este README y la versión v1.0.0.
 
 Cada bloque anota su tiempo efectivo en la columna "Real" del [plan](specs/03-plan.md), separado en construcción y correcciones tras las revisiones. Varios bloques se construyeron en paralelo, cada uno con su agente ([ai/notes.md](ai/notes.md)): la suma mide trabajo, no horas de reloj. Los bloques 1 a 16 suman 30 h 25 min, más de tres veces el día del enunciado. Los bloques 0 (especificación, diseño y entorno) y 4 (pruebas desechables) no tienen tiempo anotado: se hicieron el jueves 17, antes de que el plan anotara cada bloque.
 
@@ -192,12 +193,12 @@ Qué se probó, por nivel ([0007](docs/decisions/0007-toolchain-and-testing.md),
 | Código solo para Web | [`test/platform/platform_web_test.dart`](test/platform/platform_web_test.dart), [`test/web/`](test/web/) | En Chrome: el cliente de Web nunca usa la caché del navegador, y el service worker guarda y responde lo que debe |
 | Scripts | [`test/tool/`](test/tool/) | Que cada verificación falle cuando debe: commits, cobertura, trazabilidad, hosting, configuración |
 | Punta a punta | [`integration_test/`](integration_test/), con su [corrida en CI](https://github.com/JorgeDiazz/pokedex/actions/runs/50568221014) | Abrir, paginar, abrir un detalle, volver, quedar sin conexión y seguir viendo lo guardado, contra una API falsa, en Chrome, iOS y Android (AC-E10) |
-| Manual | [`docs/manual-checklist.md`](docs/manual-checklist.md) | Lo que depende de un equipo real o de GitHub: lector de pantalla, el APK, la medida del movimiento en un Android físico |
+| Manual | [`docs/manual-checklist.md`](docs/manual-checklist.md) | Lo que depende de GitHub, de un dispositivo o de leer un documento: el APK de la versión, las skills, este README y las notas de IA. Lo pospuesto, como la medida del movimiento en un Android físico, está en los pendientes |
 
 Por qué así:
 
 - **El riesgo está en la caché y en las transiciones de red**, y ahí se concentra la exigencia: CI pide 100 % de cobertura en dominio y datos, 90 % en la app y `app_ui`, y ningún archivo por debajo de 80 % ([`tool/coverage_gate.dart`](tool/coverage_gate.dart), AC-E11). Hoy: 100 % en dominio (61 líneas) y datos (329), 97,9 % en la app (1.682) y 98,3 % en `app_ui` (2.691).
-- **Un test que no puede fallar no cuenta.** Cada bloque lo revisó un agente que no lo escribió, sembrando errores para ver qué tests los detectaban. Los Cubits pasaron tres revisiones con más de 150 mutaciones sembradas (bitácora, fila 111). Después, mutation testing lo midió ([`tool/mutation.sh`](tool/mutation.sh), AC-E8): los tests detectan el 100 % de los mutantes del dominio y de los datos, y el 96,1 % de los de los Cubits (122 de 127). Bajar de 96 % hace fallar la corrida ([0007](docs/decisions/0007-toolchain-and-testing.md)).
+- **Un test que no puede fallar no cuenta.** Cada bloque lo revisó un agente que no lo escribió, sembrando errores para ver qué tests los detectaban. Los Cubits pasaron tres revisiones con más de 150 mutaciones sembradas (bitácora, fila 111). Después, mutation testing lo midió ([`tool/mutation.sh`](tool/mutation.sh), AC-E8): los tests detectan el 100 % de los mutantes del dominio y de los datos, y el 96,1 % de los de los Cubits (122 de 127). Cada paquete tiene su mínimo, 99 % en dominio y datos y 96 % en los Cubits, y quedar por debajo hace fallar la corrida ([0007](docs/decisions/0007-toolchain-and-testing.md)).
 - **Cada test nombra el criterio que ejercita**, y [`tool/traceability.dart`](tool/traceability.dart) cruza criterios y tests en la [matriz de trazabilidad](docs/traceability.md) (AC-H5).
 - Ningún test toca la red ni se salta, y corren en orden aleatorio (G-T1, G-T9).
 

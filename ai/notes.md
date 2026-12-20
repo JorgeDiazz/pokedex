@@ -369,7 +369,7 @@ Mantener AC-E10 con las tres plataformas en CI, en vez de dejar Android e iOS a 
 
 En Chrome, tres de siete corridas perdieron un cuadro suelto en los vuelos o en la selección. Todas se hicieron con el equipo cargado, y sin una traza no se sabe si la causa es la app. El criterio sigue en cero y falta medirlo con el equipo libre.
 
-### Entrega, 19 de diciembre de 2026
+### Entrega, 19 y 20 de diciembre de 2026
 
 **Delegué**
 

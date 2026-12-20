@@ -311,7 +311,7 @@ Un agente que no escribió el andamiaje lo revisó sembrando violaciones en una 
 | 152 | Los datos de las vistas previas quedan fuera de mutation testing del dominio | Son datos de muestra, no reglas. Sus tests detectan 16 de sus 34 mutantes; los 18 que sobreviven cambian valores sueltos que nada promete, y algunos ni siquiera cambian una imagen golden. La primera razón escrita, que los golden detectaban esos cambios, era falsa | Lo encontró el agente revisor | AC-E8 |
 | 153 | El trabajo de Android guarda entre corridas lo que baja Gradle | En la segunda corrida de CI, Maven Central respondió 429 (demasiadas peticiones) y Gradle no pudo armar la app. Sin caché, cada corrida le pide todo de nuevo | Agente | AC-E10, [0007](decisions/0007-toolchain-and-testing.md) |
 
-## 19 de diciembre de 2026: entrega
+## 19 y 20 de diciembre de 2026: entrega
 
 | # | Qué | Por qué | Quién | Dónde |
 |---|---|---|---|---|

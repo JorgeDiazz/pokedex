@@ -131,7 +131,7 @@ En un emulador de Android 16, con el APK de release: el manifiesto lleva el perm
 Comprobado el 19 de diciembre:
 
 - En un simulador de iOS 26.5, con la app de `main`: se abre Charizard con red, la base del dispositivo guarda 20 entradas, el detalle y 12 imágenes, con el esquema en la versión 2, y al cerrar y volver a abrir la app el listado dice "1 of 1351 opened" y marca a Charizard con sus dos tipos.
-- En el sitio desplegado, en Chrome: con red se abren tres Pokémon; sin red, una recarga completa abre la app con el listado y los tres guardados, y un Pokémon no abierto muestra su estado sin conexión. Es el video del README (AC-E9).
+- En el sitio desplegado, en Chrome, con la red cortada desde sus herramientas: una recarga completa abre la app con el listado y los Pokémon guardados, y uno no abierto muestra su estado sin conexión. Es el video del README (AC-E9).
 
 ## Qué sacrificamos
 
